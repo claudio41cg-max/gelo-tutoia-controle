@@ -555,9 +555,19 @@ async function api(url,opts={}){
   const verb=(opts.method||'GET').toUpperCase();
   let data,error;
   if(verb==='GET'){
-    ({data,error}=await geloDb.from(table).select('*').eq('status','active').order(kind==='sales'?'sold_at':'spent_at',{ascending:true}));
-    if(error)throw Error(error.message);
-    return {[kind]:data||[],ok:true};
+    const dateColumn=kind==='sales'?'sold_at':'spent_at';
+    const pageSize=500;
+    const allRows=[];
+    for(let offset=0;;offset+=pageSize){
+      const page=await geloDb.from(table).select('*').eq('status','active')
+        .order(dateColumn,{ascending:true}).order('id',{ascending:true})
+        .range(offset,offset+pageSize-1);
+      if(page.error)throw Error(page.error.message);
+      const rows=page.data||[];
+      allRows.push(...rows);
+      if(rows.length<pageSize)break;
+    }
+    return {[kind]:allRows,ok:true};
   }
   if(verb==='DELETE'){
     const id=decodeURIComponent(url.substring(url.lastIndexOf('/')+1));
