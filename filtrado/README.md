@@ -1,0 +1,83 @@
+# Gelo Tutóia Filtrado
+
+PWA independente construído a partir da estrutura visual e do fluxo de trabalho do Gelo Tutóia Meu Controle. Nesta versão, o navegador conecta diretamente ao Supabase; não há servidor intermediário, Railway, proxy de vendas nem chave secreta no cliente.
+
+## Aplicativo
+
+- Nome: Gelo Tutóia Filtrado.
+- Identidade visual própria em verde/azul-petróleo.
+- Abas: Vendas, Histórico, Clientes e Relatórios.
+- Não contém gelo em escamas, despesas nem ajudantes.
+- Vendas F são compartilhadas com Meu Controle porque os dois apps leem/escrevem a mesma tabela Supabase.
+- Lançamentos, correções e exclusões lógicas no Filtrado também aparecem no Meu Controle.
+- Exclusão de venda usa `status='deleted'` para preservar histórico e registros de quitação de fiado.
+
+## Supabase — fonte única de dados
+
+- Projeto: `eebkuiivyolszarnpjkx` (`gelo-tutoia-controle`), região `sa-east-1`.
+- URL: `https://eebkuiivyolszarnpjkx.supabase.co`.
+- SDK: `@supabase/supabase-js` v2 via ESM CDN.
+- Autenticação: Supabase Auth (e-mail/senha; link por e-mail e redefinição de senha).
+- Chave do cliente: publishable key, apropriada para uso no navegador; nunca adicionar service-role ou secret key.
+- Tabela de vendas: `public.gelo_control_sales`, sempre filtrada por `product_type='filt'` e `status='active'`.
+- Clientes/preços: `public.gelo_filtered_clients`.
+- Usuários adicionais autorizados: `public.gelo_filtered_users`.
+- Quitações de fiado: `public.gelo_deferred_settlements`.
+
+## Acesso durante a semana de teste
+
+O proprietário entra com a mesma conta Supabase já cadastrada em `public.gelo_owners`. A tela do aplicativo verifica essa autorização.
+
+**Não cadastrar nem convidar a segunda pessoa durante a homologação.** A tabela `gelo_filtered_users` está vazia por decisão do responsável. Primeiro o proprietário vai testar o app por uma semana, apontar problemas e aprovar as correções. Só depois será solicitado o e-mail da segunda pessoa, criada a conta e inserido seu UUID em `gelo_filtered_users`.
+
+Depois de autorizada, a segunda pessoa terá acesso administrativo ao Filtrado, mas as políticas RLS limitam sua leitura/escrita a vendas F, clientes F e quitações de fiado ligadas a vendas F. Não terá acesso a escamas, despesas, ajudantes nem dados exclusivos do Meu Controle.
+
+## Catálogo oficial
+
+A tabela de 39 clientes (19 com F) e preços fica documentada no arquivo:
+`../docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md`
+
+O banco recebeu os 19 clientes iniciais em `gelo_filtered_clients`.
+- Filtrado 5 kg: R$ 5,00.
+- Filtrado 10 kg: preço individual do cliente.
+- O preço pode ser ajustado no lançamento sem reescrever preços históricos.
+
+## Peso do produto
+
+A coluna `package_kg` foi adicionada em `gelo_control_sales`.
+- 5 e 10 kg são identificados explicitamente nas vendas novas feitas neste PWA.
+- O backfill histórico classificou preços F de R$ 5,00 como 5 kg e valores acima de R$ 5,00 como 10 kg.
+- Uma venda histórica com preço R$ 0,00 permaneceu sem peso identificado.
+- O app principal original ainda precisa ser atualizado para oferecer a seleção de 5/10 kg e enviar `package_kg` em novos lançamentos de F. Até isso acontecer, vendas filtradas lançadas pelo app original podem aparecer com peso não definido no Filtrado.
+
+## Segurança
+
+RLS está habilitada. A conta proprietária é reconhecida por `gelo_owners`. O usuário secundário, quando for criado depois da semana de teste, será reconhecido por `gelo_filtered_users`. O banco restringe o segundo usuário a linhas `product_type='filt'`; a interface não é a única camada de segurança.
+
+## Publicação PWA
+
+O workflow `.github/workflows/deploy-filtrado-pages.yml` publica somente a pasta `filtrado/` no GitHub Pages quando há commit na branch `filtrado-app`.
+
+Para habilitar a primeira publicação, no GitHub:
+1. Abra Settings → Pages.
+2. Em Build and deployment, selecione **GitHub Actions** como Source.
+3. Abra Actions e acompanhe o workflow **Deploy Gelo Tutóia Filtrado**.
+
+URL esperada do projeto: `https://claudio41cg-max.github.io/gelo-tutoia-controle/` (fica disponível depois que Pages estiver habilitado e o workflow concluir com sucesso).
+
+## Teste de uma semana — checklist
+
+1. Entrar com a conta proprietária existente.
+2. Conferir os 19 clientes e preços.
+3. Conferir as vendas históricas F e os totais.
+4. Registrar venda F de 5 kg e confirmar `package_kg=5`.
+5. Registrar venda F de 10 kg e confirmar `package_kg=10`.
+6. Confirmar que venda lançada no Meu Controle aparece no Filtrado (seu peso depende da atualização do formulário original).
+7. Corrigir uma venda de teste e confirmar a atualização nos dois apps.
+8. Excluir logicamente uma venda de teste e confirmar que o histórico de banco permanece.
+9. Testar quitação e reabertura de Fiado.
+10. Conferir relatórios por período e cliente.
+11. Testar no celular, fechar e reabrir o PWA, atualizar e verificar persistência da sessão.
+12. Anotar problemas durante a semana e corrigir antes de liberar para outra pessoa.
+
+**Estado:** interface já ligada diretamente ao Supabase Auth/Data API e migração de banco aplicada. A homologação real exige primeiro habilitar GitHub Pages e fazer login com a conta proprietária; ainda não foi possível executar testes de leitura/escrita com a sessão pessoal do proprietário a partir desta ferramenta.
