@@ -180,6 +180,36 @@ Clientes somente E permanecem no Meu Controle e não aparecem no Filtrado. Clien
 - Como as vendas filtradas são compartilhadas, as alterações feitas no Filtrado também serão refletidas no Meu Controle.
 - Nunca expor `service_role` ou chaves secretas no navegador ou no GitHub.
 
+### Auditoria real do Supabase concluída em 06/12/2026
+
+A conexão correta `Gelo Tutóia` foi autorizada e o projeto foi consultado diretamente. Projeto `eebkuiivyolszarnpjkx`, nome `gelo-tutoia-controle`, região `sa-east-1`, status `ACTIVE_HEALTHY`, PostgreSQL 17.11.0.003.
+
+Tabelas existentes no schema public:
+- `gelo_control_sales`: 1.130 linhas totais; colunas incluem `id`, `sold_ms`, `sold_at`, `client`, `qty`, `product_type`, `payment`, `unit_price`, `total_value`, `source`, `status`, `created_ms`, `updated_ms`.
+- `gelo_control_expenses`: 202 linhas.
+- `gelo_owners`: 1 linha, mapeia o proprietário pelo `auth.users.id`.
+- `gelo_deferred_settlements`: 197 linhas, ligadas às vendas por FK com `ON DELETE CASCADE`.
+
+Resumo de registros ativos consultado:
+- `product_type='filt'`: 275 vendas, 35 valores de nome de cliente distintos, 407 sacos, total R$ 4.963,00.
+- `product_type='esc'`: 855 vendas, 85 valores de nome de cliente distintos, 3.488 sacos, total R$ 24.017,50.
+
+Distribuição histórica de preços unitários no filtrado: R$ 5,00 (9 vendas/31 sacos), R$ 9,00 (1/10), R$ 10,00 (6/9), R$ 13,00 (258/356) e um registro histórico a R$ 0,00 (1/1). Não alterar esses lançamentos por causa da nova tabela comercial.
+
+**Não existe tabela de clientes/preços no schema public atual.** Os clientes estão registrados como texto em cada venda. Os 35 nomes distintos históricos incluem grafias/aliases e clientes antigos; não são automaticamente os 19 clientes atuais aprovados pelo responsável. Manter histórico sem reescrever nomes. A lista oficial de 39 clientes (19 com F) deste documento será usada para o catálogo atual.
+
+**Não existe coluna de peso/tamanho do saco em `gelo_control_sales`.** Para distinguir filtrado 5 kg de 10 kg de forma confiável, a próxima migração deve adicionar campo explícito (por exemplo `package_kg`), fazer backfill cuidadoso dos registros antigos usando os preços conhecidos e manter o campo compatível com o app original. Não depender apenas de preço como identificador definitivo do peso.
+
+Segurança/RLS consultada:
+- RLS está habilitada nas quatro tabelas.
+- As políticas atuais de vendas, despesas e liquidações diferidas autorizam somente usuários presentes em `gelo_owners`.
+- `gelo_owners` possui política de leitura própria.
+- Os papéis `anon` e `authenticated` têm privilégios SQL de tabela, mas o RLS restringe linhas conforme as políticas; não remover RLS nem abrir acesso anônimo.
+- Não há triggers de tabela nem funções no schema public para estas tabelas.
+- A FK de `gelo_deferred_settlements.sale_id` usa `ON DELETE CASCADE`. O novo app deve preferir exclusão lógica (`status='deleted'`) para não apagar acidentalmente registros de quitação associados.
+
+**Nenhuma alteração foi feita no banco durante esta auditoria.** Os dados acima são apenas leitura e constituem a linha de base antes de qualquer migração.
+
 ### Acesso ao projeto Supabase — pendência atual
 
 A documentação anterior identifica o projeto Gelo Tutóia como `eebkuiivyolszarnpjkx` (região `sa-east-1`). Na sessão de ferramentas atual, a conta Supabase conectada lista apenas o projeto `Nosso Financeiro`; uma tentativa de consultar `eebkuiivyolszarnpjkx` retornou falta de permissão. **Isso não prova que o projeto foi apagado; significa apenas que a conexão atual não tem acesso a ele.**
