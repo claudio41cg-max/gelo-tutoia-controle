@@ -180,6 +180,29 @@ Clientes somente E permanecem no Meu Controle e não aparecem no Filtrado. Clien
 - Como as vendas filtradas são compartilhadas, as alterações feitas no Filtrado também serão refletidas no Meu Controle.
 - Nunca expor `service_role` ou chaves secretas no navegador ou no GitHub.
 
+### Migração de base aplicada e verificada em 07/12/2026
+
+O responsável autorizou as quatro alterações e a migração `gelo_filtered_app_access_catalog_package` foi aplicada com sucesso no projeto `eebkuiivyolszarnpjkx`.
+
+Alterações aplicadas:
+- Adicionada a coluna `package_kg` (5 ou 10, ou NULL para casos não identificáveis) em `gelo_control_sales`.
+- Backfill conservador do histórico F: R$ 5,00 classificado como 5 kg; preços acima de R$ 5,00 como 10 kg; uma venda histórica a R$ 0,00 permanece sem peso definido.
+- Criada `gelo_filtered_users`, com RLS, para habilitar usuários individuais do Filtrado.
+- Criada `gelo_filtered_clients`, com RLS e 19 clientes oficiais, preço 5 kg R$ 5,00 e preço 10 kg individual.
+- Adicionadas policies RLS para que usuários ativos de `gelo_filtered_users` possam consultar, inserir, atualizar e excluir somente vendas `product_type='filt'`.
+- Adicionadas policies para que esses usuários consultem e administrem quitações de fiado somente vinculadas a vendas filtradas.
+- Mantidas as policies do proprietário existentes e as políticas originais de despesas e ajudantes.
+
+Verificação após a migração:
+- `gelo_control_sales`: continua com 1.130 registros.
+- Vendas F ativas: 275 (sem alteração).
+- Vendas E ativas: 855 (sem alteração).
+- `gelo_filtered_clients`: 19 registros.
+- `gelo_filtered_users`: 0 registros (nenhum segundo usuário foi adicionado ainda).
+- Backfill de peso nas vendas F: 9 vendas com 5 kg, 265 com 10 kg, 1 venda com peso NULL por preço histórico zero.
+
+**Atenção:** a estrutura e as políticas do banco estão prontas, mas o PWA ainda precisa ser migrado para Supabase Auth + Data API direta, e o usuário da segunda pessoa precisa ser criado e inserido em `gelo_filtered_users`. A interface anterior ainda tem um esqueleto provisório de login/API; não liberar para uso antes da integração direta e dos testes RLS com duas contas reais.
+
 ### Auditoria real do Supabase concluída em 06/12/2026
 
 A conexão correta `Gelo Tutóia` foi autorizada e o projeto foi consultado diretamente. Projeto `eebkuiivyolszarnpjkx`, nome `gelo-tutoia-controle`, região `sa-east-1`, status `ACTIVE_HEALTHY`, PostgreSQL 17.11.0.003.
