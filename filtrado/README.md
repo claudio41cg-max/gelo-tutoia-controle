@@ -67,9 +67,9 @@ A hospedagem da interface é separada do banco de dados. Pode ser feita pelo Git
 
 1. Migrar o PWA para Supabase Auth + `supabase-js` + Data API direta, removendo a API provisória baseada no antigo proxy.
 2. Adicionar o campo de peso (5/10 kg) ao formulário de venda F no Meu Controle e no Filtrado; não inferir peso pelo preço em novos lançamentos.
-3. Criar/invitar a segunda conta e inserir o UUID em `gelo_filtered_users`.
-4. Garantir que o proprietário use ambos os apps e o segundo usuário apenas o Filtrado.
-5. Testar leitura, inclusão, correção e exclusão apenas de vendas F com a segunda conta.
-6. Testar que vendas E e despesas não são retornadas nem modificadas pelo usuário do Filtrado.
-7. Confirmar sincronização bidirecional de vendas F entre os apps.
+3. Finalizar a versão de uso do proprietário com a conta já existente em `gelo_owners`; não solicitar nem cadastrar ainda o segundo usuário.
+4. Testar o aplicativo pessoalmente por uma semana, incluindo lançamentos, correções, exclusões lógicas, histórico, relatórios, preços e pesos.
+5. Corrigir os problemas encontrados e validar a sincronização de F entre os apps.
+6. Somente após a aprovação do responsável, criar/invitar a segunda conta e inserir seu UUID em `gelo_filtered_users`.
+7. Testar o isolamento do segundo usuário: acesso administrativo ao Filtrado, sem acesso a escamas ou ao Meu Controle.
 8. Verificar que o PWA original e todo o histórico anterior continuam intactos.
