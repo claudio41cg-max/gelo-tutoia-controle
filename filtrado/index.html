@@ -69,15 +69,13 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
    </div>
   </section>
   <section id="view-history" class="hidden">
-   <div class="heading"><div><h1>Histórico de vendas</h1><p>Consulte, corrija ou exclua lançamentos anteriores.</p></div></div>
+   <div class="heading"><div><h1>Histórico de vendas</h1><p>As vendas ficam organizadas por mês. Selecione outro mês para consultar o arquivo.</p></div></div>
    <div class="panel"><div class="panel-head history-head">
-      <div class="history-month-row">
-       <div class="history-month-info"><small>ARQUIVO MENSAL</small><span id="history-month-label" class="month-current-label"></span></div>
-       <div class="history-month-switch"><button type="button" class="ghost" id="other-months-toggle">Meses anteriores</button><select id="history-month-select" class="hidden" aria-label="Selecionar mês"></select></div>
-      </div>
-      <div class="toolbar"><input type="search" id="history-search" placeholder="Buscar cliente"></div>
+      <div class="history-month-row"><strong>Vendas registradas</strong><div class="history-month-switch"><span id="history-month-label" class="month-current-label"></span><button type="button" class="ghost" id="other-months-toggle">Outros meses</button><select id="history-month-select" class="hidden" aria-label="Selecionar mês"></select></div></div>
+      <div class="toolbar"><div class="field" style="min-width:180px;max-width:260px"><label for="history-search">Buscar cliente neste mês</label><input type="search" id="history-search" placeholder="Nome do cliente"></div></div>
     </div>
-    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="history-body"></tbody></table><div class="empty hidden" id="history-empty">Nenhuma venda encontrada neste mês.</div></div>
+    <div id="history-summary" style="padding:10px 14px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)"></div>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="history-body"></tbody></table><div class="empty hidden" id="history-empty">Nenhuma venda neste mês.</div></div>
    </div>
   </section>
   <section id="view-clients" class="hidden">
@@ -229,13 +227,15 @@ function renderSales(){
 let selectedHistoryMonth=today().slice(0,7);
 function historyMonthText(key){
  const [year,month]=key.split('-').map(Number);
- return new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(new Date(year,month-1,1,12));
+ const text=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'America/Sao_Paulo'}).format(new Date(year,month-1,1,12));
+ return text.charAt(0).toLocaleUpperCase('pt-BR')+text.slice(1);
 }
 function updateHistoryMonthControl(){
  const available=[...new Set(filteredRows().map(s=>localDate(s.sold_at).slice(0,7)))];
  const months=[...new Set([today().slice(0,7),...available])].sort((a,b)=>b.localeCompare(a));
  const select=$('history-month-select');
  select.innerHTML=months.map(m=>'<option value="'+m+'">'+safe(historyMonthText(m))+'</option>').join('');
+ if(!months.includes(selectedHistoryMonth))selectedHistoryMonth=months[0]||today().slice(0,7);
  select.value=selectedHistoryMonth;
  $('history-month-label').textContent=historyMonthText(selectedHistoryMonth);
 }
@@ -245,10 +245,12 @@ function renderHistory(){
  const rows=filteredRows().filter(s=>{
   const d=localDate(s.sold_at);
   return d.slice(0,7)===selectedHistoryMonth&&(!term||String(s.client).toLowerCase().includes(term));
- });
+ }).sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at));
  $('history-body').innerHTML=rows.map(s=>saleRow(s,true)).join('');
- $('history-empty').textContent=term?'Nenhuma venda deste cliente em '+historyMonthText(selectedHistoryMonth)+'.':'Nenhuma venda registrada em '+historyMonthText(selectedHistoryMonth)+'.';
- $('history-empty').classList.toggle('hidden',rows.length>0);attachActions($('history-body'));
+ $('history-empty').textContent='Nenhuma venda encontrada em '+historyMonthText(selectedHistoryMonth)+'.';
+ $('history-empty').classList.toggle('hidden',rows.length>0);
+ $('history-summary').textContent=historyMonthText(selectedHistoryMonth)+' · '+rows.length+' venda(s) · '+sum(rows,'qty')+' saco(s) · '+money(sum(rows,'total_value'));
+ attachActions($('history-body'));
 }
 function renderClients(){
  $('client-grid').innerHTML=clients.map(c=>'<div class="client"><strong>'+safe(c.name)+'</strong><small>Cliente de gelo filtrado</small><div class="prices"><span class="price">F 5 kg · R$ 5,00</span><span class="price">F 10 kg · '+money(c.price_10kg)+'</span></div><div class="client-actions"><button class="ghost small" data-client-edit="'+safe(c.id)+'">Editar</button><button class="danger small" data-client-disable="'+safe(c.id)+'">Desativar</button></div></div>').join('')||'<div class="empty">Nenhum cliente cadastrado.</div>';
@@ -346,14 +348,13 @@ $('history-search').addEventListener('input',renderHistory);
 $('other-months-toggle').addEventListener('click',()=>{
  const select=$('history-month-select'),opening=select.classList.contains('hidden');
  select.classList.toggle('hidden',!opening);
- $('other-months-toggle').textContent=opening?'Ocultar meses':'Outros meses';
+ $('other-months-toggle').textContent=opening?'Fechar meses':'Outros meses';
  if(opening)select.focus();
 });
 $('history-month-select').addEventListener('change',()=>{
  selectedHistoryMonth=$('history-month-select').value;
- $('history-month-label').textContent=historyMonthText(selectedHistoryMonth);
- $('other-months-toggle').textContent='Outros meses';
  $('history-month-select').classList.add('hidden');
+ $('other-months-toggle').textContent='Outros meses';
  renderHistory();
 });
 $('run-report').addEventListener('click',renderReport);
