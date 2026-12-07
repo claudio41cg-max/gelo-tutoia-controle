@@ -62,13 +62,28 @@ function safeEqual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-function verifyPassword(password) {
-  const stored = process.env.FILTERED_APP_PASSWORD_HASH || "";
-  const [salt, expectedHex] = stored.split(":");
+function verifyPasswordHash(password, stored) {
+  const [salt, expectedHex] = String(stored || "").split(":");
   if (!salt || !expectedHex) return false;
   const actual = crypto.scryptSync(String(password), salt, 64);
   const expected = Buffer.from(expectedHex, "hex");
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+}
+
+function verifyCredentials(username, password) {
+  const rawUsers = process.env.FILTERED_APP_USERS_JSON || "";
+  if (rawUsers) {
+    try {
+      const users = JSON.parse(rawUsers);
+      if (!Array.isArray(users)) return false;
+      const user = users.find(item => safeEqual(item.username || "", username));
+      return !!user && verifyPasswordHash(password, user.passwordHash);
+    } catch {
+      return false;
+    }
+  }
+  return safeEqual(username, process.env.FILTERED_APP_USERNAME || "") &&
+    verifyPasswordHash(password, process.env.FILTERED_APP_PASSWORD_HASH || "");
 }
 
 async function backendRequest(path, method = "GET", body) {
@@ -116,6 +131,6 @@ function validateSale(body) {
 }
 
 module.exports = {
-  json, requireAuth, setSession, clearSession, safeEqual, verifyPassword,
+  json, requireAuth, setSession, clearSession, safeEqual, verifyCredentials,
   backendRequest, getAllSales, isFilteredSale, validateSale
 };
