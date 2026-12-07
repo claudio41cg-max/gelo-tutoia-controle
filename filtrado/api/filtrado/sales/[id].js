@@ -6,7 +6,7 @@ function extractId(data) {
 
 module.exports = async function handler(req, res) {
   if (!requireAuth(req, res)) return;
-  const id = String(req.query?.id || "");
+  const id = String(req.params?.id || req.query?.id || "");
   if (!id) return json(res, 400, { ok: false, error: "Identificador da venda ausente." });
   try {
     const rows = await getAllSales();
