@@ -180,6 +180,25 @@ Clientes somente E permanecem no Meu Controle e não aparecem no Filtrado. Clien
 - Como as vendas filtradas são compartilhadas, as alterações feitas no Filtrado também serão refletidas no Meu Controle.
 - Nunca expor `service_role` ou chaves secretas no navegador ou no GitHub.
 
+### Plano de homologação definido pelo responsável — 07/12/2026
+
+**Não cadastrar nem convidar o segundo usuário nesta fase.** O responsável quer concluir o aplicativo, testá-lo pessoalmente por uma semana, corrigir os problemas encontrados e somente depois decidir quando compartilhar com outra pessoa.
+
+Fases obrigatórias:
+1. Finalizar o PWA Filtrado para uso do proprietário, autenticando com a conta Supabase já cadastrada em `gelo_owners`.
+2. Testar por uma semana com o proprietário, usando vendas reais de filtrado compartilhadas com Meu Controle.
+3. Corrigir falhas de interface, preço/peso, histórico, relatórios, lançamentos, edição, exclusão lógica, sincronização e experiência no celular.
+4. Confirmar estabilidade e integridade dos dados.
+5. Somente após aprovação do responsável, solicitar o e-mail da segunda pessoa, criar/invitar a conta Supabase Auth e inserir seu UUID em `gelo_filtered_users`.
+6. Testar o isolamento do segundo usuário para Filtrado antes de liberar o link.
+
+Durante a semana de teste:
+- `gelo_filtered_users` deve continuar sem usuários adicionais.
+- Não solicitar e-mail de terceiros.
+- O proprietário usa a conta já existente; não alterar a associação em `gelo_owners`.
+- Não conceder acesso ao Meu Controle a nenhum usuário novo.
+- A lista de clientes/preços já criada pode ser usada e atualizada pelo proprietário.
+
 ### Migração de base aplicada e verificada em 07/12/2026
 
 O responsável autorizou as quatro alterações e a migração `gelo_filtered_app_access_catalog_package` foi aplicada com sucesso no projeto `eebkuiivyolszarnpjkx`.
