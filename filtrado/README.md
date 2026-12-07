@@ -21,7 +21,7 @@ Configurar estas variáveis no ambiente de hospedagem (nunca no GitHub):
 - \`FILTERED_APP_PASSWORD_HASH\`: hash scrypt no formato \`salt:hashHex\`.
 - \`FILTERED_SESSION_SECRET\`: segredo aleatório com pelo menos 32 caracteres.
 
-Gerar hash de senha localmente com Node.js:
+Gerar cada hash de senha localmente com Node.js (rode uma vez para cada usuário):
 
 \`\`\`bash
 node -e "const c=require('crypto');const s=c.randomBytes(16).toString('hex');console.log(s+':'+c.scryptSync('SENHA_FORTE_AQUI',s,64).toString('hex'))"
