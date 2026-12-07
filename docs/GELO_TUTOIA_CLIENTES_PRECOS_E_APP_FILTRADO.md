@@ -201,7 +201,7 @@ Durante a semana de teste:
 
 ### Complemento de integração de peso — 07/12/2026
 
-- O formulário de venda do **Meu Controle** foi atualizado para mostrar a seleção do saco de filtrado (5 kg ou 10 kg) quando o tipo escolhido é F e enviar `package_kg` na venda. Para escamas, o campo fica oculto e o valor enviado é NULL.
+- O formulário de venda do **Meu Controle** foi atualizado tanto no código-fonte principal (`main/public/index.html`) quanto na versão publicada (`gh-pages/index.html` e `gh-pages/public/index.html`) para mostrar a seleção do saco de filtrado (5 kg ou 10 kg) quando o tipo escolhido é F e enviar `package_kg` na venda. Para escamas, o campo fica oculto e o valor enviado é NULL.
 - Foi aplicada a migração `gelo_infer_filtered_package_weight`: trigger `gelo_infer_filtered_package_kg_trg` preenche o peso se uma venda F chegar sem `package_kg`: unit_price R$ 5,00 → 5 kg; preço acima de R$ 5,00 → 10 kg. Valores zero ficam sem classificação. Vendas de escamas sempre ficam com `package_kg=NULL`.
 - Teste transacional com duas vendas temporárias confirmou o trigger: R$ 5,00 virou 5 kg e R$ 13,00 virou 10 kg; a transação foi revertida. A contagem de vendas permaneceu em 1.130.
 - O formulário original foi atualizado no arquivo `public/index.html` da branch principal. O backend de gravação atual não foi inspecionado nesta sessão; o trigger garante a inferência por preço mesmo se o backend não repassar o novo campo, desde que ele grave `unit_price` normalmente.
