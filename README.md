@@ -14,7 +14,9 @@
 >
 > **Sincronização:** as vendas continuam gravadas uma única vez no Supabase (`public.gelo_control_sales`). O Filtrado consulta apenas `product_type='filt'`; vendas de escamas nunca devem ser expostas ao segundo usuário. O GitHub guarda código e documentação, não os lançamentos de vendas.
 >
-> Não compartilhar login do proprietário, tokens, service-role ou chaves privadas. Antes de implementar a nova aplicação, conferir o estado atual do projeto Supabase e configurar autenticação/RLS específica para acesso administrativo restrito às vendas filtradas.
+> Não compartilhar login do proprietário, tokens, service-role ou chaves privadas. Antes de liberar a nova aplicação, conferir o estado atual do projeto Supabase e configurar autenticação/isolamento no servidor para acesso administrativo restrito às vendas filtradas.
+>
+> **Status do desenvolvimento (06/12/2026):** existe uma implementação inicial do novo PWA na branch `filtrado-app`, pasta `filtrado/`. Ela reaproveita o fluxo visual do app original, possui login separado e API dedicada que restringe as operações a `product_type='filt'`. Ainda não foi publicada nem homologada. A criação do projeto Vercel falhou porque a integração GitHub do Vercel não tem permissão de escrita/admin no repositório. Antes de uso real, liberar o acesso da integração, configurar as variáveis secretas no servidor e testar o backend. A branch principal e o PWA original permanecem intactos.
  Este documento existe para que outra conversa, outro GPT ou um desenvolvedor consiga continuar a operação sem perder contexto. **Não executar alterações no aplicativo, banco ou histórico apenas por ler este arquivo.** Primeiro conferir o estado atual e obter autorização do responsável.
 
 ## Comece por aqui: procedimento rápido
