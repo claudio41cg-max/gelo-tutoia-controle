@@ -1,75 +1,83 @@
 # Gelo Tutóia Filtrado
 
-PWA independente derivado da interface e do fluxo operacional do Gelo Tutóia Meu Controle.
+PWA independente construído a partir da estrutura visual e do fluxo de trabalho do Gelo Tutóia Meu Controle. Nesta versão, o navegador conecta diretamente ao Supabase; não há servidor intermediário, Railway, proxy de vendas nem chave secreta no cliente.
 
-## Arquitetura obrigatória
+## Aplicativo
 
-**Supabase é o banco atual das vendas.** Este aplicativo deve conectar diretamente ao projeto Supabase existente. Não usar Railway como banco, proxy de vendas ou dependência de gravação.
+- Nome: Gelo Tutóia Filtrado.
+- Identidade visual própria em verde/azul-petróleo.
+- Abas: Vendas, Histórico, Clientes e Relatórios.
+- Não contém gelo em escamas, despesas nem ajudantes.
+- Vendas F são compartilhadas com Meu Controle porque os dois apps leem/escrevem a mesma tabela Supabase.
+- Lançamentos, correções e exclusões lógicas no Filtrado também aparecem no Meu Controle.
+- Exclusão de venda usa `status='deleted'` para preservar histórico e registros de quitação de fiado.
 
-- Projeto documentado: `eebkuiivyolszarnpjkx`, região `sa-east-1` (confirmar ao reconectar a conta correta).
-- Fonte única de vendas: `public.gelo_control_sales`.
-- Filtrado: `product_type='filt'`.
-- Escamas: `product_type='esc'`, nunca expor ao segundo usuário.
-- Integração no PWA: Supabase Auth + `supabase-js` + Data API, com chave publishable/anon no cliente e RLS obrigatória.
-- Não colocar `service_role`, secret key, tokens privados ou credenciais administrativas no navegador, no repositório ou no PWA.
+## Supabase — fonte única de dados
 
-## Permissões
+- Projeto: `eebkuiivyolszarnpjkx` (`gelo-tutoia-controle`), região `sa-east-1`.
+- URL: `https://eebkuiivyolszarnpjkx.supabase.co`.
+- SDK: `@supabase/supabase-js` v2 via ESM CDN.
+- Autenticação: Supabase Auth (e-mail/senha; link por e-mail e redefinição de senha).
+- Chave do cliente: publishable key, apropriada para uso no navegador; nunca adicionar service-role ou secret key.
+- Tabela de vendas: `public.gelo_control_sales`, sempre filtrada por `product_type='filt'` e `status='active'`.
+- Clientes/preços: `public.gelo_filtered_clients`.
+- Usuários adicionais autorizados: `public.gelo_filtered_users`.
+- Quitações de fiado: `public.gelo_deferred_settlements`.
 
-- Proprietário: acesso ao Meu Controle e ao Filtrado.
-- Segundo usuário: acesso administrativo completo somente ao Filtrado (consultar, inserir, corrigir e excluir vendas F, administrar clientes/preços F e consultar relatórios F).
-- O segundo usuário não pode consultar nem alterar escamas, despesas, ajudantes ou outros dados exclusivos do Meu Controle.
-- Alterações de vendas filtradas são compartilhadas entre os dois apps, pois representam as mesmas linhas no Supabase.
+## Acesso durante a semana de teste
 
-A segurança deve ser aplicada com políticas RLS no banco. Filtros de interface não são segurança suficiente. A autorização deve considerar usuários autenticados e uma associação de acesso específica ao app Filtrado; não usar `user_metadata` como fonte de autorização.
+O proprietário entra com a mesma conta Supabase já cadastrada em `public.gelo_owners`. A tela do aplicativo verifica essa autorização.
 
-## Clientes e preços
+**Não cadastrar nem convidar a segunda pessoa durante a homologação.** A tabela `gelo_filtered_users` está vazia por decisão do responsável. Primeiro o proprietário vai testar o app por uma semana, apontar problemas e aprovar as correções. Só depois será solicitado o e-mail da segunda pessoa, criada a conta e inserido seu UUID em `gelo_filtered_users`.
 
-A lista oficial dos 39 clientes e preços F/E está em:
+Depois de autorizada, a segunda pessoa terá acesso administrativo ao Filtrado, mas as políticas RLS limitam sua leitura/escrita a vendas F, clientes F e quitações de fiado ligadas a vendas F. Não terá acesso a escamas, despesas, ajudantes nem dados exclusivos do Meu Controle.
+
+## Catálogo oficial
+
+A tabela de 39 clientes (19 com F) e preços fica documentada no arquivo:
 `../docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md`
 
-- 19 clientes iniciais com F.
+O banco recebeu os 19 clientes iniciais em `gelo_filtered_clients`.
 - Filtrado 5 kg: R$ 5,00.
-- Filtrado 10 kg: preço individual conforme a tabela.
-- Novos clientes e preços só entram após instrução do responsável.
+- Filtrado 10 kg: preço individual do cliente.
+- O preço pode ser ajustado no lançamento sem reescrever preços históricos.
 
-## Auditoria Supabase concluída
+## Peso do produto
 
-O projeto correto foi acessado diretamente: `eebkuiivyolszarnpjkx`, status `ACTIVE_HEALTHY`, região `sa-east-1`.
+A coluna `package_kg` foi adicionada em `gelo_control_sales`.
+- 5 e 10 kg são identificados explicitamente nas vendas novas feitas neste PWA.
+- O backfill histórico classificou preços F de R$ 5,00 como 5 kg e valores acima de R$ 5,00 como 10 kg.
+- Uma venda histórica com preço R$ 0,00 permaneceu sem peso identificado.
+- O app principal original ainda precisa ser atualizado para oferecer a seleção de 5/10 kg e enviar `package_kg` em novos lançamentos de F. Até isso acontecer, vendas filtradas lançadas pelo app original podem aparecer com peso não definido no Filtrado.
 
-- Tabela compartilhada: `public.gelo_control_sales`.
-- 275 vendas F ativas, 855 vendas E ativas na consulta de 06/12/2026.
-- A tabela tem `product_type`, mas não possui coluna de peso/tamanho do saco.
-- Não há tabela separada de clientes/preços.
-- As políticas RLS atuais restringem as operações de vendas ao proprietário cadastrado em `gelo_owners`.
-- Há 197 registros de liquidação de fiado ligados às vendas por FK `ON DELETE CASCADE`; o Filtrado deve usar exclusão lógica via `status='deleted'`, não DELETE físico.
+## Segurança
 
-A lista oficial dos 19 clientes com F e preços está no documento principal em `../docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md`. O histórico contém nomes antigos e aliases; não reescrever automaticamente.
+RLS está habilitada. A conta proprietária é reconhecida por `gelo_owners`. O usuário secundário, quando for criado depois da semana de teste, será reconhecido por `gelo_filtered_users`. O banco restringe o segundo usuário a linhas `product_type='filt'`; a interface não é a única camada de segurança.
 
-Nenhuma alteração foi feita no banco nesta auditoria. Para finalizar o acesso independente, a próxima migração proposta adicionará:
-1. Uma tabela de permissões/usuários do Filtrado.
-2. Políticas RLS para o segundo usuário fazer CRUD somente em linhas `product_type='filt'`, mantendo o proprietário com acesso completo.
-3. Uma tabela própria de clientes e preços F.
-4. Uma coluna explícita para identificar saco de 5 kg ou 10 kg, com backfill sem apagar vendas.
+## Publicação PWA
 
-## Estado do código
+O workflow `.github/workflows/deploy-filtrado-pages.yml` publica somente a pasta `filtrado/` no GitHub Pages quando há commit na branch `filtrado-app`.
 
-A interface inicial já foi criada nesta pasta: Vendas, Histórico, Clientes e Relatórios, sem escamas, despesas ou ajudantes.
+Para habilitar a primeira publicação, no GitHub:
+1. Abra Settings → Pages.
+2. Em Build and deployment, selecione **GitHub Actions** como Source.
+3. Abra Actions e acompanhe o workflow **Deploy Gelo Tutóia Filtrado**.
 
-**A integração desta branch ainda é provisória e NÃO está pronta para uso real.** A migração do banco já foi aplicada: `gelo_filtered_users`, `gelo_filtered_clients`, `package_kg` e policies RLS para CRUD somente de `product_type='filt'`. O esqueleto de API que existe deve ser substituído pela integração direta com Supabase Auth/Data API e RLS. Não configurar Railway.
+URL esperada do projeto: `https://claudio41cg-max.github.io/gelo-tutoia-controle/` (fica disponível depois que Pages estiver habilitado e o workflow concluir com sucesso).
 
-A conta Supabase correta foi conectada e a migração `gelo_filtered_app_access_catalog_package` foi aplicada e verificada em 07/12/2026. O banco mantém 1.130 vendas; 275 filtradas ativas e 855 de escamas ativas. O catálogo contém 19 clientes. Ainda há zero usuários secundários cadastrados na tabela `gelo_filtered_users`; criar/invitar a segunda conta e adicioná-la somente após receber o e-mail dela.
+## Teste de uma semana — checklist
 
-## Hospedagem do PWA
+1. Entrar com a conta proprietária existente.
+2. Conferir os 19 clientes e preços.
+3. Conferir as vendas históricas F e os totais.
+4. Registrar venda F de 5 kg e confirmar `package_kg=5`.
+5. Registrar venda F de 10 kg e confirmar `package_kg=10`.
+6. Confirmar que venda lançada no Meu Controle aparece no Filtrado (seu peso depende da atualização do formulário original).
+7. Corrigir uma venda de teste e confirmar a atualização nos dois apps.
+8. Excluir logicamente uma venda de teste e confirmar que o histórico de banco permanece.
+9. Testar quitação e reabertura de Fiado.
+10. Conferir relatórios por período e cliente.
+11. Testar no celular, fechar e reabrir o PWA, atualizar e verificar persistência da sessão.
+12. Anotar problemas durante a semana e corrigir antes de liberar para outra pessoa.
 
-A hospedagem da interface é separada do banco de dados. Pode ser feita pelo GitHub Pages ou outro host estático. O PWA deve usar apenas URL do projeto Supabase e chave publishable/anon; a segurança das operações vem do Supabase Auth + RLS.
-
-## Checklist de homologação
-
-1. Migrar o PWA para Supabase Auth + `supabase-js` + Data API direta, removendo a API provisória baseada no antigo proxy.
-2. Adicionar o campo de peso (5/10 kg) ao formulário de venda F no Meu Controle e no Filtrado; não inferir peso pelo preço em novos lançamentos.
-3. Finalizar a versão de uso do proprietário com a conta já existente em `gelo_owners`; não solicitar nem cadastrar ainda o segundo usuário.
-4. Testar o aplicativo pessoalmente por uma semana, incluindo lançamentos, correções, exclusões lógicas, histórico, relatórios, preços e pesos.
-5. Corrigir os problemas encontrados e validar a sincronização de F entre os apps.
-6. Somente após a aprovação do responsável, criar/invitar a segunda conta e inserir seu UUID em `gelo_filtered_users`.
-7. Testar o isolamento do segundo usuário: acesso administrativo ao Filtrado, sem acesso a escamas ou ao Meu Controle.
-8. Verificar que o PWA original e todo o histórico anterior continuam intactos.
+**Estado:** interface já ligada diretamente ao Supabase Auth/Data API e migração de banco aplicada. A homologação real exige primeiro habilitar GitHub Pages e fazer login com a conta proprietária; ainda não foi possível executar testes de leitura/escrita com a sessão pessoal do proprietário a partir desta ferramenta.
