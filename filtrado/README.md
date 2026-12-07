@@ -56,14 +56,11 @@ RLS está habilitada. A conta proprietária é reconhecida por `gelo_owners`. O 
 
 ## Publicação PWA
 
-O workflow `.github/workflows/deploy-filtrado-pages.yml` publica somente a pasta `filtrado/` no GitHub Pages quando há commit na branch `filtrado-app`.
+O repositório já utiliza a branch `gh-pages` para publicar o Gelo Tutóia Meu Controle. Para preservar o site original, os arquivos do Filtrado foram publicados em uma subpasta independente `filtrado/` nessa mesma branch, sem substituir os arquivos da raiz.
 
-Para habilitar a primeira publicação, no GitHub:
-1. Abra Settings → Pages.
-2. Em Build and deployment, selecione **GitHub Actions** como Source.
-3. Abra Actions e acompanhe o workflow **Deploy Gelo Tutóia Filtrado**.
+URL do novo aplicativo: `https://claudio41cg-max.github.io/gelo-tutoia-controle/filtrado/`.
 
-URL esperada do projeto: `https://claudio41cg-max.github.io/gelo-tutoia-controle/` (fica disponível depois que Pages estiver habilitado e o workflow concluir com sucesso).
+Código-fonte e desenvolvimento: pasta `filtrado/` na branch `main` e branch de trabalho `filtrado-app`.
 
 ## Teste de uma semana — checklist
 
