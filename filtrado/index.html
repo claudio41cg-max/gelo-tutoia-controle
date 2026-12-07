@@ -143,6 +143,7 @@ function renderSales(){
  $("today-qty").textContent=sum(rows,"qty")+" sacos";$("today-paid").textContent=money(cash+pix);$("today-credit").textContent=money(credit);
  $("sales-body").innerHTML=rows.slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).map(s=>saleRow(s,false)).join("");
  $("sales-empty").classList.toggle("hidden",rows.length>0);
+ attachRowActions($("sales-body"));
 }
 function saleRow(s,withDate){
  const date=withDate?'<td>'+fmtDate(localDate(s.sold_at))+'</td>':"";
