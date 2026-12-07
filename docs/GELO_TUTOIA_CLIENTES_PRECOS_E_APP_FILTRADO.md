@@ -199,6 +199,28 @@ Durante a semana de teste:
 - Não conceder acesso ao Meu Controle a nenhum usuário novo.
 - A lista de clientes/preços já criada pode ser usada e atualizada pelo proprietário.
 
+### Complemento de integração de peso — 07/12/2026
+
+- O formulário de venda do **Meu Controle** foi atualizado para mostrar a seleção do saco de filtrado (5 kg ou 10 kg) quando o tipo escolhido é F e enviar `package_kg` na venda. Para escamas, o campo fica oculto e o valor enviado é NULL.
+- Foi aplicada a migração `gelo_infer_filtered_package_weight`: trigger `gelo_infer_filtered_package_kg_trg` preenche o peso se uma venda F chegar sem `package_kg`: unit_price R$ 5,00 → 5 kg; preço acima de R$ 5,00 → 10 kg. Valores zero ficam sem classificação. Vendas de escamas sempre ficam com `package_kg=NULL`.
+- Teste transacional com duas vendas temporárias confirmou o trigger: R$ 5,00 virou 5 kg e R$ 13,00 virou 10 kg; a transação foi revertida. A contagem de vendas permaneceu em 1.130.
+- O formulário original foi atualizado no arquivo `public/index.html` da branch principal. O backend de gravação atual não foi inspecionado nesta sessão; o trigger garante a inferência por preço mesmo se o backend não repassar o novo campo, desde que ele grave `unit_price` normalmente.
+
+### PWA Filtrado — integração direta concluída em código — 07/12/2026
+
+- `filtrado/index.html` foi substituído por PWA com Supabase Auth + `supabase-js` e acesso direto à Data API do projeto correto.
+- Tela de login por e-mail/senha, opção de link por e-mail e redefinição de senha.
+- Autorização inicial consulta `gelo_owners` ou `gelo_filtered_users`; durante a homologação somente o proprietário existente está cadastrado.
+- Vendas: consulta apenas F, criação, correção, exclusão lógica, controle de quitação/reabertura de fiado.
+- Clientes: lista, criação, edição de preços e desativação.
+- Relatórios: totais por período e por cliente.
+- Atualização ao abrir/retomar e tentativa de Supabase Realtime.
+- A chave publishable está no cliente, apropriada para uso público; não há service-role nem proxy/servidor de vendas no PWA.
+- Service worker, manifesto e ícone foram atualizados para caminhos relativos do GitHub Pages.
+- Workflow de GitHub Pages criado em `.github/workflows/deploy-filtrado-pages.yml`, com enablement automático.
+
+**Homologação ainda necessária:** o código passou pela checagem de sintaxe, mas não foi possível autenticar como o proprietário nem executar uma venda real pelo navegador nesta sessão. O primeiro workflow teve build concluído, mas a etapa deploy falhou; o workflow foi ajustado para habilitar Pages automaticamente e precisa ser conferido novamente. Não informar que o PWA está publicado/operacional até a execução do deploy e o primeiro login bem-sucedidos.
+
 ### Migração de base aplicada e verificada em 07/12/2026
 
 O responsável autorizou as quatro alterações e a migração `gelo_filtered_app_access_catalog_package` foi aplicada com sucesso no projeto `eebkuiivyolszarnpjkx`.
