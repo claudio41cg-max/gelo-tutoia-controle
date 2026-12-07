@@ -19,9 +19,11 @@
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}.panel-head strong{font-size:15px}.panel-head small{color:var(--muted)}
 .history-head{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .history-month-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.history-month-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.history-month-info small{font-size:10px;letter-spacing:1px;font-weight:850;color:var(--muted)}
 .history-month-switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.month-current-label{font-size:13px;font-weight:800;color:var(--brand-dark);background:var(--brand-light);padding:8px 11px;border-radius:9px;text-transform:capitalize}
-#history-month-select{width:auto;min-width:160px;max-width:220px}
+.month-current-label{font-size:15px;font-weight:850;color:var(--brand-dark);background:var(--brand-light);padding:9px 13px;border-radius:9px;text-transform:capitalize}
+#history-month-select{width:auto;min-width:165px;max-width:220px}
 
 .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar input{max-width:160px}
 input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:10px 11px;border-radius:9px;min-width:0;width:100%;outline:none}input:focus,select:focus{border-color:#0b9a83;box-shadow:0 0 0 3px #0b9a8318}
@@ -69,8 +71,11 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
   <section id="view-history" class="hidden">
    <div class="heading"><div><h1>Histórico de vendas</h1><p>Consulte, corrija ou exclua lançamentos anteriores.</p></div></div>
    <div class="panel"><div class="panel-head history-head">
-      <div class="history-month-row"><strong>Vendas registradas</strong><div class="history-month-switch"><span id="history-month-label" class="month-current-label"></span><button type="button" class="ghost" id="other-months-toggle">Outros meses</button><select id="history-month-select" class="hidden" aria-label="Selecionar mês"></select></div></div>
-      <div class="toolbar"><input type="date" id="history-from" aria-label="Data inicial"><input type="date" id="history-to" aria-label="Data final"><input type="search" id="history-search" placeholder="Buscar cliente"><button class="ghost" id="filter-history">Filtrar</button></div>
+      <div class="history-month-row">
+       <div class="history-month-info"><small>ARQUIVO MENSAL</small><span id="history-month-label" class="month-current-label"></span></div>
+       <div class="history-month-switch"><button type="button" class="ghost" id="other-months-toggle">Meses anteriores</button><select id="history-month-select" class="hidden" aria-label="Selecionar mês"></select></div>
+      </div>
+      <div class="toolbar"><input type="search" id="history-search" placeholder="Buscar cliente"></div>
     </div>
     <div class="table-wrap"><table><thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="history-body"></tbody></table><div class="empty hidden" id="history-empty">Nenhuma venda encontrada neste mês.</div></div>
    </div>
@@ -178,13 +183,22 @@ supabase.auth.onAuthStateChange((event,session)=>{
 function filteredRows(){return sales.filter(s=>s.product_type==='filt'&&s.status==='active')}
 async function loadAll(){
  try{
-  const [s,c,d] = await Promise.all([
-   supabase.from('gelo_control_sales').select('*').eq('product_type','filt').eq('status','active').order('sold_at',{ascending:false}).limit(3000),
+  const [allSales,c,d] = await Promise.all([
+   (async()=>{
+    const rows=[];const pageSize=1000;
+    for(let offset=0;;offset+=pageSize){
+     const page=await supabase.from('gelo_control_sales').select('*').eq('product_type','filt').eq('status','active').order('sold_at',{ascending:false}).range(offset,offset+pageSize-1);
+     if(page.error)throw page.error;
+     rows.push(...(page.data||[]));
+     if(!page.data||page.data.length<pageSize)break;
+    }
+    return rows;
+   })(),
    supabase.from('gelo_filtered_clients').select('*').eq('is_active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}),
    supabase.from('gelo_deferred_settlements').select('sale_id,settled_at,settled_by')
   ]);
-  if(s.error)throw s.error;if(c.error)throw c.error;if(d.error)throw d.error;
-  sales=s.data||[];clients=c.data||[];settlements=new Map((d.data||[]).map(x=>[x.sale_id,x]));
+  if(c.error)throw c.error;if(d.error)throw d.error;
+  sales=allSales;clients=c.data||[];settlements=new Map((d.data||[]).map(x=>[x.sale_id,x]));
   renderAll();
  }catch(e){notify('Falha ao carregar dados: '+e.message)}
 }
@@ -227,13 +241,13 @@ function updateHistoryMonthControl(){
 }
 function renderHistory(){
  updateHistoryMonthControl();
- const from=$('history-from').value,to=$('history-to').value,term=$('history-search').value.trim().toLowerCase();
+ const term=$('history-search').value.trim().toLowerCase();
  const rows=filteredRows().filter(s=>{
   const d=localDate(s.sold_at);
-  return d.slice(0,7)===selectedHistoryMonth&&(!from||d>=from)&&(!to||d<=to)&&(!term||String(s.client).toLowerCase().includes(term));
+  return d.slice(0,7)===selectedHistoryMonth&&(!term||String(s.client).toLowerCase().includes(term));
  });
  $('history-body').innerHTML=rows.map(s=>saleRow(s,true)).join('');
- $('history-empty').textContent='Nenhuma venda encontrada em '+historyMonthText(selectedHistoryMonth)+'.';
+ $('history-empty').textContent=term?'Nenhuma venda deste cliente em '+historyMonthText(selectedHistoryMonth)+'.':'Nenhuma venda registrada em '+historyMonthText(selectedHistoryMonth)+'.';
  $('history-empty').classList.toggle('hidden',rows.length>0);attachActions($('history-body'));
 }
 function renderClients(){
@@ -328,7 +342,7 @@ async function disableClient(id){
 function setView(name){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));['sales','history','clients','reports'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==name));if(name==='history')renderHistory();if(name==='clients')renderClients();if(name==='reports')renderReport()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 $('sales-date').value=today();$('sales-date').addEventListener('change',renderSales);$('refresh').addEventListener('click',loadAll);
-$('filter-history').addEventListener('click',renderHistory);$('history-search').addEventListener('input',renderHistory);
+$('history-search').addEventListener('input',renderHistory);
 $('other-months-toggle').addEventListener('click',()=>{
  const select=$('history-month-select'),opening=select.classList.contains('hidden');
  select.classList.toggle('hidden',!opening);
@@ -337,14 +351,13 @@ $('other-months-toggle').addEventListener('click',()=>{
 });
 $('history-month-select').addEventListener('change',()=>{
  selectedHistoryMonth=$('history-month-select').value;
- $('history-from').value='';$('history-to').value='';
  $('history-month-label').textContent=historyMonthText(selectedHistoryMonth);
  $('other-months-toggle').textContent='Outros meses';
  $('history-month-select').classList.add('hidden');
  renderHistory();
 });
 $('run-report').addEventListener('click',renderReport);
-$('report-from').value=today().slice(0,8)+'01';$('report-to').value=today();$('history-to').value=today();
+$('report-from').value=today().slice(0,8)+'01';$('report-to').value=today();
 function startRealtime(){
  if(realtime)supabase.removeChannel(realtime);
  realtime=supabase.channel('gelo-filtered-sales-live')
