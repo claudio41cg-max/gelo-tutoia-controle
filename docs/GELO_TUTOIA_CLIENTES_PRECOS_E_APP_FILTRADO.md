@@ -13,22 +13,36 @@ Os dois aplicativos usam a mesma fonte de vendas no Supabase. O lançamento de u
 
 ## 2. Separação de acesso — requisito obrigatório
 
-O proprietário continua com acesso completo ao Gelo Tutóia Meu Controle.
+O proprietário mantém acesso completo ao **Gelo Tutóia Meu Controle** e ao **Gelo Tutóia Filtrado**.
 
-Uma segunda pessoa poderá receber um login próprio para o Gelo Tutóia Filtrado, com estas permissões:
+Uma segunda pessoa terá login próprio e **acesso administrativo completo somente ao Gelo Tutóia Filtrado**, podendo:
 
-- Pode abrir o PWA Gelo Tutóia Filtrado e consultar as vendas de gelo filtrado.
-- Pode consultar os clientes filtrados, quantidades, preços, pagamentos, histórico e relatórios de filtrado que forem disponibilizados.
-- Não pode abrir, autenticar-se ou obter sessão no Gelo Tutóia Meu Controle.
-- Não pode consultar vendas de escamas.
-- Não pode criar, editar, excluir, cancelar ou alterar vendas.
-- Não pode alterar preços, cadastros, despesas, ajudantes ou configurações.
+- Consultar todas as vendas de gelo filtrado.
+- Lançar novas vendas de filtrado.
+- Corrigir/editar vendas de filtrado.
+- Excluir/cancelar vendas de filtrado conforme as funções do novo app.
+- Cadastrar e atualizar clientes que compram filtrado.
+- Consultar e atualizar os preços comerciais do Filtrado.
+- Consultar relatórios e histórico do Filtrado.
+- Usar todas as demais funções administrativas que existirem no novo app Filtrado.
 
-**Não compartilhar o login do proprietário, credenciais do Meu Controle, token de controle, chave service-role ou segredo do backend.** A pessoa terá credencial separada, válida somente para o Filtrado.
+Essa pessoa **não poderá acessar o Gelo Tutóia Meu Controle**, nem consultar ou alterar vendas de escamas, despesas, ajudantes, configurações ou outros dados exclusivos do aplicativo original.
 
-A separação precisa ser aplicada no servidor e no banco (autorização/RLS), não apenas escondendo menus ou filtrando dados no JavaScript. Não conceder ao usuário de leitura acesso geral à tabela de vendas nem ao endpoint completo `/api/controle/sales`. Criar uma rota/API de leitura específica para o Filtrado ou uma view protegida por RLS que retorne exclusivamente linhas com `product_type = 'filt'`.
+### Isolamento obrigatório
 
-O aplicativo Filtrado deve buscar os dados atualizados ao abrir. Sempre que possível, usar Supabase Realtime para atualizar a tela quando uma nova venda filtrada for gravada; no mínimo, recarregar a consulta ao abrir/atualizar. A pessoa não deve precisar lançar a venda novamente.
+A separação deve ser aplicada no servidor e no Supabase/RLS, não apenas escondendo menus ou botões na interface. A conta da segunda pessoa deve ter permissão de leitura e escrita somente para o escopo do Filtrado:
+
+- SELECT/INSERT/UPDATE/DELETE permitidos somente para vendas com `product_type = 'filt'`.
+- Nenhum acesso a linhas de escamas (`product_type = 'esc'`).
+- Nenhuma permissão de acesso ao aplicativo, endpoints, sessões ou dados exclusivos do Meu Controle.
+- Não compartilhar a conta do proprietário, tokens do Meu Controle, `service_role` ou segredos do backend.
+
+Criar autenticação própria para o Filtrado e autorização específica no servidor. Não conceder à segunda pessoa uma chave ou credencial que permita acesso geral à tabela de vendas. Se forem necessárias views, RPCs ou endpoints de escrita, todos devem validar a identidade autenticada e restringir as operações ao produto filtrado.
+
+### Efeito das alterações compartilhadas
+
+As vendas de filtrado são registros compartilhados no mesmo banco. Portanto, quando a segunda pessoa lançar, corrigir ou excluir uma venda no Filtrado, essa alteração será refletida também na visualização do Meu Controle, pois se trata do mesmo registro. Isso é intencional para evitar divergência entre os aplicativos. As vendas de escamas permanecem fora do alcance dessa pessoa e não podem ser alteradas por ela.
+
 
 ## 3. Fonte única de vendas
 
