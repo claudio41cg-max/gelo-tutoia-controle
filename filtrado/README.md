@@ -68,6 +68,12 @@ URL do novo aplicativo: `https://claudio41cg-max.github.io/gelo-tutoia-controle/
 
 Código-fonte e desenvolvimento: pasta `filtrado/` na branch `main` e branch de trabalho `filtrado-app`.
 
+## Histórico organizado por mês
+
+A aba Histórico abre no mês atual (ou permanece no mês escolhido pelo usuário) e mostra somente vendas F daquele mês. O botão **Meses anteriores** revela o seletor de meses disponíveis; ao escolher um mês, a lista muda para aquele período e o seletor volta a ficar recolhido. A busca por cliente funciona dentro do mês selecionado. As vendas continuam armazenadas na tabela única do Supabase; nenhum mês é apagado nem movido para outra tabela.
+
+A consulta do histórico usa paginação de 1.000 registros por vez para não depender do limite padrão de linhas da API e não deixar meses antigos de fora.
+
 ## Teste de uma semana — checklist
 
 1. Entrar com a conta proprietária existente.
