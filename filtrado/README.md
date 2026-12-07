@@ -7,6 +7,7 @@ PWA independente construído a partir da estrutura visual e do fluxo de trabalho
 - Nome: Gelo Tutóia Filtrado.
 - Identidade visual própria em verde/azul-petróleo.
 - Abas: Vendas, Histórico, Clientes e Relatórios.
+- Histórico organizado por mês: mês atual por padrão; meses anteriores acessíveis pelo botão **Outros meses**.
 - Não contém gelo em escamas, despesas nem ajudantes.
 - Vendas F são compartilhadas com Meu Controle porque os dois apps leem/escrevem a mesma tabela Supabase.
 - Lançamentos, correções e exclusões lógicas no Filtrado também aparecem no Meu Controle.
