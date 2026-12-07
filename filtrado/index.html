@@ -219,7 +219,7 @@ function renderReport(){
  const from=$('report-from').value,to=$('report-to').value;
  const rows=filteredRows().filter(s=>{const d=localDate(s.sold_at);return(!from||d>=from)&&(!to||d<=to)});
  $('report-total').textContent=money(sum(rows,'total_value'));$('report-qty').textContent=sum(rows,'qty')+' sacos';
- $('report-paid').textContent=money(sum(rows.filter(s=>s.payment!=='Fiado'||settlements.has(s.id)),'total_value')-sum(rows.filter(s=>s.payment==='Fiado'&&settlements.has(s.id)),'total_value')+sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value')*0);
+ $('report-paid').textContent=money(sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value'));
  $('report-credit').textContent=money(sum(rows.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id)),'total_value'));
  const byClient=new Map();rows.forEach(s=>{const x=byClient.get(s.client)||{qty:0,total:0};x.qty+=Number(s.qty);x.total+=Number(s.total_value);byClient.set(s.client,x)});
  $('report-clients').innerHTML=[...byClient.entries()].sort((a,b)=>b[1].total-a[1].total).map(([n,x])=>'<tr><td>'+safe(n)+'</td><td>'+x.qty+'</td><td>'+money(x.total)+'</td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';
