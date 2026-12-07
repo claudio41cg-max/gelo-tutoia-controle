@@ -15,7 +15,7 @@
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{background:#e2efeb;color:#32645c;padding:11px 15px;border-radius:11px;font-weight:700}.tabs button.active{background:var(--brand);color:#fff;box-shadow:0 5px 14px #087f7025}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 17px}.heading h1{margin:0;font-size:23px}.heading p{margin:4px 0 0;color:var(--muted);font-size:13px}
 .primary{background:var(--brand);color:white;padding:11px 16px;border-radius:11px;font-weight:750;box-shadow:0 5px 13px #087f7024}.primary:hover{background:#06695e}.ghost{background:#edf5f2;color:#285b52;padding:9px 12px;border-radius:9px;font-weight:700}.danger{background:#fff0f0;color:var(--danger);padding:8px 10px;border-radius:8px;font-weight:700}.small{font-size:12px;padding:7px 9px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}.sales-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 .metric-card{cursor:pointer;transition:transform .15s,box-shadow .15s;min-width:0}
 .metric-card:active{transform:scale(.985)}
 .metric-card:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
@@ -69,7 +69,7 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
   </nav>
   <section id="view-sales">
    <div class="heading"><div><h1>Vendas de gelo filtrado</h1><p>Vendas compartilhadas com o Gelo Tutóia Meu Controle.</p></div><button class="primary" id="new-sale">＋ Registrar venda</button></div>
-   <div class="cards">
+   <div class="cards sales-metrics">
     <div class="card metric-card highlight" role="button" tabindex="0" data-metric="sales" aria-label="Ver detalhes das vendas do dia"><small>VENDAS DO DIA</small><strong id="today-total">R$ 0,00</strong><div class="sub" id="today-count">0 lançamentos</div></div>
     <div class="card metric-card" role="button" tabindex="0" data-metric="sacks" aria-label="Ver detalhes dos sacos vendidos"><small>SACOS VENDIDOS</small><strong id="today-qty">0</strong><div class="sub">Somente gelo filtrado</div></div>
     <div class="card metric-card" role="button" tabindex="0" data-metric="cash" aria-label="Ver vendas pagas em dinheiro"><small>DINHEIRO</small><strong id="today-cash">R$ 0,00</strong><div class="sub">Somente pagamentos em dinheiro</div></div>
