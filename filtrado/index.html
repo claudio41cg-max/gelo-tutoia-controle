@@ -1,219 +1,322 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#087f70"><meta name="description" content="Gestão exclusiva de gelo filtrado — Gelo Tutóia">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087f70">
+<meta name="description" content="Gestão de vendas de gelo filtrado — Gelo Tutóia">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Gelo Tutóia Filtrado</title>
 <style>
-:root{--brand:#087f70;--brand2:#0b9a83;--ink:#173b37;--muted:#6b817d;--bg:#f3f8f6;--panel:#fff;--line:#dce9e5;--danger:#b93838;--shadow:0 10px 32px rgba(19,66,57,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
-.topbar{background:linear-gradient(115deg,#075d55,#0b9079);color:#fff;padding:18px max(18px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 5px 20px #075d5522}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border:1px solid #ffffff55;border-radius:13px;display:grid;place-items:center;font-size:25px}.brand strong{display:block;font-size:17px;letter-spacing:.2px}.brand small{color:#d0eee8;font-size:12px}.top-actions{display:flex;align-items:center;gap:9px}.top-actions button{background:#ffffff20;color:#fff;border:1px solid #ffffff40;padding:9px 13px;border-radius:10px}
-.wrap{max-width:1120px;margin:26px auto;padding:0 18px 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.tabs button{background:#e2efeb;color:#32645c;padding:11px 16px;border-radius:11px;font-weight:650}.tabs button.active{background:var(--brand);color:#fff;box-shadow:0 5px 14px #087f7025}
+:root{--brand:#087f70;--brand-dark:#075d55;--brand-light:#e6f4f0;--ink:#173b37;--muted:#6b817d;--bg:#f3f8f6;--panel:#fff;--line:#dce9e5;--danger:#b93838;--shadow:0 10px 32px rgba(19,66,57,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}
+.topbar{background:linear-gradient(115deg,#075d55,#0b9079);color:#fff;padding:16px max(16px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 5px 20px #075d5522;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border:1px solid #ffffff55;border-radius:13px;display:grid;place-items:center;font-size:25px}.brand strong{display:block;font-size:16px;letter-spacing:.3px}.brand small{color:#d0eee8;font-size:12px}.top-actions{display:flex;align-items:center;gap:9px}.top-actions button{background:#ffffff20;color:#fff;border:1px solid #ffffff40;padding:9px 12px;border-radius:10px}.wrap{max-width:1160px;margin:24px auto;padding:0 16px 50px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{background:#e2efeb;color:#32645c;padding:11px 15px;border-radius:11px;font-weight:700}.tabs button.active{background:var(--brand);color:#fff;box-shadow:0 5px 14px #087f7025}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 17px}.heading h1{margin:0;font-size:23px}.heading p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.primary{background:var(--brand);color:white;padding:11px 16px;border-radius:11px;font-weight:700;box-shadow:0 5px 13px #087f7024}.primary:hover{background:#06695e}.ghost{background:#edf5f2;color:#285b52;padding:9px 12px;border-radius:9px;font-weight:650}.danger{background:#fff0f0;color:var(--danger);padding:8px 10px;border-radius:8px;font-weight:650}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow)}.card small{color:var(--muted);font-weight:650}.card strong{display:block;font-size:24px;margin-top:5px;letter-spacing:-.5px}.card .sub{font-size:12px;color:var(--muted);margin-top:2px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:15px 17px;border-bottom:1px solid var(--line);gap:10px}.panel-head strong{font-size:15px}.panel-head small{color:var(--muted)}
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar input{max-width:165px}
-input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:10px 11px;border-radius:9px;min-width:0;width:100%;outline:none}input:focus,select:focus{border-color:var(--brand2);box-shadow:0 0 0 3px #0b9a8318}
-.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid #edf2f0;white-space:nowrap}th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#718680;background:#f8fbfa}td{font-size:13px}tr:last-child td{border-bottom:0}.pill{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#e8f6f2;color:#08715f}.pill.pix{background:#eaf1ff;color:#315caa}.pill.fiado{background:#fff3df;color:#9b650b}
-.empty{padding:30px;text-align:center;color:var(--muted)}.datebar{display:flex;gap:9px;align-items:center}.datebar label{font-size:12px;color:var(--muted);font-weight:700}
-.client-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.client{background:white;border:1px solid var(--line);border-radius:13px;padding:15px}.client strong{display:block}.client small{color:var(--muted)}.prices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.price{background:#e8f5f1;color:#17695c;padding:6px 9px;border-radius:8px;font-size:12px;font-weight:700}
-.modal-back{position:fixed;inset:0;background:#092b26a8;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal-back.show{display:flex}.modal{background:white;border-radius:17px;width:min(540px,100%);max-height:92vh;overflow:auto;padding:21px;box-shadow:0 20px 70px #001b1640}.modal h2{margin:0 0 15px;font-size:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:750;color:#52716a}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.cancel{background:#edf3f1;color:#375b54;padding:10px 15px;border-radius:9px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#163e37;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:20;max-width:calc(100vw - 30px);font-size:13px}.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 10%,#d7eee7,transparent 32%),var(--bg)}.login-card{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 20px 60px #1c55451a}.login-brand{text-align:center;margin-bottom:24px}.login-logo{width:62px;height:62px;background:var(--brand);color:#fff;border-radius:18px;display:grid;place-items:center;font-size:33px;margin:0 auto 12px}.login h1{font-size:23px;margin:0}.login p{color:var(--muted);font-size:13px;margin:5px 0 0}.login .field{margin:13px 0}.login button{width:100%;margin-top:8px}.notice{font-size:12px;color:var(--muted);background:#f1f7f5;padding:11px;border-radius:10px;margin-top:15px}
-@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{margin:18px auto}.heading{align-items:flex-start;flex-direction:column}.topbar{padding:14px 16px}}
-@media(max-width:430px){.client-grid{grid-template-columns:1fr}.cards .card{padding:13px}.card strong{font-size:20px}.tabs button{flex:1;padding:10px 8px;font-size:12px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.brand strong{font-size:15px}}
+.primary{background:var(--brand);color:white;padding:11px 16px;border-radius:11px;font-weight:750;box-shadow:0 5px 13px #087f7024}.primary:hover{background:#06695e}.ghost{background:#edf5f2;color:#285b52;padding:9px 12px;border-radius:9px;font-weight:700}.danger{background:#fff0f0;color:var(--danger);padding:8px 10px;border-radius:8px;font-weight:700}.small{font-size:12px;padding:7px 9px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow)}.card small{color:var(--muted);font-weight:750;letter-spacing:.2px}.card strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.5px}.card .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}.panel-head strong{font-size:15px}.panel-head small{color:var(--muted)}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar input{max-width:160px}
+input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:10px 11px;border-radius:9px;min-width:0;width:100%;outline:none}input:focus,select:focus{border-color:#0b9a83;box-shadow:0 0 0 3px #0b9a8318}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:770px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #edf2f0;white-space:nowrap}th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#718680;background:#f8fbfa}td{font-size:13px}tr:last-child td{border-bottom:0}.pill{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:750;background:#e8f6f2;color:#08715f}.pill.pix{background:#eaf1ff;color:#315caa}.pill.fiado{background:#fff3df;color:#9b650b}.pill.paid{background:#e8f6f2;color:#08715f}.pill.pending{background:#fff3df;color:#9b650b}
+.empty{padding:28px;text-align:center;color:var(--muted)}.datebar{display:flex;gap:8px;align-items:center}.datebar label{font-size:12px;color:var(--muted);font-weight:750}
+.client-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.client{background:white;border:1px solid var(--line);border-radius:13px;padding:15px}.client strong{display:block}.client small{color:var(--muted)}.prices{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.price{background:#e8f5f1;color:#17695c;padding:6px 9px;border-radius:8px;font-size:12px;font-weight:750}.client-actions{display:flex;gap:7px;margin-top:12px}
+.modal-back{position:fixed;inset:0;background:#092b26a8;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}.modal-back.show{display:flex}.modal{background:white;border-radius:17px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px;box-shadow:0 20px 70px #001b1640}.modal h2{margin:0 0 15px;font-size:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:800;color:#52716a}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.cancel{background:#edf3f1;color:#375b54;padding:10px 15px;border-radius:9px}.notice{font-size:12px;color:#54726b;background:#f1f7f5;padding:10px 11px;border-radius:10px;margin-top:12px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#163e37;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:20;max-width:calc(100vw - 28px);font-size:13px;text-align:center}.login{min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 80% 10%,#d7eee7,transparent 32%),var(--bg)}.login-card{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 20px 60px #1c55451a}.login-brand{text-align:center;margin-bottom:22px}.login-logo{width:62px;height:62px;background:var(--brand);color:#fff;border-radius:18px;display:grid;place-items:center;font-size:33px;margin:0 auto 12px}.login h1{font-size:23px;margin:0}.login p{color:var(--muted);font-size:13px;margin:5px 0 0}.login .field{margin:12px 0}.login button{width:100%;margin-top:8px}.login-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.login-links button{background:#edf5f2;color:#285b52;padding:9px;border-radius:9px;font-size:12px;font-weight:700}.login-error{color:#b93838;font-size:13px;margin-top:12px}.status{font-size:12px;color:#d7f2eb}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{margin:17px auto}.heading{align-items:flex-start;flex-direction:column}.topbar{padding:12px 14px}}
+@media(max-width:430px){.client-grid{grid-template-columns:1fr}.cards .card{padding:12px}.card strong{font-size:20px}.tabs button{flex:1;padding:10px 8px;font-size:12px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.brand strong{font-size:14px}.top-actions button{padding:8px 10px}}
 </style>
 </head>
 <body>
 <section id="login-screen" class="login">
  <form class="login-card" id="login-form">
-  <div class="login-brand"><div class="login-logo">❄</div><h1>Gelo Tutóia Filtrado</h1><p>Gestão exclusiva das vendas de gelo filtrado</p></div>
-  <div class="field"><label for="login-user">Usuário</label><input id="login-user" autocomplete="username" required></div>
+  <div class="login-brand"><div class="login-logo">❄</div><h1>Gelo Tutóia Filtrado</h1><p>Entre com sua conta do Supabase já utilizada no Gelo Tutóia</p></div>
+  <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="username" required></div>
   <div class="field"><label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" required></div>
-  <button class="primary" type="submit">Entrar no aplicativo</button>
-  <div class="notice">Acesso independente do Gelo Tutóia Meu Controle.</div>
-  <p id="login-error" class="hidden" style="color:#b93838;margin-top:12px"></p>
+  <button class="primary" type="submit" id="login-submit">Entrar no aplicativo</button>
+  <div class="login-links"><button type="button" id="magic-link">Receber link de acesso por e-mail</button><button type="button" id="reset-password">Redefinir senha</button></div>
+  <p id="login-error" class="login-error hidden"></p>
+  <div class="notice">Acesso protegido pelo Supabase. Nesta fase de teste, somente a conta proprietária cadastrada no Gelo Tutóia poderá entrar.</div>
  </form>
 </section>
 <div id="app" class="hidden">
  <header class="topbar">
   <div class="brand"><div class="logo">❄</div><div><strong>GELO TUTÓIA FILTRADO</strong><small>Controle de vendas · Filtrado</small></div></div>
-  <div class="top-actions"><span id="user-label" style="font-size:12px;color:#e0f4ef">Acesso autorizado</span><button id="logout">Sair</button></div>
+  <div class="top-actions"><span id="user-label" class="status"></span><button id="logout">Sair</button></div>
  </header>
  <main class="wrap">
   <nav class="tabs">
-   <button class="active" data-view="sales">Vendas</button>
-   <button data-view="history">Histórico</button>
-   <button data-view="clients">Clientes</button>
-   <button data-view="reports">Relatórios</button>
+   <button class="active" data-view="sales">Vendas</button><button data-view="history">Histórico</button><button data-view="clients">Clientes</button><button data-view="reports">Relatórios</button>
   </nav>
   <section id="view-sales">
-   <div class="heading"><div><h1>Vendas do filtrado</h1><p>As vendas lançadas aqui também aparecem no Meu Controle.</p></div><button class="primary" id="new-sale">＋ Registrar venda</button></div>
+   <div class="heading"><div><h1>Vendas de gelo filtrado</h1><p>Vendas compartilhadas com o Gelo Tutóia Meu Controle.</p></div><button class="primary" id="new-sale">＋ Registrar venda</button></div>
    <div class="cards">
     <div class="card"><small>VENDAS DO DIA</small><strong id="today-total">R$ 0,00</strong><div class="sub" id="today-count">0 lançamentos</div></div>
     <div class="card"><small>SACOS VENDIDOS</small><strong id="today-qty">0</strong><div class="sub">Somente gelo filtrado</div></div>
     <div class="card"><small>DINHEIRO + PIX</small><strong id="today-paid">R$ 0,00</strong><div class="sub">Valores recebidos</div></div>
     <div class="card"><small>FIADO</small><strong id="today-credit">R$ 0,00</strong><div class="sub">Valores a receber</div></div>
    </div>
-   <div class="panel">
-    <div class="panel-head"><strong>Movimento do dia</strong><div class="toolbar"><div class="datebar"><label for="sales-date">Data</label><input type="date" id="sales-date"></div><button class="ghost" id="refresh">Atualizar</button></div></div>
-    <div class="table-wrap"><table><thead><tr><th>Horário</th><th>Cliente</th><th>Produto</th><th>Sacos</th><th>Pagamento</th><th>Total</th><th>Ações</th></tr></thead><tbody id="sales-body"></tbody></table><div class="empty hidden" id="sales-empty">Nenhuma venda de filtrado nesta data.</div></div>
+   <div class="panel"><div class="panel-head"><strong>Movimento do dia</strong><div class="toolbar"><div class="datebar"><label for="sales-date">Data</label><input type="date" id="sales-date"></div><button class="ghost" id="refresh">Atualizar</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="sales-body"></tbody></table><div class="empty hidden" id="sales-empty">Nenhuma venda de filtrado nesta data.</div></div>
    </div>
   </section>
   <section id="view-history" class="hidden">
-   <div class="heading"><div><h1>Histórico de vendas</h1><p>Consulte e corrija lançamentos anteriores.</p></div></div>
-   <div class="panel"><div class="panel-head"><strong>Vendas registradas</strong><div class="toolbar"><input type="date" id="history-from"><input type="date" id="history-to"><button class="ghost" id="filter-history">Filtrar</button></div></div>
-    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Produto</th><th>Sacos</th><th>Pagamento</th><th>Total</th><th>Ações</th></tr></thead><tbody id="history-body"></tbody></table><div class="empty hidden" id="history-empty">Nenhuma venda encontrada nesse período.</div></div>
+   <div class="heading"><div><h1>Histórico de vendas</h1><p>Consulte, corrija ou exclua lançamentos anteriores.</p></div></div>
+   <div class="panel"><div class="panel-head"><strong>Vendas registradas</strong><div class="toolbar"><input type="date" id="history-from"><input type="date" id="history-to"><input type="search" id="history-search" placeholder="Buscar cliente"><button class="ghost" id="filter-history">Filtrar</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="history-body"></tbody></table><div class="empty hidden" id="history-empty">Nenhuma venda encontrada nesse período.</div></div>
    </div>
   </section>
   <section id="view-clients" class="hidden">
-   <div class="heading"><div><h1>Clientes de gelo filtrado</h1><p>Clientes e preços de referência cadastrados.</p></div></div>
+   <div class="heading"><div><h1>Clientes de gelo filtrado</h1><p>Gerencie os clientes e os preços de referência.</p></div><button class="primary" id="new-client">＋ Novo cliente</button></div>
    <div id="client-grid" class="client-grid"></div>
   </section>
   <section id="view-reports" class="hidden">
-   <div class="heading"><div><h1>Relatório de vendas</h1><p>Resumo por período, somente gelo filtrado.</p></div></div>
+   <div class="heading"><div><h1>Relatórios do filtrado</h1><p>Resumo financeiro e de quantidades por período.</p></div></div>
    <div class="panel"><div class="panel-head"><strong>Período do relatório</strong><div class="toolbar"><input type="date" id="report-from"><input type="date" id="report-to"><button class="ghost" id="run-report">Gerar</button></div></div>
-    <div class="cards" style="padding:14px;margin:0"><div class="card"><small>TOTAL VENDIDO</small><strong id="report-total">R$ 0,00</strong></div><div class="card"><small>SACOS</small><strong id="report-qty">0</strong></div><div class="card"><small>DINHEIRO + PIX</small><strong id="report-paid">R$ 0,00</strong></div><div class="card"><small>FIADO</small><strong id="report-credit">R$ 0,00</strong></div></div>
+    <div class="cards" style="padding:13px;margin:0"><div class="card"><small>TOTAL VENDIDO</small><strong id="report-total">R$ 0,00</strong></div><div class="card"><small>SACOS</small><strong id="report-qty">0</strong></div><div class="card"><small>DINHEIRO + PIX</small><strong id="report-paid">R$ 0,00</strong></div><div class="card"><small>FIADO</small><strong id="report-credit">R$ 0,00</strong></div></div>
    </div>
+   <div class="panel" style="margin-top:14px"><div class="panel-head"><strong>Vendas por cliente</strong><small>Somente o período selecionado</small></div><div class="table-wrap"><table style="min-width:450px"><thead><tr><th>Cliente</th><th>Sacos</th><th>Total</th></tr></thead><tbody id="report-clients"></tbody></table></div></div>
   </section>
  </main>
 </div>
-<div class="modal-back" id="sale-modal">
- <form class="modal" id="sale-form">
-  <h2 id="sale-title">Registrar venda de filtrado</h2>
-  <div class="form-grid">
-   <div class="field full"><label for="sale-client">Cliente</label><input id="sale-client" list="filtered-clients" placeholder="Digite ou selecione o cliente" required><datalist id="filtered-clients"></datalist></div>
-   <div class="field"><label for="sale-size">Tamanho do saco</label><select id="sale-size"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option></select></div>
-   <div class="field"><label for="sale-qty">Quantidade de sacos</label><input id="sale-qty" type="number" min="1" step="1" value="1" required></div>
-   <div class="field"><label for="sale-payment">Pagamento</label><select id="sale-payment"><option>Dinheiro</option><option>PIX</option><option>Fiado</option></select></div>
-   <div class="field"><label for="sale-price">Preço por saco (R$)</label><input id="sale-price" type="number" min="0.01" step=".01" required></div>
-   <div class="field"><label for="sale-date">Data</label><input id="sale-date" type="date" required></div>
-   <div class="field"><label for="sale-time">Horário</label><input id="sale-time" type="time" required></div>
-  </div>
-  <div class="notice">O Filtrado 5 kg tem preço de referência de R$ 5,00. O preço do Filtrado 10 kg é individual por cliente e pode ser ajustado nesta venda.</div>
-  <div class="actions"><button type="button" class="cancel" id="cancel-sale">Cancelar</button><button type="submit" class="primary">Salvar venda</button></div>
- </form>
-</div>
+<div class="modal-back" id="sale-modal"><form class="modal" id="sale-form">
+ <h2 id="sale-title">Registrar venda de filtrado</h2>
+ <div class="form-grid">
+  <div class="field full"><label for="sale-client">Cliente</label><select id="sale-client" required></select></div>
+  <div class="field"><label for="sale-size">Tamanho do saco</label><select id="sale-size"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option></select></div>
+  <div class="field"><label for="sale-qty">Quantidade de sacos</label><input id="sale-qty" type="number" min="0.5" step="0.5" value="1" required></div>
+  <div class="field"><label for="sale-payment">Pagamento</label><select id="sale-payment"><option>Dinheiro</option><option>PIX</option><option>Fiado</option></select></div>
+  <div class="field"><label for="sale-price">Preço por saco (R$)</label><input id="sale-price" type="number" min="0.01" step=".01" required></div>
+  <div class="field"><label for="sale-date">Data</label><input id="sale-date" type="date" required></div>
+  <div class="field"><label for="sale-time">Horário</label><input id="sale-time" type="time" required></div>
+ </div>
+ <div class="notice" id="sale-notice">Filtrado 5 kg: R$ 5,00. Filtrado 10 kg: preço individual do cliente; você pode ajustar o valor nesta venda.</div>
+ <div class="actions"><button type="button" class="cancel" id="cancel-sale">Cancelar</button><button type="submit" class="primary" id="save-sale">Salvar venda</button></div>
+</form></div>
+<div class="modal-back" id="client-modal"><form class="modal" id="client-form">
+ <h2 id="client-title">Novo cliente</h2><div class="form-grid">
+  <div class="field full"><label for="client-name">Nome do cliente</label><input id="client-name" required maxlength="120"></div>
+  <div class="field"><label>Filtrado 5 kg</label><input value="R$ 5,00 (fixo)" disabled></div>
+  <div class="field"><label for="client-price">Preço filtrado 10 kg (R$)</label><input id="client-price" type="number" min=".01" step=".01" required></div>
+ </div>
+ <div class="notice">Este cadastro contém somente clientes de gelo filtrado. Os preços históricos das vendas não serão alterados.</div>
+ <div class="actions"><button type="button" class="cancel" id="cancel-client">Cancelar</button><button type="submit" class="primary">Salvar cliente</button></div>
+</form></div>
 <div id="toast" class="toast hidden"></div>
-<script>
-const CLIENTS = [
- {name:"Seu Pedro",price10:10},{name:"Henrique",price10:10},{name:"Marcelo",price10:13},
- {name:"Sub Zero",price10:9},{name:"Alex Baiano",price10:10},{name:"Filomena",price10:9},
- {name:"Caldo da Praça",price10:13},{name:"Caldo The Best",price10:13},{name:"Marcelo Cosmos",price10:13},
- {name:"Salão Piscina",price10:10},{name:"Café",price10:12},{name:"Tia",price10:13},
- {name:"Sr. Gilson",price10:13},{name:"Russo",price10:10},{name:"Angélica",price10:13},
- {name:"Kinho",price10:9},{name:"Católica",price10:13},{name:"Gelo Vascaíno",price10:10},
- {name:"Sou Joy",price10:10}
-];
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://eebkuiivyolszarnpjkx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_P_gbUJOnu80Ix38PtwnGgg_MNp1bmZS';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 const $ = id => document.getElementById(id);
-const money = value => Number(value||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const money = v => Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today = () => {const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-const localDate = value => {const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-const localTime = value => new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(value));
-const fmtDate = value => value ? value.split("-").reverse().join("/") : "";
-let sales = [];
-let editingId = null;
-let toastTimer;
-function notify(message){$("toast").textContent=message;$("toast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),3200)}
-async function api(path,options={}) {
- const response=await fetch(path,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});
- const data=await response.json().catch(()=>({}));
- if(response.status===401){showLogin();throw new Error("Sessão encerrada. Entre novamente.")}
- if(!response.ok)throw new Error(data.error||"Não foi possível concluir a operação.");
- return data;
+const fmtDate = d => d ? String(d).slice(0,10).split('-').reverse().join('/') : '';
+const localDate = iso => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
+const localTime = iso => new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
+const parseLocal = (date,time) => new Date(date+'T'+time+':00-03:00');
+const sum = (rows,key) => rows.reduce((a,x)=>a+Number(x[key]||0),0);
+const safe = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let currentUser=null, sales=[], clients=[], settlements=new Map(), editingId=null, editingClientId=null, toastTimer=null, realtime=null;
+function notify(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}
+function showLogin(message=''){$('app').classList.add('hidden');$('login-screen').classList.remove('hidden');if(message){$('login-error').textContent=message;$('login-error').classList.remove('hidden')}}
+function showApp(){$('login-screen').classList.add('hidden');$('app').classList.remove('hidden')}
+async function authGate(user){
+ const [owner,filtered] = await Promise.all([
+  supabase.from('gelo_owners').select('user_id').eq('user_id',user.id).maybeSingle(),
+  supabase.from('gelo_filtered_users').select('user_id,is_active').eq('user_id',user.id).maybeSingle()
+ ]);
+ if(owner.error) throw owner.error;
+ if(filtered.error) throw filtered.error;
+ if(!owner.data && !(filtered.data && filtered.data.is_active)) throw new Error('Esta conta ainda não tem autorização para o Gelo Tutóia Filtrado.');
+ currentUser=user;
+ $('user-label').textContent=user.email||'Acesso autorizado';
+ showApp();
+ await loadAll();
+ startRealtime();
 }
-function showLogin(){$("app").classList.add("hidden");$("login-screen").classList.remove("hidden")}
-function showApp(){$("login-screen").classList.add("hidden");$("app").classList.remove("hidden")}
-async function checkSession(){try{await api("/api/auth/me");showApp();await loadSales()}catch{showLogin()}}
-$("login-form").addEventListener("submit",async e=>{e.preventDefault();$("login-error").classList.add("hidden");try{await api("/api/auth/login",{method:"POST",body:JSON.stringify({username:$("login-user").value,password:$("login-password").value})});$("login-password").value="";showApp();await loadSales()}catch(err){$("login-error").textContent=err.message;$("login-error").classList.remove("hidden")}});
-$("logout").addEventListener("click",async()=>{try{await api("/api/auth/logout",{method:"POST"})}catch{}showLogin()});
-function setView(name){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));["sales","history","clients","reports"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==name));if(name==="history")renderHistory();if(name==="clients")renderClients();if(name==="reports")renderReport()}
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
-function filteredRows(){return sales.filter(s=>s.product_type==="filt"&&s.status!=="deleted")}
-function dayRows(day){return filteredRows().filter(s=>localDate(s.sold_at)===day)}
-function sum(rows,key){return rows.reduce((a,s)=>a+Number(s[key]||0),0)}
-function paymentTotal(rows,method){return sum(rows.filter(s=>s.payment===method),"total_value")}
-function productLabel(s){return Number(s.unit_price)===5?"Filtrado 5 kg":"Filtrado 10 kg"}
-function safe(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function loadSales(){try{const result=await api("/api/filtrado/sales");sales=result.sales||[];renderSales();renderHistory();renderReport()}catch(err){notify(err.message)}}
-function renderSales(){
- const day=$("sales-date").value||today(),rows=dayRows(day);
- const total=sum(rows,"total_value"),cash=paymentTotal(rows,"Dinheiro"),pix=paymentTotal(rows,"PIX"),credit=paymentTotal(rows,"Fiado");
- $("today-total").textContent=money(total);$("today-count").textContent=rows.length+" lançamento(s)";
- $("today-qty").textContent=sum(rows,"qty")+" sacos";$("today-paid").textContent=money(cash+pix);$("today-credit").textContent=money(credit);
- $("sales-body").innerHTML=rows.slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).map(s=>saleRow(s,false)).join("");
- $("sales-empty").classList.toggle("hidden",rows.length>0);
- attachRowActions($("sales-body"));
+async function checkSession(){
+ const {data,error}=await supabase.auth.getSession();
+ if(error) return showLogin(error.message);
+ if(!data.session) return showLogin();
+ try{await authGate(data.session.user)}catch(e){await supabase.auth.signOut();showLogin(e.message)}
 }
+$('login-form').addEventListener('submit',async e=>{
+ e.preventDefault();$('login-error').classList.add('hidden');$('login-submit').disabled=true;
+ try{
+  const {data,error}=await supabase.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-password').value});
+  if(error) throw error;
+  await authGate(data.user);
+ }catch(err){$('login-error').textContent=err.message||'Não foi possível entrar.';$('login-error').classList.remove('hidden')}
+ finally{$('login-submit').disabled=false}
+});
+$('magic-link').addEventListener('click',async()=>{
+ const email=$('login-email').value.trim();if(!email)return notify('Informe seu e-mail primeiro.');
+ const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});
+ notify(error?error.message:'Link de acesso enviado. Confira seu e-mail.');
+});
+$('reset-password').addEventListener('click',async()=>{
+ const email=$('login-email').value.trim();if(!email)return notify('Informe seu e-mail primeiro.');
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+ notify(error?error.message:'Solicitação de redefinição enviada. Confira seu e-mail.');
+});
+$('logout').addEventListener('click',async()=>{if(realtime)await supabase.removeChannel(realtime);await supabase.auth.signOut();currentUser=null;showLogin()});
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'){currentUser=null;showLogin()}
+});
+function filteredRows(){return sales.filter(s=>s.product_type==='filt'&&s.status==='active')}
+async function loadAll(){
+ try{
+  const [s,c,d] = await Promise.all([
+   supabase.from('gelo_control_sales').select('*').eq('product_type','filt').eq('status','active').order('sold_at',{ascending:false}).limit(3000),
+   supabase.from('gelo_filtered_clients').select('*').eq('is_active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}),
+   supabase.from('gelo_deferred_settlements').select('sale_id,settled_at,settled_by')
+  ]);
+  if(s.error)throw s.error;if(c.error)throw c.error;if(d.error)throw d.error;
+  sales=s.data||[];clients=c.data||[];settlements=new Map((d.data||[]).map(x=>[x.sale_id,x]));
+  renderAll();
+ }catch(e){notify('Falha ao carregar dados: '+e.message)}
+}
+function renderAll(){renderSales();renderHistory();renderClients();renderReport()}
+function paymentClass(p){return p==='PIX'?'pix':p==='Fiado'?'fiado':''}
+function packageLabel(s){return s.package_kg?Number(s.package_kg)+' kg':(Number(s.unit_price)===5?'5 kg':'Peso não definido')}
 function saleRow(s,withDate){
- const date=withDate?'<td>'+fmtDate(localDate(s.sold_at))+'</td>':"";
- const paymentClass=s.payment==="PIX"?"pix":s.payment==="Fiado"?"fiado":"";
- return '<tr>'+date+'<td>'+localTime(s.sold_at)+'</td><td><strong>'+safe(s.client)+'</strong></td><td><span class="pill">'+productLabel(s)+'</span></td><td>'+Number(s.qty)+'</td><td><span class="pill '+paymentClass+'">'+safe(s.payment)+'</span></td><td><strong>'+money(s.total_value)+'</strong></td><td><button class="ghost" data-edit="'+safe(s.id)+'">Corrigir</button> <button class="danger" data-delete="'+safe(s.id)+'">Excluir</button></td></tr>';
+ const date=withDate?'<td>'+fmtDate(localDate(s.sold_at))+'</td>':'';
+ const settled=settlements.has(s.id);
+ const debt=s.payment==='Fiado'?'<span class="pill '+(settled?'paid':'pending')+'">'+(settled?'Quitado':'Em aberto')+'</span>':'—';
+ const settleButton=s.payment==='Fiado'?(settled?'<button class="ghost small" data-unsettle="'+safe(s.id)+'">Reabrir</button>':'<button class="ghost small" data-settle="'+safe(s.id)+'">Quitar</button>'):'';
+ return '<tr>'+date+'<td>'+localTime(s.sold_at)+'</td><td><strong>'+safe(s.client)+'</strong></td><td><span class="pill">'+packageLabel(s)+'</span></td><td>'+Number(s.qty)+'</td><td><span class="pill '+paymentClass(s.payment)+'">'+safe(s.payment)+'</span></td><td><strong>'+money(s.total_value)+'</strong></td><td>'+debt+'</td><td>'+settleButton+' <button class="ghost small" data-edit="'+safe(s.id)+'">Corrigir</button> <button class="danger small" data-delete="'+safe(s.id)+'">Excluir</button></td></tr>';
 }
-function attachRowActions(root){
- root.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEdit(b.dataset.edit)));
- root.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteSale(b.dataset.delete)));
+function attachActions(root){
+ root.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openEdit(b.dataset.edit)));
+ root.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteSale(b.dataset.delete)));
+ root.querySelectorAll('[data-settle]').forEach(b=>b.addEventListener('click',()=>settleSale(b.dataset.settle)));
+ root.querySelectorAll('[data-unsettle]').forEach(b=>b.addEventListener('click',()=>unsettleSale(b.dataset.unsettle)));
+}
+function renderSales(){
+ const day=$('sales-date').value||today(),rows=filteredRows().filter(s=>localDate(s.sold_at)===day);
+ const cash=sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value'),credit=sum(rows.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id)),'total_value');
+ $('today-total').textContent=money(sum(rows,'total_value'));$('today-count').textContent=rows.length+' lançamento(s)';
+ $('today-qty').textContent=sum(rows,'qty')+' sacos';$('today-paid').textContent=money(cash);$('today-credit').textContent=money(credit);
+ $('sales-body').innerHTML=rows.slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).map(s=>saleRow(s,false)).join('');
+ $('sales-empty').classList.toggle('hidden',rows.length>0);attachActions($('sales-body'));
 }
 function renderHistory(){
- const from=$("history-from").value,to=$("history-to").value;
- const rows=filteredRows().filter(s=>{const d=localDate(s.sold_at);return (!from||d>=from)&&(!to||d<=to)});
- $("history-body").innerHTML=rows.slice().sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at)).map(s=>saleRow(s,true)).join("");
- $("history-empty").classList.toggle("hidden",rows.length>0);attachRowActions($("history-body"));
+ const from=$('history-from').value,to=$('history-to').value,term=$('history-search').value.trim().toLowerCase();
+ const rows=filteredRows().filter(s=>{const d=localDate(s.sold_at);return(!from||d>=from)&&(!to||d<=to)&&(!term||String(s.client).toLowerCase().includes(term))});
+ $('history-body').innerHTML=rows.map(s=>saleRow(s,true)).join('');
+ $('history-empty').classList.toggle('hidden',rows.length>0);attachActions($('history-body'));
 }
 function renderClients(){
- $("client-grid").innerHTML=CLIENTS.map(c=>'<div class="client"><strong>'+safe(c.name)+'</strong><small>Cliente de gelo filtrado</small><div class="prices"><span class="price">F 5 kg · R$ 5,00</span><span class="price">F 10 kg · '+money(c.price10)+'</span></div></div>').join("");
- $("filtered-clients").innerHTML=CLIENTS.map(c=>'<option value="'+safe(c.name)+'"></option>').join("");
+ $('client-grid').innerHTML=clients.map(c=>'<div class="client"><strong>'+safe(c.name)+'</strong><small>Cliente de gelo filtrado</small><div class="prices"><span class="price">F 5 kg · R$ 5,00</span><span class="price">F 10 kg · '+money(c.price_10kg)+'</span></div><div class="client-actions"><button class="ghost small" data-client-edit="'+safe(c.id)+'">Editar</button><button class="danger small" data-client-disable="'+safe(c.id)+'">Desativar</button></div></div>').join('')||'<div class="empty">Nenhum cliente cadastrado.</div>';
+ $('sale-client').innerHTML=clients.map(c=>'<option value="'+safe(c.name)+'">'+safe(c.name)+'</option>').join('');
+ $('client-grid').querySelectorAll('[data-client-edit]').forEach(b=>b.addEventListener('click',()=>openClientEdit(b.dataset.clientEdit)));
+ $('client-grid').querySelectorAll('[data-client-disable]').forEach(b=>b.addEventListener('click',()=>disableClient(b.dataset.clientDisable)));
 }
 function renderReport(){
- const from=$("report-from").value,to=$("report-to").value;
- const rows=filteredRows().filter(s=>{const d=localDate(s.sold_at);return (!from||d>=from)&&(!to||d<=to)});
- $("report-total").textContent=money(sum(rows,"total_value"));$("report-qty").textContent=sum(rows,"qty")+" sacos";
- $("report-paid").textContent=money(paymentTotal(rows,"Dinheiro")+paymentTotal(rows,"PIX"));$("report-credit").textContent=money(paymentTotal(rows,"Fiado"));
+ const from=$('report-from').value,to=$('report-to').value;
+ const rows=filteredRows().filter(s=>{const d=localDate(s.sold_at);return(!from||d>=from)&&(!to||d<=to)});
+ $('report-total').textContent=money(sum(rows,'total_value'));$('report-qty').textContent=sum(rows,'qty')+' sacos';
+ $('report-paid').textContent=money(sum(rows.filter(s=>s.payment!=='Fiado'||settlements.has(s.id)),'total_value')-sum(rows.filter(s=>s.payment==='Fiado'&&settlements.has(s.id)),'total_value')+sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value')*0);
+ $('report-credit').textContent=money(sum(rows.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id)),'total_value'));
+ const byClient=new Map();rows.forEach(s=>{const x=byClient.get(s.client)||{qty:0,total:0};x.qty+=Number(s.qty);x.total+=Number(s.total_value);byClient.set(s.client,x)});
+ $('report-clients').innerHTML=[...byClient.entries()].sort((a,b)=>b[1].total-a[1].total).map(([n,x])=>'<tr><td>'+safe(n)+'</td><td>'+x.qty+'</td><td>'+money(x.total)+'</td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';
 }
 function openNew(){
- editingId=null;$("sale-title").textContent="Registrar venda de filtrado";$("sale-form").reset();
- $("sale-date").value=today();$("sale-time").value=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
- $("sale-size").value="10";$("sale-price").value="";$("sale-modal").classList.add("show");renderClients();
+ editingId=null;$('sale-title').textContent='Registrar venda de filtrado';$('sale-form').reset();
+ $('sale-date').value=today();$('sale-time').value=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
+ $('sale-size').value='10';$('sale-qty').value='1';$('sale-payment').value='Dinheiro';$('sale-modal').classList.add('show');renderClients();applyPrice();
 }
 function openEdit(id){
  const s=sales.find(x=>String(x.id)===String(id));if(!s)return;
- editingId=id;$("sale-title").textContent="Corrigir venda de filtrado";
- $("sale-client").value=s.client;$("sale-size").value=Number(s.unit_price)===5?"5":"10";
- $("sale-qty").value=s.qty;$("sale-payment").value=s.payment;$("sale-price").value=s.unit_price;
- $("sale-date").value=localDate(s.sold_at);$("sale-time").value=localTime(s.sold_at);
- $("sale-modal").classList.add("show");renderClients();
+ editingId=id;$('sale-title').textContent='Corrigir venda de filtrado';renderClients();
+ $('sale-client').value=s.client;$('sale-size').value=String(s.package_kg|| (Number(s.unit_price)===5?5:10));
+ $('sale-qty').value=s.qty;$('sale-payment').value=s.payment;$('sale-price').value=s.unit_price;
+ $('sale-date').value=localDate(s.sold_at);$('sale-time').value=localTime(s.sold_at);
+ $('sale-notice').textContent=s.package_kg?'Confira os dados antes de salvar.':'Esta venda antiga não tinha peso identificado. Confirme 5 kg ou 10 kg antes de salvar.';
+ $('sale-modal').classList.add('show');
 }
-function closeSale(){$("sale-modal").classList.remove("show");editingId=null}
-$("new-sale").addEventListener("click",openNew);$("cancel-sale").addEventListener("click",closeSale);
-$("sale-modal").addEventListener("click",e=>{if(e.target===$("sale-modal"))closeSale()});
-function applyDefaultPrice(){
- const client=CLIENTS.find(c=>c.name.toLowerCase()=== $("sale-client").value.trim().toLowerCase());
- $("sale-price").value=$("sale-size").value==="5"?"5":client?String(client.price10):"";
+function closeSale(){$('sale-modal').classList.remove('show');editingId=null}
+function applyPrice(){
+ const c=clients.find(x=>x.name===$('sale-client').value);
+ $('sale-price').value=$('sale-size').value==='5'?'5':(c?String(c.price_10kg):'');
+ $('sale-notice').textContent='Filtrado 5 kg: R$ 5,00. Filtrado 10 kg: preço individual do cliente; você pode ajustar o valor nesta venda.';
 }
-$("sale-client").addEventListener("change",applyDefaultPrice);$("sale-size").addEventListener("change",applyDefaultPrice);
-$("sale-form").addEventListener("submit",async e=>{
- e.preventDefault();
- const body={client:$("sale-client").value.trim(),product_type:"filt",qty:Number($("sale-qty").value),payment:$("sale-payment").value,unit_price:Number($("sale-price").value),date:$("sale-date").value,time:$("sale-time").value};
- if(!body.client||!body.qty||body.qty<1||!body.unit_price)return notify("Confira cliente, quantidade e preço.");
+$('sale-client').addEventListener('change',applyPrice);$('sale-size').addEventListener('change',applyPrice);
+$('new-sale').addEventListener('click',openNew);$('cancel-sale').addEventListener('click',closeSale);
+$('sale-modal').addEventListener('click',e=>{if(e.target===$('sale-modal'))closeSale()});
+$('sale-form').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('save-sale');btn.disabled=true;
+ const date=$('sale-date').value,time=$('sale-time').value,when=parseLocal(date,time);
+ const body={client:$('sale-client').value,product_type:'filt',package_kg:Number($('sale-size').value),qty:Number($('sale-qty').value),payment:$('sale-payment').value,unit_price:Number($('sale-price').value),total_value:Number(($('sale-qty').value*$('sale-price').value).toFixed(2)),sold_at:when.toISOString(),sold_ms:when.getTime(),updated_ms:Date.now()};
+ if(!body.client||!Number.isFinite(body.qty)||body.qty<=0||!Number.isFinite(body.unit_price)||body.unit_price<=0||!date||!time){btn.disabled=false;return notify('Confira cliente, quantidade, preço, data e horário.')}
  try{
-  if(editingId){await api("/api/filtrado/sales/"+encodeURIComponent(editingId),{method:"PATCH",body:JSON.stringify(body)});notify("Venda corrigida.");}
-  else{await api("/api/filtrado/sales",{method:"POST",body:JSON.stringify(body)});notify("Venda registrada.");}
-  closeSale();await loadSales();renderSales();
- }catch(err){notify(err.message)}
+  let result;
+  if(editingId){result=await supabase.from('gelo_control_sales').update(body).eq('id',editingId).eq('product_type','filt').select('id').maybeSingle()}
+  else{body.id=crypto.randomUUID();body.source='manual';body.status='active';body.created_ms=Date.now();result=await supabase.from('gelo_control_sales').insert(body).select('id').single()}
+  if(result.error)throw result.error;if(!result.data)throw new Error('Venda não encontrada ou sem permissão para alterar.');
+  closeSale();notify(editingId?'Venda corrigida.':'Venda registrada.');await loadAll();
+ }catch(err){notify('Não foi possível salvar: '+err.message)}finally{btn.disabled=false}
 });
 async function deleteSale(id){
- const sale=sales.find(s=>String(s.id)===String(id));if(!sale)return;
- if(!confirm("Excluir a venda de "+sale.client+"? A exclusão também aparecerá no Meu Controle."))return;
- try{await api("/api/filtrado/sales/"+encodeURIComponent(id),{method:"DELETE"});notify("Venda excluída.");await loadSales()}catch(err){notify(err.message)}
+ const s=sales.find(x=>x.id===id);if(!s)return;
+ if(!confirm('Excluir a venda de '+s.client+'? Ela será marcada como excluída e continuará preservada no histórico do banco.'))return;
+ const {error}=await supabase.from('gelo_control_sales').update({status:'deleted',updated_ms:Date.now()}).eq('id',id).eq('product_type','filt');
+ if(error)return notify('Erro ao excluir: '+error.message);
+ notify('Venda excluída do movimento.');await loadAll();
 }
-$("sales-date").value=today();$("sales-date").addEventListener("change",renderSales);
-$("refresh").addEventListener("click",loadSales);
-$("filter-history").addEventListener("click",renderHistory);
-$("run-report").addEventListener("click",renderReport);
-$("report-from").value=today().slice(0,8)+"01";$("report-to").value=today();
-$("history-to").value=today();
-renderClients();
+async function settleSale(id){
+ const s=sales.find(x=>x.id===id);if(!s)return;
+ const {error}=await supabase.from('gelo_deferred_settlements').insert({sale_id:id,settled_at:new Date().toISOString(),settled_by:currentUser.id});
+ if(error)return notify('Erro ao quitar: '+error.message);
+ notify('Fiado marcado como quitado.');await loadAll();
+}
+async function unsettleSale(id){
+ if(!confirm('Reabrir este fiado?'))return;
+ const {error}=await supabase.from('gelo_deferred_settlements').delete().eq('sale_id',id);
+ if(error)return notify('Erro ao reabrir: '+error.message);
+ notify('Fiado reaberto.');await loadAll();
+}
+function openClientNew(){editingClientId=null;$('client-title').textContent='Novo cliente';$('client-form').reset();$('client-modal').classList.add('show')}
+function openClientEdit(id){const c=clients.find(x=>x.id===id);if(!c)return;editingClientId=id;$('client-title').textContent='Editar cliente';$('client-name').value=c.name;$('client-price').value=c.price_10kg;$('client-modal').classList.add('show')}
+function closeClient(){$('client-modal').classList.remove('show');editingClientId=null}
+$('new-client').addEventListener('click',openClientNew);$('cancel-client').addEventListener('click',closeClient);
+$('client-modal').addEventListener('click',e=>{if(e.target===$('client-modal'))closeClient()});
+$('client-form').addEventListener('submit',async e=>{
+ e.preventDefault();const name=$('client-name').value.trim(),price=Number($('client-price').value);
+ if(!name||!Number.isFinite(price)||price<=0)return notify('Informe nome e preço válidos.');
+ const payload={name,price_5kg:5,price_10kg:price,is_active:true,updated_at:new Date().toISOString()};
+ const q=editingClientId?supabase.from('gelo_filtered_clients').update(payload).eq('id',editingClientId):supabase.from('gelo_filtered_clients').insert(payload);
+ const {error}=await q;if(error)return notify('Erro ao salvar cliente: '+error.message);
+ closeClient();notify('Cadastro de cliente atualizado.');await loadAll();
+});
+async function disableClient(id){
+ const c=clients.find(x=>x.id===id);if(!c||!confirm('Desativar '+c.name+'? As vendas antigas serão preservadas.'))return;
+ const {error}=await supabase.from('gelo_filtered_clients').update({is_active:false,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error)return notify('Erro ao desativar: '+error.message);
+ notify('Cliente desativado.');await loadAll();
+}
+function setView(name){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));['sales','history','clients','reports'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==name));if(name==='history')renderHistory();if(name==='clients')renderClients();if(name==='reports')renderReport()}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+$('sales-date').value=today();$('sales-date').addEventListener('change',renderSales);$('refresh').addEventListener('click',loadAll);
+$('filter-history').addEventListener('click',renderHistory);$('history-search').addEventListener('input',renderHistory);
+$('run-report').addEventListener('click',renderReport);
+$('report-from').value=today().slice(0,8)+'01';$('report-to').value=today();$('history-to').value=today();
+function startRealtime(){
+ if(realtime)supabase.removeChannel(realtime);
+ realtime=supabase.channel('gelo-filtered-sales-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'gelo_control_sales'},payload=>{
+   if(payload.new?.product_type==='filt'||payload.old?.product_type==='filt')loadAll();
+  })
+  .on('postgres_changes',{event:'*',schema:'public',table:'gelo_filtered_clients'},()=>loadAll())
+  .on('postgres_changes',{event:'*',schema:'public',table:'gelo_deferred_settlements'},()=>loadAll())
+  .subscribe();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)loadAll()});
+window.addEventListener('focus',()=>{if(currentUser)loadAll()});
 checkSession();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
 </script>
 </body></html>
