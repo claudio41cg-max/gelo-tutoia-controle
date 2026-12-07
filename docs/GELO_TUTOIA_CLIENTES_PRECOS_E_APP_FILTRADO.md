@@ -165,21 +165,37 @@ Clientes somente E permanecem no Meu Controle e não aparecem no Filtrado. Clien
 **Implementação inicial registrada em 06/12/2026:**
 
 - Criada a branch de desenvolvimento `filtrado-app` no repositório atual, sem alterar a branch principal nem o PWA original.
-- Criada a aplicação independente em `filtrado/`, reaproveitando o fluxo do app original.
-- Arquivos da aplicação: `filtrado/index.html`, `filtrado/api/`, `filtrado/manifest.webmanifest`, `filtrado/sw.js`, `filtrado/icon.svg` e `filtrado/README.md`.
+- Criada uma interface inicial independente em `filtrado/`, reaproveitando o fluxo visual do app original.
 - A interface apresenta Vendas, Histórico, Clientes e Relatórios; não apresenta escamas, despesas ou ajudantes.
-- A API dedicada do Filtrado exige sessão própria, devolve somente `product_type='filt'`, força esse tipo nas novas vendas e valida o tipo antes de corrigir/excluir.
-- A correção usa PATCH do backend quando disponível; quando não estiver disponível, tenta substituir a venda por nova linha e excluir a anterior após confirmar a criação.
-- A autenticação aceita usuários individuais por `FILTERED_APP_USERS_JSON`, cada um com acesso completo ao Filtrado.
+- Criado um esqueleto inicial de login e operações restritas a vendas filtradas. **Essa camada ainda é provisória e será substituída pela integração direta com Supabase**, conforme a arquitetura atual confirmada pelo responsável.
+- O responsável confirmou expressamente que as vendas atuais são registradas no **Supabase** e que o novo app não deve depender do Railway para gravar ou consultar vendas.
 
-**Ainda não publicado nem conectado em produção.** A criação de serviço Railway foi bloqueada porque o período de avaliação da conta expirou. A tentativa de ligar um projeto Vercel ao repositório também foi recusada porque a integração GitHub do Vercel não tem permissão de escrita/admin no repositório (`repo_no_access`). O app não deve ser tratado como pronto para uso real até que a hospedagem seja habilitada, as variáveis secretas sejam configuradas e os testes de integração passem.
+### Arquitetura corrigida — Supabase direto
 
-Próximas etapas:
+- **Supabase é a fonte única e atual das vendas.** O Gelo Tutóia Filtrado deverá consultar e gravar diretamente no projeto Supabase existente, sem Railway como banco, proxy ou dependência de vendas.
+- Usar Supabase Auth para contas individuais e `supabase-js` no PWA, com a chave publishable/anon apropriada no cliente.
+- Toda a separação deve ser aplicada por RLS no banco, não apenas por filtros da interface.
+- O proprietário terá acesso ao Meu Controle e ao Filtrado. A segunda pessoa terá acesso administrativo completo somente ao Filtrado.
+- A segunda pessoa poderá inserir, consultar, corrigir e excluir somente vendas com `product_type='filt'`; não poderá ler ou alterar linhas `product_type='esc'`, nem acessar dados exclusivos do Meu Controle.
+- Como as vendas filtradas são compartilhadas, as alterações feitas no Filtrado também serão refletidas no Meu Controle.
+- Nunca expor `service_role` ou chaves secretas no navegador ou no GitHub.
 
-1. Habilitar uma opção de hospedagem: selecionar um plano Railway para permitir criar o novo serviço, ou conceder à integração GitHub do Vercel acesso de escrita/admin ao repositório `claudio41cg-max/gelo-tutoia-controle`.
-2. Criar o projeto de hospedagem com raiz `filtrado/` e branch de produção `filtrado-app`.
-3. Configurar no servidor, sem commitar segredos: `GELO_BACKEND_URL`, `GELO_CONTROL_TOKEN`, `FILTERED_APP_USERS_JSON` e `FILTERED_SESSION_SECRET`.
-4. Confirmar que o backend do Meu Controle permite GET/POST/DELETE e verificar suporte a PATCH; validar o fluxo de substituição caso PATCH não exista.
-5. Criar credenciais individuais para o proprietário e a segunda pessoa; ambas terão acesso administrativo completo somente ao Filtrado.
-6. Testar: vendas F aparecem nos dois apps; vendas E não aparecem no Filtrado; a segunda pessoa consegue lançar/corrigir/excluir F; não consegue acessar Meu Controle nem dados E.
-7. Não alterar nem publicar o PWA original; manter a branch principal intacta até a homologação do novo app.
+### Acesso ao projeto Supabase — pendência atual
+
+A documentação anterior identifica o projeto Gelo Tutóia como `eebkuiivyolszarnpjkx` (região `sa-east-1`). Na sessão de ferramentas atual, a conta Supabase conectada lista apenas o projeto `Nosso Financeiro`; uma tentativa de consultar `eebkuiivyolszarnpjkx` retornou falta de permissão. **Isso não prova que o projeto foi apagado; significa apenas que a conexão atual não tem acesso a ele.**
+
+Antes de alterar banco, Auth, políticas RLS ou código final:
+1. Conectar/autenticar no Supabase com a conta que administra o projeto Gelo Tutóia.
+2. Confirmar projeto, tabelas, colunas, políticas RLS, Auth e forma atual de gravação.
+3. Fazer backup e revisar as políticas existentes antes de qualquer mudança.
+4. Substituir o esqueleto de API provisório por integração direta via Supabase Auth/Data API, com políticas RLS específicas e testadas.
+5. Configurar a hospedagem do PWA separadamente (por exemplo, GitHub Pages). A hospedagem do site não deve ser confundida com o banco de vendas.
+
+### Testes obrigatórios antes de liberar
+
+- Venda F lançada no Meu Controle aparece no Filtrado.
+- Venda E nunca aparece no Filtrado.
+- Usuário do Filtrado consegue lançar, corrigir e excluir somente vendas F.
+- Usuário do Filtrado não consegue ler nem alterar vendas E ou dados exclusivos do Meu Controle, mesmo chamando a API diretamente.
+- Alterações em F feitas no Filtrado aparecem no Meu Controle.
+- O PWA original e o histórico anterior permanecem intactos.
