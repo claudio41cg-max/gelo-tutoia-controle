@@ -50,6 +50,11 @@ A coluna `package_kg` foi adicionada em `gelo_control_sales`.
 - Uma venda histórica com preço R$ 0,00 permaneceu sem peso identificado.
 - O app principal original ainda precisa ser atualizado para oferecer a seleção de 5/10 kg e enviar `package_kg` em novos lançamentos de F. Até isso acontecer, vendas filtradas lançadas pelo app original podem aparecer com peso não definido no Filtrado.
 
+### Login e redirecionamento
+
+O login por e-mail/senha não depende de redirecionamento. Para usar link mágico ou redefinição de senha, adicionar no Supabase Dashboard → Authentication → URL Configuration → Redirect URLs:
+`https://claudio41cg-max.github.io/gelo-tutoia-controle/filtrado/**`
+
 ## Segurança
 
 RLS está habilitada. A conta proprietária é reconhecida por `gelo_owners`. O usuário secundário, quando for criado depois da semana de teste, será reconhecido por `gelo_filtered_users`. O banco restringe o segundo usuário a linhas `product_type='filt'`; a interface não é a única camada de segurança.
