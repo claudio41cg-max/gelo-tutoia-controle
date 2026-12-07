@@ -217,9 +217,11 @@ Durante a semana de teste:
 - Atualização ao abrir/retomar e tentativa de Supabase Realtime.
 - A chave publishable está no cliente, apropriada para uso público; não há service-role nem proxy/servidor de vendas no PWA.
 - Service worker, manifesto e ícone foram atualizados para caminhos relativos do GitHub Pages.
-- Workflow de GitHub Pages criado em `.github/workflows/deploy-filtrado-pages.yml`, com enablement automático.
+- A publicação Actions foi tentada, mas o repositório já tem a branch `gh-pages` como fonte de Pages e a implantação via `deploy-pages` foi recusada pela regra de origem da branch.
+- Para preservar o app original, os arquivos do Filtrado foram gravados em `gh-pages/filtrado/`, sem substituir `gh-pages/index.html` nem os arquivos da raiz.
+- URL esperada: `https://claudio41cg-max.github.io/gelo-tutoia-controle/filtrado/`.
 
-**Homologação ainda necessária:** o código passou pela checagem de sintaxe, mas não foi possível autenticar como o proprietário nem executar uma venda real pelo navegador nesta sessão. O primeiro workflow teve build concluído, mas a etapa deploy falhou; o workflow foi ajustado para habilitar Pages automaticamente e precisa ser conferido novamente. Não informar que o PWA está publicado/operacional até a execução do deploy e o primeiro login bem-sucedidos.
+**Homologação ainda necessária:** o código passou pela checagem de sintaxe e os arquivos foram publicados na subpasta da branch `gh-pages`, mas não foi possível verificar a página pública via navegador desta sessão nem autenticar como o proprietário ou executar uma venda real. O responsável precisa abrir a URL, entrar com sua conta Supabase e testar o fluxo durante uma semana. Não cadastrar o segundo usuário antes da aprovação.
 
 ### Migração de base aplicada e verificada em 07/12/2026
 
