@@ -68,6 +68,20 @@ URL do novo aplicativo: `https://claudio41cg-max.github.io/gelo-tutoia-controle/
 
 Código-fonte e desenvolvimento: pasta `filtrado/` na branch `main` e branch de trabalho `filtrado-app`.
 
+## Indicadores interativos do painel — atualização 07/12/2026
+
+O painel inicial mostra seis cartões interativos:
+1. **Vendas do dia**: total de todas as vendas filtradas na data selecionada, inclusive formas de pagamento não informadas.
+2. **Sacos vendidos**: soma das quantidades de todas as vendas filtradas do dia.
+3. **Dinheiro**: somente vendas com `payment='Dinheiro'`.
+4. **PIX**: somente vendas com `payment='PIX'`.
+5. **Total líquido**: soma de Dinheiro + PIX confirmados; exclui Fiado e pagamentos sem forma informada. Como o app Filtrado não controla despesas, não subtrai despesas.
+6. **Fiado**: somente valores ainda não quitados em vendas com `payment='Fiado'`.
+
+Todos os seis cartões abrem um detalhe interativo com a lista de vendas que compõe o valor, horário, cliente, tamanho do saco, quantidade, forma de pagamento e total. O resumo apresenta número de vendas, quantidade de sacos e valor.
+
+No exemplo real consultado para 06/12/2026, havia R$ 85,00 de vendas: R$ 26,00 em Dinheiro, R$ 13,00 em PIX, R$ 26,00 em Fiado e R$ 20,00 com pagamento não informado. Portanto, o Total líquido (Dinheiro + PIX) é R$ 39,00; os R$ 20,00 sem forma informada aparecem em Vendas do dia, mas não são presumidos como recebidos.
+
 ## Histórico organizado por mês
 
 A aba Histórico abre no mês atual (ou permanece no mês escolhido pelo usuário) e mostra somente vendas F daquele mês. O botão **Meses anteriores** revela o seletor de meses disponíveis; ao escolher um mês, a lista muda para aquele período e o seletor volta a ficar recolhido. A busca por cliente funciona dentro do mês selecionado. As vendas continuam armazenadas na tabela única do Supabase; nenhum mês é apagado nem movido para outra tabela.
