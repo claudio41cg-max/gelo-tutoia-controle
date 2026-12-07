@@ -1,6 +1,21 @@
 # Gelo Tutóia Controle — manual de continuidade para ChatGPT e equipe
 
-**Atualizado em 05/11/2026.** Este documento existe para que outra conversa, outro GPT ou um desenvolvedor consiga continuar a operação sem perder contexto. **Não executar alterações no aplicativo, banco ou histórico apenas por ler este arquivo.** Primeiro conferir o estado atual e obter autorização do responsável.
+**Atualizado em 05/11/2026.**
+
+> ## Atualização prioritária — 06/12/2026
+>
+> O responsável definiu dois aplicativos independentes que compartilham a mesma fonte de vendas no Supabase:
+> - **Gelo Tutóia Meu Controle**: app original, controle completo de escamas e filtrado.
+> - **Gelo Tutóia Filtrado**: novo app/repositório separado, somente clientes e vendas de filtrado, sem escamas e sem ajudantes.
+>
+> **Regra de acesso:** o proprietário lança as vendas no Meu Controle. Uma segunda pessoa terá login exclusivo e somente leitura no Filtrado; ela não terá acesso ao Meu Controle, às vendas de escamas nem a funções de escrita. A restrição deve ser garantida no servidor e no Supabase/RLS, não apenas na interface.
+>
+> **Preços e clientes:** a tabela comercial mais recente, com os 39 clientes e preços F/E informados em 06/12/2026, está em [docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md](docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md). Esse documento é a referência prioritária e **substitui tabelas de preços antigas deste README quando houver divergência**. Filtrado 5 kg: R$ 5,00; filtrado 10 kg: preço individual por cliente.
+>
+> **Sincronização:** as vendas continuam gravadas uma única vez no Supabase (`public.gelo_control_sales`). O Filtrado consulta apenas `product_type='filt'`; vendas de escamas nunca devem ser expostas ao segundo usuário. O GitHub guarda código e documentação, não os lançamentos de vendas.
+>
+> Não compartilhar login do proprietário, tokens, service-role ou chaves privadas. Antes de implementar a nova aplicação, conferir o estado atual do projeto Supabase e configurar autenticação/RLS específica para leitura do Filtrado.
+ Este documento existe para que outra conversa, outro GPT ou um desenvolvedor consiga continuar a operação sem perder contexto. **Não executar alterações no aplicativo, banco ou histórico apenas por ler este arquivo.** Primeiro conferir o estado atual e obter autorização do responsável.
 
 ## Comece por aqui: procedimento rápido
 
