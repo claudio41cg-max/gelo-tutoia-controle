@@ -172,11 +172,11 @@ Clientes somente E permanecem no Meu Controle e não aparecem no Filtrado. Clien
 - A correção usa PATCH do backend quando disponível; quando não estiver disponível, tenta substituir a venda por nova linha e excluir a anterior após confirmar a criação.
 - A autenticação aceita usuários individuais por `FILTERED_APP_USERS_JSON`, cada um com acesso completo ao Filtrado.
 
-**Ainda não publicado nem conectado em produção.** A tentativa de criar o projeto Vercel ligado ao repositório foi recusada porque a integração GitHub do Vercel não tem permissão de escrita/admin no repositório (`repo_no_access`). O app não deve ser tratado como pronto para uso real até que a hospedagem seja conectada, as variáveis secretas sejam configuradas e os testes de integração passem.
+**Ainda não publicado nem conectado em produção.** A criação de serviço Railway foi bloqueada porque o período de avaliação da conta expirou. A tentativa de ligar um projeto Vercel ao repositório também foi recusada porque a integração GitHub do Vercel não tem permissão de escrita/admin no repositório (`repo_no_access`). O app não deve ser tratado como pronto para uso real até que a hospedagem seja habilitada, as variáveis secretas sejam configuradas e os testes de integração passem.
 
 Próximas etapas:
 
-1. Conceder à integração GitHub do Vercel acesso de escrita/admin ao repositório `claudio41cg-max/gelo-tutoia-controle`, ou criar um repositório independente e disponibilizar acesso de escrita.
+1. Habilitar uma opção de hospedagem: selecionar um plano Railway para permitir criar o novo serviço, ou conceder à integração GitHub do Vercel acesso de escrita/admin ao repositório `claudio41cg-max/gelo-tutoia-controle`.
 2. Criar o projeto de hospedagem com raiz `filtrado/` e branch de produção `filtrado-app`.
 3. Configurar no servidor, sem commitar segredos: `GELO_BACKEND_URL`, `GELO_CONTROL_TOKEN`, `FILTERED_APP_USERS_JSON` e `FILTERED_SESSION_SECRET`.
 4. Confirmar que o backend do Meu Controle permite GET/POST/DELETE e verificar suporte a PATCH; validar o fluxo de substituição caso PATCH não exista.
