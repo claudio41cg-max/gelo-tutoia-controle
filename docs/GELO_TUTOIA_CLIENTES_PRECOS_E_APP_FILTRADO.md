@@ -206,6 +206,15 @@ Durante a semana de teste:
 - Teste transacional com duas vendas temporárias confirmou o trigger: R$ 5,00 virou 5 kg e R$ 13,00 virou 10 kg; a transação foi revertida. A contagem de vendas permaneceu em 1.130.
 - O formulário original foi atualizado no arquivo `public/index.html` da branch principal. O backend de gravação atual não foi inspecionado nesta sessão; o trigger garante a inferência por preço mesmo se o backend não repassar o novo campo, desde que ele grave `unit_price` normalmente.
 
+### Atualização em tempo real habilitada — 07/12/2026
+
+Foi aplicada a migração `gelo_filtered_app_realtime`, adicionando à publicação `supabase_realtime` as tabelas:
+- `gelo_control_sales`
+- `gelo_filtered_clients`
+- `gelo_deferred_settlements`
+
+O PWA já assina alterações dessas tabelas. Assim, uma venda F lançada no Meu Controle deve aparecer também no Filtrado enquanto ele estiver aberto, além de carregar novamente ao abrir/retomar. O RLS continua determinando quais linhas cada usuário pode receber.
+
 ### PWA Filtrado — integração direta concluída em código — 07/12/2026
 
 - `filtrado/index.html` foi substituído por PWA com Supabase Auth + `supabase-js` e acesso direto à Data API do projeto correto.
