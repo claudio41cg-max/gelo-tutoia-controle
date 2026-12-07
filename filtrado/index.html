@@ -15,7 +15,18 @@
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{background:#e2efeb;color:#32645c;padding:11px 15px;border-radius:11px;font-weight:700}.tabs button.active{background:var(--brand);color:#fff;box-shadow:0 5px 14px #087f7025}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 17px}.heading h1{margin:0;font-size:23px}.heading p{margin:4px 0 0;color:var(--muted);font-size:13px}
 .primary{background:var(--brand);color:white;padding:11px 16px;border-radius:11px;font-weight:750;box-shadow:0 5px 13px #087f7024}.primary:hover{background:#06695e}.ghost{background:#edf5f2;color:#285b52;padding:9px 12px;border-radius:9px;font-weight:700}.danger{background:#fff0f0;color:var(--danger);padding:8px 10px;border-radius:8px;font-weight:700}.small{font-size:12px;padding:7px 9px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow)}.card small{color:var(--muted);font-weight:750;letter-spacing:.2px}.card strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.5px}.card .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.metric-card{cursor:pointer;transition:transform .15s,box-shadow .15s;min-width:0}
+.metric-card:active{transform:scale(.985)}
+.metric-card:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.metric-modal{max-height:86vh;overflow:auto}
+.metric-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.metric-modal-head h2{margin:0;font-size:19px}
+.metric-detail-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.metric-detail-row strong{white-space:nowrap}
+.metric-detail-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.45}
+.detail-total{display:flex;justify-content:space-between;gap:12px;padding:13px;background:#e8f5f1;border-radius:11px;font-weight:800;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow)}.card small{color:var(--muted);font-weight:750;letter-spacing:.2px}.card strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.5px}.card .sub{font-size:12px;color:var(--muted);margin-top:2px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}.panel-head strong{font-size:15px}.panel-head small{color:var(--muted)}
 .history-head{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .history-month-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -59,10 +70,12 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
   <section id="view-sales">
    <div class="heading"><div><h1>Vendas de gelo filtrado</h1><p>Vendas compartilhadas com o Gelo Tutóia Meu Controle.</p></div><button class="primary" id="new-sale">＋ Registrar venda</button></div>
    <div class="cards">
-    <div class="card"><small>VENDAS DO DIA</small><strong id="today-total">R$ 0,00</strong><div class="sub" id="today-count">0 lançamentos</div></div>
-    <div class="card"><small>SACOS VENDIDOS</small><strong id="today-qty">0</strong><div class="sub">Somente gelo filtrado</div></div>
-    <div class="card"><small>DINHEIRO + PIX</small><strong id="today-paid">R$ 0,00</strong><div class="sub">Valores recebidos</div></div>
-    <div class="card"><small>FIADO</small><strong id="today-credit">R$ 0,00</strong><div class="sub">Valores a receber</div></div>
+    <div class="card metric-card highlight" role="button" tabindex="0" data-metric="sales" aria-label="Ver detalhes das vendas do dia"><small>VENDAS DO DIA</small><strong id="today-total">R$ 0,00</strong><div class="sub" id="today-count">0 lançamentos</div></div>
+    <div class="card metric-card" role="button" tabindex="0" data-metric="sacks" aria-label="Ver detalhes dos sacos vendidos"><small>SACOS VENDIDOS</small><strong id="today-qty">0</strong><div class="sub">Somente gelo filtrado</div></div>
+    <div class="card metric-card" role="button" tabindex="0" data-metric="cash" aria-label="Ver vendas pagas em dinheiro"><small>DINHEIRO</small><strong id="today-cash">R$ 0,00</strong><div class="sub">Somente pagamentos em dinheiro</div></div>
+    <div class="card metric-card" role="button" tabindex="0" data-metric="pix" aria-label="Ver vendas pagas por PIX"><small>PIX</small><strong id="today-pix">R$ 0,00</strong><div class="sub">Somente pagamentos em PIX</div></div>
+    <div class="card metric-card highlight" role="button" tabindex="0" data-metric="net" aria-label="Ver total líquido recebido"><small>TOTAL LÍQUIDO</small><strong id="today-net">R$ 0,00</strong><div class="sub">Dinheiro + PIX, sem fiado</div></div>
+    <div class="card metric-card" role="button" tabindex="0" data-metric="credit" aria-label="Ver valores em fiado"><small>FIADO</small><strong id="today-credit">R$ 0,00</strong><div class="sub">Valores ainda a receber</div></div>
    </div>
    <div class="panel"><div class="panel-head"><strong>Movimento do dia</strong><div class="toolbar"><div class="datebar"><label for="sales-date">Data</label><input type="date" id="sales-date"></div><button class="ghost" id="refresh">Atualizar</button></div></div>
     <div class="table-wrap"><table><thead><tr><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="sales-body"></tbody></table><div class="empty hidden" id="sales-empty">Nenhuma venda de filtrado nesta data.</div></div>
@@ -114,6 +127,14 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
  <div class="notice">Este cadastro contém somente clientes de gelo filtrado. Os preços históricos das vendas não serão alterados.</div>
  <div class="actions"><button type="button" class="cancel" id="cancel-client">Cancelar</button><button type="submit" class="primary">Salvar cliente</button></div>
 </form></div>
+<div class="modal-back" id="metric-modal" role="dialog" aria-modal="true" aria-labelledby="metric-title">
+ <div class="modal metric-modal">
+  <div class="metric-modal-head"><h2 id="metric-title">Detalhes do indicador</h2><button type="button" class="ghost" id="close-metric" aria-label="Fechar detalhes">✕</button></div>
+  <div id="metric-description" class="notice"></div>
+  <div id="metric-lines"></div>
+  <div id="metric-summary" class="detail-total"></div>
+ </div>
+</div>
 <div id="toast" class="toast hidden"></div>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -216,14 +237,57 @@ function attachActions(root){
  root.querySelectorAll('[data-settle]').forEach(b=>b.addEventListener('click',()=>settleSale(b.dataset.settle)));
  root.querySelectorAll('[data-unsettle]').forEach(b=>b.addEventListener('click',()=>unsettleSale(b.dataset.unsettle)));
 }
+function selectedDaySales(){
+ return filteredRows().filter(s=>localDate(s.sold_at)===($('sales-date').value||today()));
+}
 function renderSales(){
- const day=$('sales-date').value||today(),rows=filteredRows().filter(s=>localDate(s.sold_at)===day);
- const cash=sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value'),credit=sum(rows.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id)),'total_value');
+ const rows=selectedDaySales();
+ const cashRows=rows.filter(s=>s.payment==='Dinheiro');
+ const pixRows=rows.filter(s=>s.payment==='PIX');
+ const creditRows=rows.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id));
+ const cash=sum(cashRows,'total_value'),pix=sum(pixRows,'total_value'),credit=sum(creditRows,'total_value');
  $('today-total').textContent=money(sum(rows,'total_value'));$('today-count').textContent=rows.length+' lançamento(s)';
- $('today-qty').textContent=sum(rows,'qty')+' sacos';$('today-paid').textContent=money(cash);$('today-credit').textContent=money(credit);
+ $('today-qty').textContent=sum(rows,'qty')+' sacos';
+ $('today-cash').textContent=money(cash);$('today-pix').textContent=money(pix);
+ $('today-net').textContent=money(cash+pix);$('today-credit').textContent=money(credit);
  $('sales-body').innerHTML=rows.slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).map(s=>saleRow(s,false)).join('');
  $('sales-empty').classList.toggle('hidden',rows.length>0);attachActions($('sales-body'));
 }
+const metricConfig={
+ sales:{title:'Vendas do dia',description:'Todas as vendas de gelo filtrado registradas na data selecionada, incluindo dinheiro, PIX, fiado e pagamentos não informados.'},
+ sacks:{title:'Sacos vendidos',description:'Quantidade total de sacos de gelo filtrado vendidos na data selecionada, separada por cliente e tamanho.'},
+ cash:{title:'Dinheiro',description:'Somente as vendas cujo pagamento foi registrado como Dinheiro.'},
+ pix:{title:'PIX',description:'Somente as vendas cujo pagamento foi registrado como PIX.'},
+ net:{title:'Total líquido',description:'Total efetivamente identificado como recebido: Dinheiro + PIX. Não inclui fiado nem pagamentos sem forma informada.'},
+ credit:{title:'Fiado',description:'Vendas marcadas como Fiado que ainda não possuem quitação registrada.'}
+};
+function openMetricDetail(kind){
+ const config=metricConfig[kind];if(!config)return;
+ const all=selectedDaySales().slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
+ let rows=all;
+ if(kind==='cash')rows=all.filter(s=>s.payment==='Dinheiro');
+ if(kind==='pix')rows=all.filter(s=>s.payment==='PIX');
+ if(kind==='net')rows=all.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX');
+ if(kind==='credit')rows=all.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id));
+ $('metric-title').textContent=config.title;
+ $('metric-description').textContent=config.description;
+ $('metric-lines').innerHTML=rows.length?rows.map(s=>{
+  const payment=s.payment==='Não informado'?'Pagamento não informado':s.payment;
+  return '<div class="metric-detail-row"><div><strong>'+safe(s.client)+'</strong><small>'+localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s) · '+safe(payment)+'</small></div><strong>'+money(s.total_value)+'</strong></div>';
+ }).join(''):'<div class="empty">Nenhum lançamento neste indicador para a data selecionada.</div>';
+ const total=sum(rows,'total_value'),qty=sum(rows,'qty');
+ $('metric-summary').innerHTML='<span>'+rows.length+' venda(s) · '+qty+' saco(s)</span><strong>'+money(total)+'</strong>';
+ $('metric-modal').classList.add('show');
+}
+document.querySelectorAll('[data-metric]').forEach(card=>{
+ card.addEventListener('click',()=>openMetricDetail(card.dataset.metric));
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMetricDetail(card.dataset.metric)}});
+});
+function closeMetric(){ $('metric-modal').classList.remove('show') }
+$('close-metric').addEventListener('click',closeMetric);
+$('metric-modal').addEventListener('click',e=>{if(e.target===$('metric-modal'))closeMetric()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMetric()});
+
 let selectedHistoryMonth=today().slice(0,7);
 function historyMonthText(key){
  const [year,month]=key.split('-').map(Number);
