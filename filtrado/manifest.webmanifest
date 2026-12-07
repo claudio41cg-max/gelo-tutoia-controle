@@ -1,0 +1,14 @@
+{
+  "name": "Gelo Tutóia Filtrado",
+  "short_name": "Tutóia Filtrado",
+  "description": "Gestão exclusiva das vendas de gelo filtrado",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f8f6",
+  "theme_color": "#087f70",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
