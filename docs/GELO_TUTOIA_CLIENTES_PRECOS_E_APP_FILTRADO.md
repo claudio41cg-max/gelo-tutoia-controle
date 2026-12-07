@@ -160,12 +160,26 @@ Clientes somente E permanecem no Meu Controle e não aparecem no Filtrado. Clien
 11. Antes de qualquer migração, confirmar o projeto Supabase correto, consultar o schema atual, fazer backup e verificar as políticas RLS.
 12. Depois de implementar, testar: venda F feita no Meu Controle aparece no Filtrado; venda E não aparece; usuário de leitura não consegue abrir o Meu Controle nem escrever/editar/apagar dados; histórico original permanece intacto.
 
-## 9. Próximas etapas técnicas
+## 9. Implementação inicial e próximas etapas
 
-- Criar repositório separado `gelo-tutoia-filtrado`.
-- Criar PWA independente com paleta e nome próprios.
-- Criar autenticação para o segundo usuário, sem compartilhar a conta do proprietário.
-- Criar view/endpoint de leitura filtrada protegido por RLS.
-- Garantir que o acesso de leitura não permita consultar linhas E nem endpoints do Meu Controle.
-- Ativar atualização ao abrir e, se suportado com segurança, Supabase Realtime.
-- Implantar e testar sem alterar o PWA original.
+**Implementação inicial registrada em 06/12/2026:**
+
+- Criada a branch de desenvolvimento `filtrado-app` no repositório atual, sem alterar a branch principal nem o PWA original.
+- Criada a aplicação independente em `filtrado/`, reaproveitando o fluxo do app original.
+- Arquivos da aplicação: `filtrado/index.html`, `filtrado/api/`, `filtrado/manifest.webmanifest`, `filtrado/sw.js`, `filtrado/icon.svg` e `filtrado/README.md`.
+- A interface apresenta Vendas, Histórico, Clientes e Relatórios; não apresenta escamas, despesas ou ajudantes.
+- A API dedicada do Filtrado exige sessão própria, devolve somente `product_type='filt'`, força esse tipo nas novas vendas e valida o tipo antes de corrigir/excluir.
+- A correção usa PATCH do backend quando disponível; quando não estiver disponível, tenta substituir a venda por nova linha e excluir a anterior após confirmar a criação.
+- A autenticação aceita usuários individuais por `FILTERED_APP_USERS_JSON`, cada um com acesso completo ao Filtrado.
+
+**Ainda não publicado nem conectado em produção.** A tentativa de criar o projeto Vercel ligado ao repositório foi recusada porque a integração GitHub do Vercel não tem permissão de escrita/admin no repositório (`repo_no_access`). O app não deve ser tratado como pronto para uso real até que a hospedagem seja conectada, as variáveis secretas sejam configuradas e os testes de integração passem.
+
+Próximas etapas:
+
+1. Conceder à integração GitHub do Vercel acesso de escrita/admin ao repositório `claudio41cg-max/gelo-tutoia-controle`, ou criar um repositório independente e disponibilizar acesso de escrita.
+2. Criar o projeto de hospedagem com raiz `filtrado/` e branch de produção `filtrado-app`.
+3. Configurar no servidor, sem commitar segredos: `GELO_BACKEND_URL`, `GELO_CONTROL_TOKEN`, `FILTERED_APP_USERS_JSON` e `FILTERED_SESSION_SECRET`.
+4. Confirmar que o backend do Meu Controle permite GET/POST/DELETE e verificar suporte a PATCH; validar o fluxo de substituição caso PATCH não exista.
+5. Criar credenciais individuais para o proprietário e a segunda pessoa; ambas terão acesso administrativo completo somente ao Filtrado.
+6. Testar: vendas F aparecem nos dois apps; vendas E não aparecem no Filtrado; a segunda pessoa consegue lançar/corrigir/excluir F; não consegue acessar Meu Controle nem dados E.
+7. Não alterar nem publicar o PWA original; manter a branch principal intacta até a homologação do novo app.
