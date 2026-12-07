@@ -1,61 +1,56 @@
 # Gelo Tutóia Filtrado
 
-Aplicação PWA independente, derivada da estrutura operacional do Gelo Tutóia Meu Controle.
+PWA independente derivado da interface e do fluxo operacional do Gelo Tutóia Meu Controle.
 
-## O que esta versão faz
+## Arquitetura obrigatória
 
-- Mostra somente vendas com \`product_type = 'filt'\`.
-- Permite registrar, corrigir e excluir vendas filtradas.
-- Mantém os registros no mesmo backend/Supabase utilizado pelo Meu Controle.
-- Não apresenta módulo de escamas, despesas ou ajudantes.
-- Usa login próprio, independente do acesso ao Meu Controle.
-- A API do Filtrado nunca retorna linhas de escamas nem disponibiliza o endpoint geral de controle ao navegador.
+**Supabase é o banco atual das vendas.** Este aplicativo deve conectar diretamente ao projeto Supabase existente. Não usar Railway como banco, proxy de vendas ou dependência de gravação.
 
-## Segurança
+- Projeto documentado: `eebkuiivyolszarnpjkx`, região `sa-east-1` (confirmar ao reconectar a conta correta).
+- Fonte única de vendas: `public.gelo_control_sales`.
+- Filtrado: `product_type='filt'`.
+- Escamas: `product_type='esc'`, nunca expor ao segundo usuário.
+- Integração no PWA: Supabase Auth + `supabase-js` + Data API, com chave publishable/anon no cliente e RLS obrigatória.
+- Não colocar `service_role`, secret key, tokens privados ou credenciais administrativas no navegador, no repositório ou no PWA.
 
-Configurar estas variáveis no ambiente de hospedagem (nunca no GitHub):
+## Permissões
 
-- \`GELO_BACKEND_URL\`: URL do backend existente que expõe \`/api/control-bridge\`.
-- \`GELO_CONTROL_TOKEN\`: token secreto já usado pelo servidor do Meu Controle.
-- \`FILTERED_APP_USERNAME\`: usuário próprio do Filtrado.
-- \`FILTERED_APP_PASSWORD_HASH\`: hash scrypt no formato \`salt:hashHex\`.
-- \`FILTERED_SESSION_SECRET\`: segredo aleatório com pelo menos 32 caracteres.
+- Proprietário: acesso ao Meu Controle e ao Filtrado.
+- Segundo usuário: acesso administrativo completo somente ao Filtrado (consultar, inserir, corrigir e excluir vendas F, administrar clientes/preços F e consultar relatórios F).
+- O segundo usuário não pode consultar nem alterar escamas, despesas, ajudantes ou outros dados exclusivos do Meu Controle.
+- Alterações de vendas filtradas são compartilhadas entre os dois apps, pois representam as mesmas linhas no Supabase.
 
-Gerar cada hash de senha localmente com Node.js (rode uma vez para cada usuário):
+A segurança deve ser aplicada com políticas RLS no banco. Filtros de interface não são segurança suficiente. A autorização deve considerar usuários autenticados e uma associação de acesso específica ao app Filtrado; não usar `user_metadata` como fonte de autorização.
 
-\`\`\`bash
-node -e "const c=require('crypto');const s=c.randomBytes(16).toString('hex');console.log(s+':'+c.scryptSync('SENHA_FORTE_AQUI',s,64).toString('hex'))"
-\`\`\`
+## Clientes e preços
 
-Não enviar senha ou token em conversas, commits ou arquivos públicos. Configure as variáveis no provedor de hospedagem.
+A lista oficial dos 39 clientes e preços F/E está em:
+`../docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md`
 
-## API isolada
-
-- \`POST /api/auth/login\`
-- \`GET /api/auth/me\`
-- \`POST /api/auth/logout\`
-- \`GET /api/filtrado/sales\` — devolve somente \`product_type='filt'\`.
-- \`POST /api/filtrado/sales\` — força \`product_type='filt'\`.
-- \`PATCH /api/filtrado/sales/:id\` — valida que o registro antigo é filtrado; usa PATCH do backend se disponível ou substituição controlada por nova venda + exclusão da anterior.
-- \`DELETE /api/filtrado/sales/:id\` — só permite excluir venda filtrada.
-
-A autorização é validada no servidor por sessão HttpOnly. O navegador não recebe \`GELO_CONTROL_TOKEN\` nem tem acesso a \`/api/controle/*\`.
-
-## Modelo de preço
-
+- 19 clientes iniciais com F.
 - Filtrado 5 kg: R$ 5,00.
-- Filtrado 10 kg: preço individual do cliente, conforme tabela comercial documentada no repositório principal.
-- O schema histórico de vendas não tem coluna de peso. Nesta versão, o saco de 5 kg é reconhecido pelo preço unitário de R$ 5,00 e o de 10 kg pelos preços individuais cadastrados. Se o negócio passar a usar preço de 10 kg igual a R$ 5,00, será necessário adicionar um campo de variante no banco.
+- Filtrado 10 kg: preço individual conforme a tabela.
+- Novos clientes e preços só entram após instrução do responsável.
 
-## Deploy
+## Estado do código
 
-Este diretório deve ser implantado como raiz de um projeto Vercel separado (Root Directory: \`filtrado\`). Defina as variáveis de ambiente acima antes de liberar o login.
+A interface inicial já foi criada nesta pasta: Vendas, Histórico, Clientes e Relatórios, sem escamas, despesas ou ajudantes.
 
-## Pendências antes de uso real
+**A integração atual desta branch ainda é provisória e NÃO está pronta para uso real.** O esqueleto de API que existe deve ser substituído pela integração direta com Supabase Auth/Data API e RLS. Não configurar Railway.
 
-1. Configurar as variáveis secretas no host.
-2. Confirmar que \`GELO_BACKEND_URL\` aponta para o backend real do Meu Controle.
-3. Testar POST/GET/DELETE e a compatibilidade de PATCH/fallback no backend existente.
-4. Criar credencial individual para a segunda pessoa.
-5. Validar a separação de acesso em teste: Filtrado pode operar vendas F; não consegue consultar/alterar E nem abrir Meu Controle.
-6. Configurar domínio e PWA instalável.
+A conta Supabase conectada na sessão de desenvolvimento não mostrou o projeto Gelo Tutóia; a referência documentada `eebkuiivyolszarnpjkx` retornou falta de permissão. Antes de tocar no banco, o responsável precisa conectar a conta Supabase que administra esse projeto. Em seguida, inspecionar tabelas, colunas, políticas RLS, Auth e o fluxo de gravação atual.
+
+## Hospedagem do PWA
+
+A hospedagem da interface é separada do banco de dados. Pode ser feita pelo GitHub Pages ou outro host estático. O PWA deve usar apenas URL do projeto Supabase e chave publishable/anon; a segurança das operações vem do Supabase Auth + RLS.
+
+## Checklist de homologação
+
+1. Confirmar acesso ao projeto Supabase correto e ler o schema atual.
+2. Revisar políticas RLS existentes e fazer backup antes de mudanças.
+3. Criar/validar usuários individuais para o Filtrado.
+4. Garantir que o proprietário possa usar ambos os apps e o segundo usuário apenas o Filtrado.
+5. Testar leitura, inclusão, correção e exclusão apenas de vendas F.
+6. Testar que vendas E não são retornadas e não podem ser modificadas pelo usuário do Filtrado.
+7. Confirmar sincronização bidirecional de vendas F entre os apps.
+8. Verificar que o PWA original e todo o histórico anterior continuam intactos.
