@@ -55,9 +55,9 @@ Nenhuma alteração foi feita no banco nesta auditoria. Para finalizar o acesso 
 
 A interface inicial já foi criada nesta pasta: Vendas, Histórico, Clientes e Relatórios, sem escamas, despesas ou ajudantes.
 
-**A integração atual desta branch ainda é provisória e NÃO está pronta para uso real.** O esqueleto de API que existe deve ser substituído pela integração direta com Supabase Auth/Data API e RLS. Não configurar Railway.
+**A integração desta branch ainda é provisória e NÃO está pronta para uso real.** A migração do banco já foi aplicada: `gelo_filtered_users`, `gelo_filtered_clients`, `package_kg` e policies RLS para CRUD somente de `product_type='filt'`. O esqueleto de API que existe deve ser substituído pela integração direta com Supabase Auth/Data API e RLS. Não configurar Railway.
 
-A conta Supabase conectada na sessão de desenvolvimento não mostrou o projeto Gelo Tutóia; a referência documentada `eebkuiivyolszarnpjkx` retornou falta de permissão. Antes de tocar no banco, o responsável precisa conectar a conta Supabase que administra esse projeto. Em seguida, inspecionar tabelas, colunas, políticas RLS, Auth e o fluxo de gravação atual.
+A conta Supabase correta foi conectada e a migração `gelo_filtered_app_access_catalog_package` foi aplicada e verificada em 07/12/2026. O banco mantém 1.130 vendas; 275 filtradas ativas e 855 de escamas ativas. O catálogo contém 19 clientes. Ainda há zero usuários secundários cadastrados na tabela `gelo_filtered_users`; criar/invitar a segunda conta e adicioná-la somente após receber o e-mail dela.
 
 ## Hospedagem do PWA
 
@@ -65,11 +65,11 @@ A hospedagem da interface é separada do banco de dados. Pode ser feita pelo Git
 
 ## Checklist de homologação
 
-1. Confirmar acesso ao projeto Supabase correto e ler o schema atual.
-2. Revisar políticas RLS existentes e fazer backup antes de mudanças.
-3. Criar/validar usuários individuais para o Filtrado.
-4. Garantir que o proprietário possa usar ambos os apps e o segundo usuário apenas o Filtrado.
-5. Testar leitura, inclusão, correção e exclusão apenas de vendas F.
-6. Testar que vendas E não são retornadas e não podem ser modificadas pelo usuário do Filtrado.
+1. Migrar o PWA para Supabase Auth + `supabase-js` + Data API direta, removendo a API provisória baseada no antigo proxy.
+2. Adicionar o campo de peso (5/10 kg) ao formulário de venda F no Meu Controle e no Filtrado; não inferir peso pelo preço em novos lançamentos.
+3. Criar/invitar a segunda conta e inserir o UUID em `gelo_filtered_users`.
+4. Garantir que o proprietário use ambos os apps e o segundo usuário apenas o Filtrado.
+5. Testar leitura, inclusão, correção e exclusão apenas de vendas F com a segunda conta.
+6. Testar que vendas E e despesas não são retornadas nem modificadas pelo usuário do Filtrado.
 7. Confirmar sincronização bidirecional de vendas F entre os apps.
 8. Verificar que o PWA original e todo o histórico anterior continuam intactos.
