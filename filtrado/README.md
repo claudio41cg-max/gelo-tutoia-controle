@@ -32,6 +32,25 @@ A lista oficial dos 39 clientes e preços F/E está em:
 - Filtrado 10 kg: preço individual conforme a tabela.
 - Novos clientes e preços só entram após instrução do responsável.
 
+## Auditoria Supabase concluída
+
+O projeto correto foi acessado diretamente: `eebkuiivyolszarnpjkx`, status `ACTIVE_HEALTHY`, região `sa-east-1`.
+
+- Tabela compartilhada: `public.gelo_control_sales`.
+- 275 vendas F ativas, 855 vendas E ativas na consulta de 06/12/2026.
+- A tabela tem `product_type`, mas não possui coluna de peso/tamanho do saco.
+- Não há tabela separada de clientes/preços.
+- As políticas RLS atuais restringem as operações de vendas ao proprietário cadastrado em `gelo_owners`.
+- Há 197 registros de liquidação de fiado ligados às vendas por FK `ON DELETE CASCADE`; o Filtrado deve usar exclusão lógica via `status='deleted'`, não DELETE físico.
+
+A lista oficial dos 19 clientes com F e preços está no documento principal em `../docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md`. O histórico contém nomes antigos e aliases; não reescrever automaticamente.
+
+Nenhuma alteração foi feita no banco nesta auditoria. Para finalizar o acesso independente, a próxima migração proposta adicionará:
+1. Uma tabela de permissões/usuários do Filtrado.
+2. Políticas RLS para o segundo usuário fazer CRUD somente em linhas `product_type='filt'`, mantendo o proprietário com acesso completo.
+3. Uma tabela própria de clientes e preços F.
+4. Uma coluna explícita para identificar saco de 5 kg ou 10 kg, com backfill sem apagar vendas.
+
 ## Estado do código
 
 A interface inicial já foi criada nesta pasta: Vendas, Histórico, Clientes e Relatórios, sem escamas, despesas ou ajudantes.
