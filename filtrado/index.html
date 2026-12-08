@@ -57,6 +57,15 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .debt-client small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 .debt-client-total{font-size:18px;font-weight:800;color:var(--ink);white-space:nowrap}
 .debt-client-actions{display:flex;justify-content:flex-end;margin-top:11px}
+.debt-select-help{font-size:13px;color:var(--muted);margin:12px 0}
+.debt-day-card{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.debt-day-select{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.debt-day-select input{width:20px;height:20px;accent-color:var(--brand)}
+.debt-day-select small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.debt-day-total{white-space:nowrap}
+.debt-day-sales{padding-left:30px;margin-top:8px}
+.debt-day-sale{display:flex;justify-content:space-between;gap:10px;padding:5px 0;color:var(--muted);font-size:12px}
+.debt-day-sale strong{white-space:nowrap;color:var(--ink)}
 .debt-detail-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .debt-detail-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.45}
 .debt-detail-row strong{white-space:nowrap}
@@ -178,7 +187,7 @@ const localTime = iso => new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_
 const parseLocal = (date,time) => new Date(date+'T'+time+':00-03:00');
 const sum = (rows,key) => rows.reduce((a,x)=>a+Number(x[key]||0),0);
 const safe = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentUser=null, sales=[], clients=[], settlements=new Map(), editingId=null, editingClientId=null, toastTimer=null, realtime=null;
+let currentUser=null, sales=[], clients=[], settlements=new Map(), editingId=null, editingClientId=null, toastTimer=null, realtime=null, selectedDebtDays=new Set();
 function notify(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}
 function showLogin(message=''){$('app').classList.add('hidden');$('login-screen').classList.remove('hidden');if(message){$('login-error').textContent=message;$('login-error').classList.remove('hidden')}}
 function showApp(){$('login-screen').classList.add('hidden');$('app').classList.remove('hidden')}
@@ -248,12 +257,13 @@ async function loadAll(){
  }catch(e){notify('Falha ao carregar dados: '+e.message)}
 }
 function renderAll(){renderSales();renderHistory();renderClients();renderReport();updatePayLaterCount()}
-function pendingDebtRows(){return filteredRows().filter(s=>s.payment==='Fiado'&&!settlements.has(s.id))}
+function pendingDebtRows(){return filteredRows().filter(s=>isDeferredPayment(s.payment)&&!settlements.has(s.id))}
 function groupPendingDebts(){
  const groups=new Map();
  pendingDebtRows().forEach(s=>{
-  const key=String(s.client||'').trim().toLocaleLowerCase('pt-BR');
-  if(!groups.has(key))groups.set(key,{key,name:String(s.client||'').trim(),rows:[]});
+  const key=normalizeClientKey(s.client);
+  const canonical=clients.find(c=>normalizeClientKey(c.name)===key)?.name||String(s.client||'').trim();
+  if(!groups.has(key))groups.set(key,{key,name:canonical,rows:[]});
   groups.get(key).rows.push(s);
  });
  return [...groups.values()].map(g=>({...g,total:sum(g.rows,'total_value'),qty:sum(g.rows,'qty')})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
@@ -282,39 +292,75 @@ function renderPayLaterList(){
 function renderPayLaterClient(key){
  const group=groupPendingDebts().find(g=>g.key===key);
  if(!group){renderPayLaterList();return}
+ selectedDebtDays=new Set();
  $('pay-later-title').textContent=group.name;
  $('pay-later-subtitle').textContent='Histórico particular de vendas pendentes';
- const rows=group.rows.slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
- const lines=rows.map(s=>'<div class="debt-detail-row"><div><strong>'+fmtDate(localDate(s.sold_at))+' · '+localTime(s.sold_at)+'</strong><small>'+packageLabel(s)+' · '+Number(s.qty)+' saco(s) · '+money(s.unit_price)+' por saco</small></div><strong>'+money(s.total_value)+'</strong></div>').join('');
- $('pay-later-content').innerHTML='<button type="button" class="ghost small" id="back-debt-list">← Voltar aos clientes</button>'+lines+'<div class="debt-total"><span>'+rows.length+' venda(s) · '+group.qty+' saco(s)</span><strong>'+money(group.total)+'</strong></div><button type="button" class="primary" id="settle-client" style="width:100%;margin-top:14px;min-height:54px">Registrar pagamento integral</button><div class="notice">Ao confirmar, todas as vendas pendentes deste cliente serão marcadas como quitadas. O histórico continuará guardado.</div>';
+ const byDay=new Map();
+ group.rows.forEach(s=>{
+  const day=localDate(s.sold_at);
+  if(!byDay.has(day))byDay.set(day,[]);
+  byDay.get(day).push(s);
+ });
+ const dayGroups=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([day,rows])=>({day,rows,total:sum(rows,'total_value'),qty:sum(rows,'qty')}));
+ const lines=dayGroups.map(d=>{
+  const dayLabel=fmtDate(d.day);
+  const sales=d.rows.map(s=>'<div class="debt-day-sale"><span>'+localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s)</span><strong>'+money(s.total_value)+'</strong></div>').join('');
+  return '<label class="debt-day-card"><div class="debt-day-select"><input type="checkbox" data-debt-day="'+d.day+'"><div><strong>'+dayLabel+'</strong><small>'+d.rows.length+' venda(s) · '+d.qty+' saco(s)</small></div><strong class="debt-day-total">'+money(d.total)+'</strong></div><div class="debt-day-sales">'+sales+'</div></label>';
+ }).join('');
+ $('pay-later-content').innerHTML='<button type="button" class="ghost small" id="back-debt-list">← Voltar aos clientes</button><p class="debt-select-help">Marque os dias que o cliente pagou. Os dias não marcados continuam pendentes.</p>'+lines+'<div id="selected-debt-summary" class="debt-total"><span>Nenhum dia selecionado</span><strong>R$ 0,00</strong></div><button type="button" class="primary" id="settle-selected-days" disabled style="width:100%;margin-top:12px;min-height:52px">Registrar pagamento dos dias selecionados</button><button type="button" class="ghost" id="settle-client" style="width:100%;margin-top:9px;min-height:50px">Registrar pagamento integral · '+money(group.total)+'</button><div class="notice">A quitação retira somente os dias selecionados da lista de pendências. As vendas originais continuam registradas no histórico e no Meu Controle.</div>';
  $('back-debt-list').addEventListener('click',renderPayLaterList);
+ $('pay-later-content').querySelectorAll('[data-debt-day]').forEach(box=>box.addEventListener('change',()=>{
+  if(box.checked)selectedDebtDays.add(box.dataset.debtDay);else selectedDebtDays.delete(box.dataset.debtDay);
+  updateSelectedDebtSummary(group);
+ }));
+ $('settle-selected-days').addEventListener('click',()=>settleSelectedDebtDays(key));
  $('settle-client').addEventListener('click',()=>settleClientDebt(key));
+}
+function updateSelectedDebtSummary(group){
+ const rows=group.rows.filter(s=>selectedDebtDays.has(localDate(s.sold_at)));
+ $('selected-debt-summary').innerHTML='<span>'+selectedDebtDays.size+' dia(s) · '+rows.length+' venda(s)</span><strong>'+money(sum(rows,'total_value'))+'</strong>';
+ $('settle-selected-days').disabled=rows.length===0;
+}
+async function recordDebtSettlement(group,rows,confirmation){
+ if(!rows.length)return notify('Nenhuma venda pendente selecionada.');
+ if(!confirm(confirmation))return;
+ const now=new Date().toISOString();
+ const payload=rows.map(s=>({sale_id:String(s.id),settled_at:now,settled_by:currentUser.id}));
+ const {error}=await supabase.from('gelo_deferred_settlements').insert(payload);
+ if(error)return notify('Não foi possível registrar o pagamento: '+error.message);
+ notify('Pagamento registrado para '+group.name+'.');
+ await loadAll();
+ const stillPending=groupPendingDebts().some(g=>g.key===group.key);
+ if(stillPending)renderPayLaterClient(group.key);else renderPayLaterList();
+}
+async function settleSelectedDebtDays(key){
+ const group=groupPendingDebts().find(g=>g.key===key);
+ if(!group)return renderPayLaterList();
+ const rows=group.rows.filter(s=>selectedDebtDays.has(localDate(s.sold_at)));
+ const amount=sum(rows,'total_value');
+ const days=[...selectedDebtDays].sort().map(fmtDate).join(', ');
+ await recordDebtSettlement(group,rows,'Confirmar recebimento de '+money(amount)+' de '+group.name+' referente ao(s) dia(s): '+days+'?');
 }
 async function settleClientDebt(key){
  const group=groupPendingDebts().find(g=>g.key===key);
  if(!group)return notify('Não há vendas pendentes para este cliente.');
- if(!confirm('Confirmar o recebimento integral de '+money(group.total)+' de '+group.name+'?'))return;
- const now=new Date().toISOString();
- const payload=group.rows.map(s=>({sale_id:String(s.id),settled_at:now,settled_by:currentUser.id}));
- const {error}=await supabase.from('gelo_deferred_settlements').insert(payload);
- if(error)return notify('Não foi possível registrar o pagamento: '+error.message);
- notify('Pagamento de '+group.name+' registrado. Cliente quitado.');
- await loadAll();
- renderPayLaterList();
+ await recordDebtSettlement(group,group.rows,'Confirmar o recebimento integral de '+money(group.total)+' de '+group.name+'?');
 }
 function closePayLater(){$('pay-later-modal').classList.remove('show')}
 $('open-pay-later').addEventListener('click',openPayLater);
 $('close-pay-later').addEventListener('click',closePayLater);
 $('pay-later-modal').addEventListener('click',e=>{if(e.target===$('pay-later-modal'))closePayLater()});
 
-function paymentClass(p){return p==='PIX'?'pix':p==='Fiado'?'fiado':''}
-function paymentLabel(p){return p==='Fiado'?'Pagar depois':p}
+function isDeferredPayment(p){return ['fiado','pagar depois','pix pagar depois','dinheiro pagar depois'].includes(String(p||'').trim().toLocaleLowerCase('pt-BR'))}
+function paymentClass(p){return p==='PIX'?'pix':isDeferredPayment(p)?'fiado':''}
+function paymentLabel(p){return isDeferredPayment(p)?'Pagar depois':p}
+function normalizeClientKey(name){return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
 function packageLabel(s){return s.package_kg?Number(s.package_kg)+' kg':(Number(s.unit_price)===5?'5 kg':'Peso não definido')}
 function saleRow(s,withDate){
  const date=withDate?'<td>'+fmtDate(localDate(s.sold_at))+'</td>':'';
  const settled=settlements.has(s.id);
- const debt=s.payment==='Fiado'?'<span class="pill '+(settled?'paid':'pending')+'">'+(settled?'Quitado':'Em aberto')+'</span>':'—';
- const settleButton=s.payment==='Fiado'?(settled?'<button class="ghost small" data-unsettle="'+safe(s.id)+'">Reabrir</button>':'<button class="ghost small" data-settle="'+safe(s.id)+'">Quitar</button>'):'';
+ const debt=isDeferredPayment(s.payment)?'<span class="pill '+(settled?'paid':'pending')+'">'+(settled?'Quitado':'Em aberto')+'</span>':'—';
+ const settleButton=isDeferredPayment(s.payment)?(settled?'<button class="ghost small" data-unsettle="'+safe(s.id)+'">Reabrir</button>':'<button class="ghost small" data-settle="'+safe(s.id)+'">Quitar</button>'):'';
  return '<tr>'+date+'<td>'+localTime(s.sold_at)+'</td><td><strong>'+safe(s.client)+'</strong></td><td><span class="pill">'+packageLabel(s)+'</span></td><td>'+Number(s.qty)+'</td><td><span class="pill '+paymentClass(s.payment)+'">'+safe(paymentLabel(s.payment))+'</span></td><td><strong>'+money(s.total_value)+'</strong></td><td>'+debt+'</td><td>'+settleButton+' <button class="ghost small" data-edit="'+safe(s.id)+'">Corrigir</button> <button class="danger small" data-delete="'+safe(s.id)+'">Excluir</button></td></tr>';
 }
 function attachActions(root){
@@ -330,7 +376,7 @@ function renderSales(){
  const rows=selectedDaySales();
  const cashRows=rows.filter(s=>s.payment==='Dinheiro');
  const pixRows=rows.filter(s=>s.payment==='PIX');
- const creditRows=rows.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id));
+ const creditRows=rows.filter(s=>isDeferredPayment(s.payment)&&!settlements.has(s.id));
  const cash=sum(cashRows,'total_value'),pix=sum(pixRows,'total_value'),credit=sum(creditRows,'total_value');
  $('today-total').textContent=money(sum(rows,'total_value'));$('today-count').textContent=rows.length+' lançamento(s)';
  $('today-qty').textContent=sum(rows,'qty')+' sacos';
@@ -354,7 +400,7 @@ function openMetricDetail(kind){
  if(kind==='cash')rows=all.filter(s=>s.payment==='Dinheiro');
  if(kind==='pix')rows=all.filter(s=>s.payment==='PIX');
  if(kind==='net')rows=all.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX');
- if(kind==='credit')rows=all.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id));
+ if(kind==='credit')rows=all.filter(s=>isDeferredPayment(s.payment)&&!settlements.has(s.id));
  $('metric-title').textContent=config.title;
  $('metric-description').textContent=config.description;
  $('metric-lines').innerHTML=rows.length?rows.map(s=>{
@@ -413,7 +459,7 @@ function renderReport(){
  const rows=filteredRows().filter(s=>{const d=localDate(s.sold_at);return(!from||d>=from)&&(!to||d<=to)});
  $('report-total').textContent=money(sum(rows,'total_value'));$('report-qty').textContent=sum(rows,'qty')+' sacos';
  $('report-paid').textContent=money(sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value'));
- $('report-credit').textContent=money(sum(rows.filter(s=>s.payment==='Fiado'&&!settlements.has(s.id)),'total_value'));
+ $('report-credit').textContent=money(sum(rows.filter(s=>isDeferredPayment(s.payment)&&!settlements.has(s.id)),'total_value'));
  const byClient=new Map();rows.forEach(s=>{const x=byClient.get(s.client)||{qty:0,total:0};x.qty+=Number(s.qty);x.total+=Number(s.total_value);byClient.set(s.client,x)});
  $('report-clients').innerHTML=[...byClient.entries()].sort((a,b)=>b[1].total-a[1].total).map(([n,x])=>'<tr><td>'+safe(n)+'</td><td>'+x.qty+'</td><td>'+money(x.total)+'</td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';
 }
@@ -426,7 +472,7 @@ function openEdit(id){
  const s=sales.find(x=>String(x.id)===String(id));if(!s)return;
  editingId=id;$('sale-title').textContent='Corrigir venda de filtrado';renderClients();
  $('sale-client').value=s.client;$('sale-size').value=String(s.package_kg|| (Number(s.unit_price)===5?5:10));
- $('sale-qty').value=s.qty;$('sale-payment').value=s.payment;$('sale-price').value=s.unit_price;
+ $('sale-qty').value=s.qty;$('sale-payment').value=isDeferredPayment(s.payment)?'Fiado':s.payment;$('sale-price').value=s.unit_price;
  $('sale-date').value=localDate(s.sold_at);$('sale-time').value=localTime(s.sold_at);
  $('sale-notice').textContent=s.package_kg?'Confira os dados antes de salvar.':'Esta venda antiga não tinha peso identificado. Confirme 5 kg ou 10 kg antes de salvar.';
  $('sale-modal').classList.add('show');
