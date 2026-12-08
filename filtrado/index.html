@@ -28,6 +28,18 @@
 .detail-total{display:flex;justify-content:space-between;gap:12px;padding:13px;background:#e8f5f1;border-radius:11px;font-weight:800;margin-top:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow)}.card small{color:var(--muted);font-weight:750;letter-spacing:.2px}.card strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.5px}.card .sub{font-size:12px;color:var(--muted);margin-top:2px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}.panel-head strong{font-size:15px}.panel-head small{color:var(--muted)}
+.history-days-view{padding:8px 12px 14px}
+.history-days-list{display:flex;flex-direction:column;gap:9px}
+.history-day-button{width:100%;display:grid;grid-template-columns:minmax(64px,auto) 1fr auto 20px;grid-template-rows:auto auto;align-items:center;gap:3px 10px;text-align:left;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(19,66,57,.04)}
+.history-day-button:active{background:var(--brand-light)}
+.history-day-number{grid-column:1;grid-row:1/3;font-size:16px;font-weight:850;color:var(--brand);white-space:nowrap}
+.history-day-date{grid-column:2;grid-row:1;font-size:13px;font-weight:700;text-transform:capitalize}
+.history-day-meta{grid-column:2;grid-row:2;color:var(--muted);font-size:11px}
+.history-day-button>strong{grid-column:3;grid-row:1/3;font-size:14px;white-space:nowrap}
+.history-day-arrow{grid-column:4;grid-row:1/3;font-size:25px;color:var(--muted);text-align:center}
+.history-day-toolbar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.history-day-toolbar strong{font-size:14px;text-transform:capitalize}
+@media(max-width:430px){.history-day-button{grid-template-columns:62px minmax(0,1fr) auto 15px;gap:3px 7px;padding:12px 9px}.history-day-number{font-size:14px}.history-day-date{font-size:12px}.history-day-meta{font-size:10px}.history-day-button>strong{font-size:12px}.history-day-arrow{font-size:21px}}
 .history-head{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .history-month-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .history-month-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
@@ -111,13 +123,17 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
    </div>
   </section>
   <section id="view-history" class="hidden">
-   <div class="heading"><div><h1>Histórico de vendas</h1><p>As vendas ficam organizadas por mês. Selecione outro mês para consultar o arquivo.</p></div></div>
+   <div class="heading"><div><h1>Histórico de vendas</h1><p>Escolha um dia para consultar somente as vendas daquela data.</p></div></div>
    <div class="panel"><div class="panel-head history-head">
       <div class="history-month-row"><strong>Vendas registradas</strong><div class="history-month-switch"><span id="history-month-label" class="month-current-label"></span><button type="button" class="ghost" id="other-months-toggle">Outros meses</button><select id="history-month-select" class="hidden" aria-label="Selecionar mês"></select></div></div>
-      <div class="toolbar"><div class="field" style="min-width:180px;max-width:260px"><label for="history-search">Buscar cliente neste mês</label><input type="search" id="history-search" placeholder="Nome do cliente"></div></div>
+      <div class="toolbar"><div class="field" style="min-width:180px;max-width:260px"><label for="history-search">Buscar cliente</label><input type="search" id="history-search" placeholder="Nome do cliente"></div></div>
     </div>
     <div id="history-summary" style="padding:10px 14px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)"></div>
-    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="history-body"></tbody></table><div class="empty hidden" id="history-empty">Nenhuma venda neste mês.</div></div>
+    <div id="history-days-view" class="history-days-view"><div id="history-days-list" class="history-days-list"></div><div class="empty hidden" id="history-days-empty">Nenhum dia com vendas neste mês.</div></div>
+    <div id="history-day-view" class="hidden">
+      <div class="history-day-toolbar"><button type="button" class="ghost" id="history-back-days">← Voltar aos dias</button><strong id="history-day-heading"></strong></div>
+      <div class="table-wrap"><table><thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="history-body"></tbody></table><div class="empty hidden" id="history-empty">Nenhuma venda encontrada neste dia.</div></div>
+    </div>
    </div>
   </section>
   <section id="view-clients" class="hidden">
@@ -420,11 +436,15 @@ $('close-metric').addEventListener('click',closeMetric);
 $('metric-modal').addEventListener('click',e=>{if(e.target===$('metric-modal'))closeMetric()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMetric();closePayLater()}});
 
-let selectedHistoryMonth=today().slice(0,7);
+let selectedHistoryMonth=today().slice(0,7),selectedHistoryDay=null;
 function historyMonthText(key){
  const [year,month]=key.split('-').map(Number);
  const text=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'America/Sao_Paulo'}).format(new Date(year,month-1,1,12));
  return text.charAt(0).toLocaleUpperCase('pt-BR')+text.slice(1);
+}
+function historyDayText(key){
+ const [year,month,day]=key.split('-').map(Number);
+ return new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Sao_Paulo'}).format(new Date(year,month-1,day,12));
 }
 function updateHistoryMonthControl(){
  const available=[...new Set(filteredRows().map(s=>localDate(s.sold_at).slice(0,7)))];
@@ -438,15 +458,32 @@ function updateHistoryMonthControl(){
 function renderHistory(){
  updateHistoryMonthControl();
  const term=$('history-search').value.trim().toLowerCase();
- const rows=filteredRows().filter(s=>{
-  const d=localDate(s.sold_at);
-  return d.slice(0,7)===selectedHistoryMonth&&(!term||String(s.client).toLowerCase().includes(term));
- }).sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at));
- $('history-body').innerHTML=rows.map(s=>saleRow(s,true)).join('');
- $('history-empty').textContent='Nenhuma venda encontrada em '+historyMonthText(selectedHistoryMonth)+'.';
- $('history-empty').classList.toggle('hidden',rows.length>0);
- $('history-summary').textContent=historyMonthText(selectedHistoryMonth)+' · '+rows.length+' venda(s) · '+sum(rows,'qty')+' saco(s) · '+money(sum(rows,'total_value'));
- attachActions($('history-body'));
+ const monthRows=filteredRows().filter(s=>localDate(s.sold_at).slice(0,7)===selectedHistoryMonth);
+ const visibleRows=monthRows.filter(s=>!term||String(s.client).toLowerCase().includes(term));
+ $('history-summary').textContent=historyMonthText(selectedHistoryMonth)+' · '+monthRows.length+' venda(s) · '+sum(monthRows,'qty')+' saco(s) · '+money(sum(monthRows,'total_value'));
+ const days=[...new Set(visibleRows.map(s=>localDate(s.sold_at)))].sort((a,b)=>a.localeCompare(b));
+ $('history-days-list').innerHTML=days.map(day=>{
+  const rows=visibleRows.filter(s=>localDate(s.sold_at)===day);
+  return '<button type="button" class="history-day-button" data-history-day="'+day+'"><span class="history-day-number">Dia '+Number(day.slice(8,10))+'</span><span class="history-day-date">'+safe(historyDayText(day))+'</span><span class="history-day-meta">'+rows.length+' venda(s) · '+sum(rows,'qty')+' saco(s)</span><strong>'+money(sum(rows,'total_value'))+'</strong><span class="history-day-arrow">›</span></button>';
+ }).join('');
+ $('history-days-empty').classList.toggle('hidden',days.length>0);
+ $('history-days-list').querySelectorAll('[data-history-day]').forEach(button=>button.addEventListener('click',()=>{
+  selectedHistoryDay=button.dataset.historyDay;
+  renderHistory();
+ }));
+ const showDay=!!selectedHistoryDay&&days.includes(selectedHistoryDay);
+ $('history-days-view').classList.toggle('hidden',showDay);
+ $('history-day-view').classList.toggle('hidden',!showDay);
+ if(showDay){
+  const dayRows=visibleRows.filter(s=>localDate(s.sold_at)===selectedHistoryDay).sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
+  $('history-day-heading').textContent=historyDayText(selectedHistoryDay)+' · '+dayRows.length+' venda(s)';
+  $('history-body').innerHTML=dayRows.map(s=>saleRow(s,true)).join('');
+  $('history-empty').classList.toggle('hidden',dayRows.length>0);
+  attachActions($('history-body'));
+ }else{
+  selectedHistoryDay=null;
+  $('history-body').innerHTML='';
+ }
 }
 function renderClients(){
  $('client-grid').innerHTML=clients.map(c=>'<div class="client"><strong>'+safe(c.name)+'</strong><small>Cliente de gelo filtrado</small><div class="prices"><span class="price">F 5 kg · R$ 5,00</span><span class="price">F 10 kg · '+money(c.price_10kg)+'</span></div><div class="client-actions"><button class="ghost small" data-client-edit="'+safe(c.id)+'">Editar</button><button class="danger small" data-client-disable="'+safe(c.id)+'">Desativar</button></div></div>').join('')||'<div class="empty">Nenhum cliente cadastrado.</div>';
@@ -540,7 +577,7 @@ async function disableClient(id){
 function setView(name){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));['sales','history','clients','reports'].forEach(v=>$('view-'+v).classList.toggle('hidden',v!==name));if(name==='history')renderHistory();if(name==='clients')renderClients();if(name==='reports')renderReport()}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 $('sales-date').value=today();$('sales-date').addEventListener('change',renderSales);$('refresh').addEventListener('click',loadAll);
-$('history-search').addEventListener('input',renderHistory);
+$('history-search').addEventListener('input',()=>{selectedHistoryDay=null;renderHistory()});
 $('other-months-toggle').addEventListener('click',()=>{
  const select=$('history-month-select'),opening=select.classList.contains('hidden');
  select.classList.toggle('hidden',!opening);
@@ -549,10 +586,12 @@ $('other-months-toggle').addEventListener('click',()=>{
 });
 $('history-month-select').addEventListener('change',()=>{
  selectedHistoryMonth=$('history-month-select').value;
+ selectedHistoryDay=null;
  $('history-month-select').classList.add('hidden');
  $('other-months-toggle').textContent='Outros meses';
  renderHistory();
 });
+$('history-back-days').addEventListener('click',()=>{selectedHistoryDay=null;renderHistory()});
 $('run-report').addEventListener('click',renderReport);
 $('report-from').value=today().slice(0,8)+'01';$('report-to').value=today();
 function startRealtime(){
