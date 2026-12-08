@@ -68,6 +68,21 @@ URL do novo aplicativo: `https://claudio41cg-max.github.io/gelo-tutoia-controle/
 
 Código-fonte e desenvolvimento: pasta `filtrado/` na branch `main` e branch de trabalho `filtrado-app`.
 
+## Correção de pendências e quitação por dia — atualização 08/12/2026
+
+Auditoria do cliente Sr. Gilson entre 01 e 08/12/2026:
+- 03/12: existe venda de R$ 13,00 registrada como PIX; não deve aparecer em Pagar depois.
+- 05/12: existe venda de R$ 26,00 registrada como `Pagar depois`, mas o cliente foi gravado como `Sr Gilson` (sem ponto). A regra anterior reconhecia somente `Fiado` e comparava nomes literalmente; por isso a venda ficou fora da lista.
+- A aplicação agora reconhece `Fiado`, `Pagar depois`, `PIX pagar depois` e `Dinheiro pagar depois` como pagamentos pendentes.
+- A normalização de nomes agrupa `Sr Gilson` e `Sr. Gilson` sob o cadastro oficial `Sr. Gilson`, sem editar o texto das vendas históricas.
+
+Quitação:
+- Dentro do cliente, cada data pendente aparece como um grupo com checkbox, vendas, quantidades e total do dia.
+- O usuário pode selecionar um ou mais dias e registrar somente essas quitações.
+- Continua existindo a opção de quitação integral de todas as vendas pendentes do cliente.
+- Cada quitação cria registros em `gelo_deferred_settlements` para os IDs das vendas selecionadas. Nenhuma venda é apagada, reescrita ou removida do histórico; ela apenas deixa a lista de pendências.
+- Dias não selecionados continuam em Pagar depois.
+
 ## Indicadores interativos do painel — atualização 07/12/2026
 
 O painel inicial mostra seis cartões interativos:
