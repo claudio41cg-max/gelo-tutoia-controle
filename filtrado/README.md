@@ -97,6 +97,17 @@ Todos os seis cartões abrem um detalhe interativo com a lista de vendas que com
 
 No exemplo real consultado para 06/12/2026, havia R$ 85,00 de vendas: R$ 26,00 em Dinheiro, R$ 13,00 em PIX, R$ 26,00 em Fiado e R$ 20,00 com pagamento não informado. Portanto, o Total líquido (Dinheiro + PIX) é R$ 39,00; os R$ 20,00 sem forma informada aparecem em Vendas do dia, mas não são presumidos como recebidos.
 
+## Histórico por dia — atualização 08/12/2026
+
+A aba Histórico agora tem navegação em dois níveis:
+1. Abre mostrando somente os dias do mês selecionado que possuem vendas, em ordem crescente (dia 1, dia 2, dia 3...).
+2. Cada dia é um botão com quantidade de vendas, sacos e total daquele dia.
+3. Ao tocar em um dia, abre somente as vendas daquela data.
+4. O botão `Voltar aos dias` retorna à lista diária.
+5. A seleção de mês em `Outros meses` continua disponível; ao trocar o mês, a tela volta à lista de dias.
+6. A busca por cliente filtra os dias e as vendas do dia selecionado.
+7. Os registros permanecem na tabela original do Supabase; não há cópia, movimentação nem exclusão de vendas.
+
 ## Histórico organizado por mês
 
 A aba Histórico abre no mês atual (ou permanece no mês escolhido pelo usuário) e mostra somente vendas F daquele mês. O botão **Meses anteriores** revela o seletor de meses disponíveis; ao escolher um mês, a lista muda para aquele período e o seletor volta a ficar recolhido. A busca por cliente funciona dentro do mês selecionado. As vendas continuam armazenadas na tabela única do Supabase; nenhum mês é apagado nem movido para outra tabela.
