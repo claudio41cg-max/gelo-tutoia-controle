@@ -72,7 +72,7 @@ Código-fonte e desenvolvimento: pasta `filtrado/` na branch `main` e branch de 
 
 Auditoria do cliente Sr. Gilson entre 01 e 08/12/2026:
 - 03/12: existe venda de R$ 13,00 registrada como PIX; não deve aparecer em Pagar depois.
-- 05/12: existe venda de R$ 26,00 registrada como `Pagar depois`, mas o cliente foi gravado como `Sr Gilson` (sem ponto). A regra anterior reconhecia somente `Fiado` e comparava nomes literalmente; por isso a venda ficou fora da lista.
+- 05/12: existe venda de R$ 26,00 registrada como `Pagar depois`, com cliente gravado como `Sr Gilson` (sem ponto). Ela possui um registro de quitação em `gelo_deferred_settlements`, lançado pela conta proprietária em 07/12/2026 às 00:43 (horário de Brasília). Por isso, atualmente está marcada como quitada e não aparece nas pendências. A nova versão também reconhece o alias `Sr Gilson` e o pagamento `Pagar depois`; se a quitação de 05/12 tiver sido registrada por engano, reabra essa venda na aba Histórico usando o botão `Reabrir`.
 - A aplicação agora reconhece `Fiado`, `Pagar depois`, `PIX pagar depois` e `Dinheiro pagar depois` como pagamentos pendentes.
 - A normalização de nomes agrupa `Sr Gilson` e `Sr. Gilson` sob o cadastro oficial `Sr. Gilson`, sem editar o texto das vendas históricas.
 
