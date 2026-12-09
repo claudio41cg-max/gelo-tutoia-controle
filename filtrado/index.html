@@ -226,7 +226,7 @@ const localTime = iso => new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_
 const parseLocal = (date,time) => new Date(date+'T'+time+':00-03:00');
 const sum = (rows,key) => rows.reduce((a,x)=>a+Number(x[key]||0),0);
 const safe = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentUser=null, sales=[], clients=[], settlements=new Map(), editingId=null, editingClientId=null, toastTimer=null, realtime=null, selectedDebtDays=new Set();
+let currentUser=null, sales=[], clients=[], settlements=new Map(), debtReceipts=[], receiptTotals=new Map(), editingId=null, editingClientId=null, toastTimer=null, realtime=null, selectedDebtDays=new Set();
 function notify(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}
 function showLogin(message=''){$('app').classList.add('hidden');$('login-screen').classList.remove('hidden');if(message){$('login-error').textContent=message;$('login-error').classList.remove('hidden')}}
 function showApp(){$('login-screen').classList.add('hidden');$('app').classList.remove('hidden')}
@@ -276,7 +276,7 @@ supabase.auth.onAuthStateChange((event,session)=>{
 function filteredRows(){return sales.filter(s=>s.product_type==='filt'&&s.status==='active')}
 async function loadAll(){
  try{
-  const [allSales,c,d] = await Promise.all([
+  const [allSales,c,d,r] = await Promise.all([
    (async()=>{
     const rows=[];const pageSize=1000;
     for(let offset=0;;offset+=pageSize){
@@ -288,10 +288,14 @@ async function loadAll(){
     return rows;
    })(),
    supabase.from('gelo_filtered_clients').select('*').eq('is_active',true).order('sort_order',{ascending:true}).order('name',{ascending:true}),
-   supabase.from('gelo_deferred_settlements').select('sale_id,settled_at,settled_by')
+   supabase.from('gelo_deferred_settlements').select('sale_id,settled_at,settled_by'),
+   supabase.from('gelo_debt_receipts').select('id,receipt_group,sale_id,client_name,amount,received_at,received_by,payment_method').order('received_at',{ascending:true})
   ]);
-  if(c.error)throw c.error;if(d.error)throw d.error;
+  if(c.error)throw c.error;if(d.error)throw d.error;if(r.error)throw r.error;
   sales=allSales;clients=c.data||[];settlements=new Map((d.data||[]).map(x=>[x.sale_id,x]));
+  debtReceipts=r.data||[];
+  receiptTotals=new Map();
+  debtReceipts.forEach(x=>receiptTotals.set(x.sale_id,(receiptTotals.get(x.sale_id)||0)+Number(x.amount||0)));
   renderAll();
  }catch(e){notify('Falha ao carregar dados: '+e.message)}
 }
@@ -392,6 +396,21 @@ $('pay-later-modal').addEventListener('click',e=>{if(e.target===$('pay-later-mod
 
 function isDeferredPayment(p){return ['fiado','pagar depois','pix pagar depois','dinheiro pagar depois'].includes(String(p||'').trim().toLocaleLowerCase('pt-BR'))}
 function paymentClass(p){return p==='PIX'?'pix':isDeferredPayment(p)?'fiado':''}
+function receivedAmount(s){return Number(receiptTotals.get(s.id)||0)}
+function outstandingAmount(s){
+ if(settlements.has(s.id))return 0;
+ return Math.max(0,Number((Number(s.total_value||0)-receivedAmount(s)).toFixed(2)));
+}
+function isPendingDebt(s){return isDeferredPayment(s.payment)&&outstandingAmount(s)>0.004}
+function sumOutstanding(rows){return rows.reduce((a,s)=>a+outstandingAmount(s),0)}
+function reportRows(){
+ const from=$('report-from').value,to=$('report-to').value;
+ return filteredRows().filter(s=>{const d=localDate(s.sold_at);return(!from||d>=from)&&(!to||d<=to)});
+}
+function receiptRowsInRange(from,to){
+ return debtReceipts.filter(r=>{const d=localDate(r.received_at);return(!from||d>=from)&&(!to||d<=to)});
+}
+
 function paymentLabel(p){return isDeferredPayment(p)?'Pagar depois':p}
 function normalizeClientKey(name){return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
 function packageLabel(s){return s.package_kg?Number(s.package_kg)+' kg':(Number(s.unit_price)===5?'5 kg':'Peso não definido')}
