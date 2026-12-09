@@ -63,6 +63,23 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .seller-report-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .seller-report-card{cursor:pointer;transition:transform .15s,box-shadow .15s}
 .seller-report-card{
+  padding:10px 12px;
+  min-height:0;
+  border-radius:13px;
+}
+.seller-report-card small{
+  display:block;
+  font-size:11px;
+  line-height:1.2;
+  letter-spacing:.25px;
+}
+.seller-report-card strong{
+  display:block;
+  font-size:19px;
+  line-height:1.2;
+  margin-top:5px;
+}
+.seller-report-card{
   background:#347FB8;
   border:1px solid #5A9ACB;
   color:#fff;
@@ -170,8 +187,8 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
    <div class="panel"><div class="panel-head"><strong>Período do relatório</strong><div class="toolbar"><div class="field" style="min-width:190px"><label for="report-week">Fechamento semanal</label><select id="report-week"></select></div><input type="date" id="report-from"><input type="date" id="report-to"><button class="ghost" id="run-report">Gerar</button></div></div>
     <div class="cards" style="padding:13px 13px 0;margin:0"><div class="card"><small>TOTAL VENDIDO</small><strong id="report-total">R$ 0,00</strong></div><div class="card"><small>SACOS</small><strong id="report-qty">0</strong></div><div class="card"><small>DINHEIRO + PIX</small><strong id="report-paid">R$ 0,00</strong></div><div class="card"><small>PAGAR DEPOIS</small><strong id="report-credit">R$ 0,00</strong></div></div>
     <div class="cards seller-report-cards" style="padding:12px 13px 8px;margin:0">
-      <div class="card seller-report-card" role="button" tabindex="0" data-seller-report="Dinho"><small>VENDAS DINHO</small><strong id="report-dinho">R$ 0,00</strong><div class="sub" id="report-dinho-sub">0 vendas · 0 sacos</div></div>
-      <div class="card seller-report-card" role="button" tabindex="0" data-seller-report="Junior"><small>VENDAS JUNIOR</small><strong id="report-junior">R$ 0,00</strong><div class="sub" id="report-junior-sub">0 vendas · 0 sacos</div></div>
+      <div class="card seller-report-card" role="button" tabindex="0" data-seller-report="Dinho"><small>VENDAS DINHO</small><strong id="report-dinho">R$ 0,00</strong></div>
+      <div class="card seller-report-card" role="button" tabindex="0" data-seller-report="Junior"><small>VENDAS JUNIOR</small><strong id="report-junior">R$ 0,00</strong></div>
     </div>
     <div id="report-unassigned" class="notice" style="margin:0 13px 13px">Vendas antigas sem vendedor identificado: 0 · R$ 0,00</div>
    </div>
@@ -620,8 +637,8 @@ function renderReport(){
  const byClient=new Map();rows.forEach(s=>{const x=byClient.get(s.client)||{qty:0,total:0};x.qty+=Number(s.qty);x.total+=Number(s.total_value);byClient.set(s.client,x)});
  $('report-clients').innerHTML=[...byClient.entries()].sort((a,b)=>b[1].total-a[1].total).map(([n,x])=>'<tr><td>'+safe(n)+'</td><td>'+x.qty+'</td><td>'+money(x.total)+'</td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';
  const dinho=rows.filter(s=>s.seller==='Dinho'),junior=rows.filter(s=>s.seller==='Junior'),unknown=rows.filter(s=>!s.seller);
- $('report-dinho').textContent=money(sum(dinho,'total_value'));$('report-dinho-sub').textContent=dinho.length+' venda(s) · '+sum(dinho,'qty')+' saco(s)';
- $('report-junior').textContent=money(sum(junior,'total_value'));$('report-junior-sub').textContent=junior.length+' venda(s) · '+sum(junior,'qty')+' saco(s)';
+ $('report-dinho').textContent=money(sum(dinho,'total_value'));
+ $('report-junior').textContent=money(sum(junior,'total_value'));
  $('report-unassigned').textContent='Vendas sem vendedor identificado: '+unknown.length+' · '+money(sum(unknown,'total_value'))+'. Edite essas vendas no Histórico para atribuir Dinho ou Junior.';
 }
 function openSellerReport(seller){
