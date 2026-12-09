@@ -141,6 +141,25 @@ A aba Histórico abre no mês atual (ou permanece no mês escolhido pelo usuári
 
 A consulta do histórico usa paginação de 1.000 registros por vez para não depender do limite padrão de linhas da API e não deixar meses antigos de fora.
 
+### Verificação final desta etapa — 08/12/2026
+
+- Total de vendas no banco: 1.157 (285 filtradas ativas e 872 escamas ativas).
+- Clientes filtrados: 19.
+- Usuários adicionais do Filtrado: 0; a segunda pessoa continua sem acesso até terminar a semana de teste.
+- Recebimentos novos: 0; os testes de RPC foram feitos dentro de transações com ROLLBACK e confirmados sem registros persistidos.
+- A função de recebimento parcial foi testada como `authenticated` sob RLS, incluindo alocação FIFO para o cliente e a venda pendente mais antiga; a transação foi revertida.
+- O trigger de vendedor foi testado: venda nova sem vendedor recebe Dinho; vendedor explicitamente Junior permanece Junior; teste revertido.
+- RLS habilitada em `gelo_debt_receipts`; grants de SELECT/INSERT e EXECUTE da RPC confirmados para authenticated.
+- Realtime inclui `gelo_debt_receipts`.
+- Checagem de sintaxe JavaScript passou para o PWA publicado e para os formulários do Meu Controle atualizados.
+- O Supabase Security Advisor não apontou novo alerta para essas alterações; permanece um aviso anterior de proteção contra senhas vazadas desativada.
+
+**Limites que precisam ser validados no uso real:**
+1. A página pública do GitHub Pages não pôde ser aberta pelo verificador web desta sessão; os arquivos estão atualizados na branch `gh-pages`. Abrir no celular e confirmar login e leitura do novo endpoint `gelo_debt_receipts`.
+2. O campo seller foi adicionado ao formulário do Meu Controle e ao payload encaminhado pelo serviço de integração existente. Confirmar com a primeira venda marcada como Junior que o serviço externo repassa esse campo; se não repassar, o trigger usa Dinho como padrão.
+3. As 1.157 vendas já existentes estavam sem vendedor identificado na criação da coluna. Não foram atribuídas automaticamente; o relatório mostra essas vendas separadamente até que sejam editadas e classificadas.
+4. As alterações de schema foram aplicadas via Supabase SQL/execute_sql; não foi criada uma nova entrada na migration history do Supabase nesta sessão. Não reaplicar a SQL manualmente sem comparar o schema atual.
+
 ## Teste de uma semana — checklist
 
 1. Entrar com a conta proprietária existente.
