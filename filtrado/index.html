@@ -479,8 +479,8 @@ function renderSales(){
 const metricConfig={
  sales:{title:'Vendas do dia',description:'Todas as vendas de gelo filtrado registradas na data selecionada, incluindo dinheiro, PIX, fiado e pagamentos não informados.'},
  sacks:{title:'Sacos vendidos',description:'Quantidade total de sacos de gelo filtrado vendidos na data selecionada, separada por cliente e tamanho.'},
- cash:{title:'Dinheiro',description:'Somente as vendas cujo pagamento foi registrado como Dinheiro.'},
- pix:{title:'PIX',description:'Somente as vendas cujo pagamento foi registrado como PIX.'},
+ cash:{title:'Dinheiro',description:'Vendas pagas em dinheiro e recebimentos de dívidas recebidos em dinheiro na data selecionada.'},
+ pix:{title:'PIX',description:'Vendas pagas por PIX e recebimentos de dívidas recebidos por PIX na data selecionada.'},
  net:{title:'Total líquido',description:'Total efetivamente identificado como recebido: Dinheiro + PIX. Não inclui fiado nem pagamentos sem forma informada.'},
  credit:{title:'Pagar depois',description:'Vendas registradas como pagar depois (Fiado no banco) que ainda não foram quitadas.'}
 };
@@ -633,13 +633,13 @@ $('report-week').addEventListener('change',()=>{
 function openNew(){
  editingId=null;$('sale-title').textContent='Registrar venda de filtrado';$('sale-form').reset();
  $('sale-date').value=today();$('sale-time').value=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
- $('sale-size').value='10';$('sale-qty').value='1';$('sale-payment').value='Dinheiro';$('sale-modal').classList.add('show');renderClients();applyPrice();
+ $('sale-size').value='10';$('sale-qty').value='1';$('sale-payment').value='Dinheiro';$('sale-seller').value='Dinho';$('sale-modal').classList.add('show');renderClients();applyPrice();
 }
 function openEdit(id){
  const s=sales.find(x=>String(x.id)===String(id));if(!s)return;
  editingId=id;$('sale-title').textContent='Corrigir venda de filtrado';renderClients();
  $('sale-client').value=s.client;$('sale-size').value=String(s.package_kg|| (Number(s.unit_price)===5?5:10));
- $('sale-qty').value=s.qty;$('sale-payment').value=isDeferredPayment(s.payment)?'Fiado':s.payment;$('sale-price').value=s.unit_price;
+ $('sale-qty').value=s.qty;$('sale-payment').value=isDeferredPayment(s.payment)?'Fiado':s.payment;$('sale-seller').value=s.seller||'';$('sale-price').value=s.unit_price;
  $('sale-date').value=localDate(s.sold_at);$('sale-time').value=localTime(s.sold_at);
  $('sale-notice').textContent=s.package_kg?'Confira os dados antes de salvar.':'Esta venda antiga não tinha peso identificado. Confirme 5 kg ou 10 kg antes de salvar.';
  $('sale-modal').classList.add('show');
@@ -656,7 +656,7 @@ $('sale-modal').addEventListener('click',e=>{if(e.target===$('sale-modal'))close
 $('sale-form').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('save-sale');btn.disabled=true;
  const date=$('sale-date').value,time=$('sale-time').value,when=parseLocal(date,time);
- const body={client:$('sale-client').value,product_type:'filt',package_kg:Number($('sale-size').value),qty:Number($('sale-qty').value),payment:$('sale-payment').value,unit_price:Number($('sale-price').value),total_value:Number(($('sale-qty').value*$('sale-price').value).toFixed(2)),sold_at:when.toISOString(),sold_ms:when.getTime(),updated_ms:Date.now()};
+ const body={client:$('sale-client').value,product_type:'filt',package_kg:Number($('sale-size').value),seller:$('sale-seller').value||null,qty:Number($('sale-qty').value),payment:$('sale-payment').value,unit_price:Number($('sale-price').value),total_value:Number(($('sale-qty').value*$('sale-price').value).toFixed(2)),sold_at:when.toISOString(),sold_ms:when.getTime(),updated_ms:Date.now()};
  if(!body.client||!Number.isFinite(body.qty)||body.qty<=0||!Number.isFinite(body.unit_price)||body.unit_price<=0||!date||!time){btn.disabled=false;return notify('Confira cliente, quantidade, preço, data e horário.')}
  try{
   let result;
@@ -675,9 +675,10 @@ async function deleteSale(id){
 }
 async function settleSale(id){
  const s=sales.find(x=>x.id===id);if(!s)return;
- const {error}=await supabase.from('gelo_deferred_settlements').insert({sale_id:id,settled_at:new Date().toISOString(),settled_by:currentUser.id});
+ const amount=outstandingAmount(s);if(amount<=0)return notify('Esta venda já está quitada.');
+ const {error}=await supabase.rpc('gelo_register_filtered_debt_payment',{p_client:s.client,p_amount:amount,p_sale_ids:[String(s.id)],p_payment_method:'Dinheiro'});
  if(error)return notify('Erro ao quitar: '+error.message);
- notify('Fiado marcado como quitado.');await loadAll();
+ notify('Pagamento de '+money(amount)+' registrado.');await loadAll();
 }
 async function unsettleSale(id){
  if(!confirm('Reabrir este fiado?'))return;
@@ -732,6 +733,7 @@ function startRealtime(){
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'gelo_filtered_clients'},()=>loadAll())
   .on('postgres_changes',{event:'*',schema:'public',table:'gelo_deferred_settlements'},()=>loadAll())
+  .on('postgres_changes',{event:'*',schema:'public',table:'gelo_debt_receipts'},()=>loadAll())
   .subscribe();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser)loadAll()});
