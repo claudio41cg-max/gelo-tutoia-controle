@@ -431,11 +431,14 @@ function selectedDaySales(){
  return filteredRows().filter(s=>localDate(s.sold_at)===($('sales-date').value||today()));
 }
 function renderSales(){
- const rows=selectedDaySales();
+ const day=$('sales-date').value||today(),rows=selectedDaySales();
  const cashRows=rows.filter(s=>s.payment==='Dinheiro');
  const pixRows=rows.filter(s=>s.payment==='PIX');
- const creditRows=rows.filter(s=>isDeferredPayment(s.payment)&&!settlements.has(s.id));
- const cash=sum(cashRows,'total_value'),pix=sum(pixRows,'total_value'),credit=sum(creditRows,'total_value');
+ const creditRows=rows.filter(isPendingDebt);
+ const dayReceipts=debtReceipts.filter(r=>localDate(r.received_at)===day);
+ const cash=sum(cashRows,'total_value')+sum(dayReceipts.filter(r=>r.payment_method==='Dinheiro'),'amount');
+ const pix=sum(pixRows,'total_value')+sum(dayReceipts.filter(r=>r.payment_method==='PIX'),'amount');
+ const credit=sumOutstanding(creditRows);
  $('today-total').textContent=money(sum(rows,'total_value'));$('today-count').textContent=rows.length+' lançamento(s)';
  $('today-qty').textContent=sum(rows,'qty')+' sacos';
  $('today-cash').textContent=money(cash);$('today-pix').textContent=money(pix);
@@ -453,20 +456,27 @@ const metricConfig={
 };
 function openMetricDetail(kind){
  const config=metricConfig[kind];if(!config)return;
+ const day=$('sales-date').value||today();
  const all=selectedDaySales().slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
- let rows=all;
- if(kind==='cash')rows=all.filter(s=>s.payment==='Dinheiro');
- if(kind==='pix')rows=all.filter(s=>s.payment==='PIX');
- if(kind==='net')rows=all.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX');
- if(kind==='credit')rows=all.filter(s=>isDeferredPayment(s.payment)&&!settlements.has(s.id));
+ const receipts=debtReceipts.filter(r=>localDate(r.received_at)===day);
+ let rows=all,receiptLines=[];
+ if(kind==='cash'){rows=all.filter(s=>s.payment==='Dinheiro');receiptLines=receipts.filter(r=>r.payment_method==='Dinheiro')}
+ if(kind==='pix'){rows=all.filter(s=>s.payment==='PIX');receiptLines=receipts.filter(r=>r.payment_method==='PIX')}
+ if(kind==='net'){rows=all.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX');receiptLines=receipts}
+ if(kind==='credit')rows=all.filter(isPendingDebt);
  $('metric-title').textContent=config.title;
  $('metric-description').textContent=config.description;
- $('metric-lines').innerHTML=rows.length?rows.map(s=>{
+ const salesHtml=rows.map(s=>{
   const payment=s.payment==='Não informado'?'Pagamento não informado':paymentLabel(s.payment);
-  return '<div class="metric-detail-row"><div><strong>'+safe(s.client)+'</strong><small>'+localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s) · '+safe(payment)+'</small></div><strong>'+money(s.total_value)+'</strong></div>';
- }).join(''):'<div class="empty">Nenhum lançamento neste indicador para a data selecionada.</div>';
- const total=sum(rows,'total_value'),qty=sum(rows,'qty');
- $('metric-summary').innerHTML='<span>'+rows.length+' venda(s) · '+qty+' saco(s)</span><strong>'+money(total)+'</strong>';
+  const value=kind==='credit'?outstandingAmount(s):Number(s.total_value);
+  const sub=kind==='credit'?packageLabel(s)+' · '+Number(s.qty)+' saco(s) · saldo pendente':localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s) · '+safe(payment);
+  return '<div class="metric-detail-row"><div><strong>'+safe(s.client)+'</strong><small>'+sub+'</small></div><strong>'+money(value)+'</strong></div>';
+ }).join('');
+ const receiptHtml=receiptLines.map(r=>'<div class="metric-detail-row"><div><strong>'+safe(r.client_name)+'</strong><small>Recebimento de dívida · '+localTime(r.received_at)+' · '+safe(r.payment_method)+'</small></div><strong>'+money(r.amount)+'</strong></div>').join('');
+ $('metric-lines').innerHTML=(salesHtml+receiptHtml)||'<div class="empty">Nenhum lançamento neste indicador para a data selecionada.</div>';
+ const total=(kind==='credit'?sumOutstanding(rows):sum(rows,'total_value'))+sum(receiptLines,'amount');
+ const qty=sum(rows,'qty');
+ $('metric-summary').innerHTML='<span>'+rows.length+' venda(s) · '+qty+' saco(s)'+(receiptLines.length?' · '+receiptLines.length+' recebimento(s)':'')+'</span><strong>'+money(total)+'</strong>';
  $('metric-modal').classList.add('show');
 }
 document.querySelectorAll('[data-metric]').forEach(card=>{
@@ -476,7 +486,7 @@ document.querySelectorAll('[data-metric]').forEach(card=>{
 function closeMetric(){ $('metric-modal').classList.remove('show') }
 $('close-metric').addEventListener('click',closeMetric);
 $('metric-modal').addEventListener('click',e=>{if(e.target===$('metric-modal'))closeMetric()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMetric();closePayLater()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMetric();closePayLater();closeSellerReport()}});
 
 let selectedHistoryMonth=today().slice(0,7),selectedHistoryDay=null;
 function historyMonthText(key){
@@ -533,15 +543,63 @@ function renderClients(){
  $('client-grid').querySelectorAll('[data-client-edit]').forEach(b=>b.addEventListener('click',()=>openClientEdit(b.dataset.clientEdit)));
  $('client-grid').querySelectorAll('[data-client-disable]').forEach(b=>b.addEventListener('click',()=>disableClient(b.dataset.clientDisable)));
 }
+function dateToKey(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function monthWeekRanges(monthKey){
+ const [year,month]=monthKey.split('-').map(Number);
+ const last=new Date(year,month,0,12);
+ let cursor=new Date(year,month-1,1,12),week=1,ranges=[];
+ while(cursor<=last){
+  const weekday=(cursor.getDay()+6)%7;
+  const end=new Date(cursor);end.setDate(end.getDate()+(6-weekday));
+  if(end>last)end.setTime(last.getTime());
+  ranges.push({week,start:dateToKey(cursor),end:dateToKey(end)});
+  cursor=new Date(end);cursor.setDate(cursor.getDate()+1);week++;
+ }
+ return ranges;
+}
+function populateReportWeeks(){
+ const from=$('report-from').value||today(),monthKey=from.slice(0,7),ranges=monthWeekRanges(monthKey);
+ const select=$('report-week'),old=select.value;
+ select.innerHTML=ranges.map(r=>'<option value="'+r.start+'|'+r.end+'">Semana '+r.week+' · '+fmtDate(r.start)+' a '+fmtDate(r.end)+'</option>').join('');
+ let chosen=ranges.find(r=>r.start+'|'+r.end===old);
+ if(!chosen)chosen=ranges.find(r=>today()>=r.start&&today()<=r.end)||ranges[0];
+ if(!chosen)return;
+ select.value=chosen.start+'|'+chosen.end;
+ $('report-from').value=chosen.start;$('report-to').value=chosen.end;
+}
 function renderReport(){
  const from=$('report-from').value,to=$('report-to').value;
- const rows=filteredRows().filter(s=>{const d=localDate(s.sold_at);return(!from||d>=from)&&(!to||d<=to)});
+ const rows=reportRows();
+ const receipts=receiptRowsInRange(from,to);
  $('report-total').textContent=money(sum(rows,'total_value'));$('report-qty').textContent=sum(rows,'qty')+' sacos';
- $('report-paid').textContent=money(sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value'));
- $('report-credit').textContent=money(sum(rows.filter(s=>isDeferredPayment(s.payment)&&!settlements.has(s.id)),'total_value'));
+ $('report-paid').textContent=money(sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value')+sum(receipts,'amount'));
+ $('report-credit').textContent=money(sumOutstanding(rows.filter(isPendingDebt)));
  const byClient=new Map();rows.forEach(s=>{const x=byClient.get(s.client)||{qty:0,total:0};x.qty+=Number(s.qty);x.total+=Number(s.total_value);byClient.set(s.client,x)});
  $('report-clients').innerHTML=[...byClient.entries()].sort((a,b)=>b[1].total-a[1].total).map(([n,x])=>'<tr><td>'+safe(n)+'</td><td>'+x.qty+'</td><td>'+money(x.total)+'</td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';
+ const dinho=rows.filter(s=>s.seller==='Dinho'),junior=rows.filter(s=>s.seller==='Junior'),unknown=rows.filter(s=>!s.seller);
+ $('report-dinho').textContent=money(sum(dinho,'total_value'));$('report-dinho-sub').textContent=dinho.length+' venda(s) · '+sum(dinho,'qty')+' saco(s)';
+ $('report-junior').textContent=money(sum(junior,'total_value'));$('report-junior-sub').textContent=junior.length+' venda(s) · '+sum(junior,'qty')+' saco(s)';
+ $('report-unassigned').textContent='Vendas sem vendedor identificado: '+unknown.length+' · '+money(sum(unknown,'total_value'))+'. Edite essas vendas no Histórico para atribuir Dinho ou Junior.';
 }
+function openSellerReport(seller){
+ const rows=reportRows().filter(s=>s.seller===seller).sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
+ $('seller-report-title').textContent='Vendas '+seller;
+ $('seller-report-subtitle').textContent=fmtDate($('report-from').value)+' a '+fmtDate($('report-to').value);
+ $('seller-report-list').innerHTML=rows.length?rows.map(s=>'<div class="seller-sale-row"><div><strong>'+safe(s.client)+'</strong><small>'+fmtDate(localDate(s.sold_at))+' · '+localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s) · '+safe(paymentLabel(s.payment))+'</small></div><strong>'+money(s.total_value)+'</strong></div>').join(''):'<div class="empty">Nenhuma venda atribuída a '+seller+' neste período.</div>';
+ $('seller-report-total').innerHTML='<span>'+rows.length+' venda(s) · '+sum(rows,'qty')+' saco(s)</span><strong>'+money(sum(rows,'total_value'))+'</strong>';
+ $('seller-report-modal').classList.add('show');
+}
+function closeSellerReport(){$('seller-report-modal').classList.remove('show')}
+document.querySelectorAll('[data-seller-report]').forEach(card=>{
+ card.addEventListener('click',()=>openSellerReport(card.dataset.sellerReport));
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSellerReport(card.dataset.sellerReport)}});
+});
+$('close-seller-report').addEventListener('click',closeSellerReport);
+$('seller-report-modal').addEventListener('click',e=>{if(e.target===$('seller-report-modal'))closeSellerReport()});
+$('report-from').addEventListener('change',populateReportWeeks);
+$('report-week').addEventListener('change',()=>{
+ const [from,to]=$('report-week').value.split('|');$('report-from').value=from;$('report-to').value=to;
+});
 function openNew(){
  editingId=null;$('sale-title').textContent='Registrar venda de filtrado';$('sale-form').reset();
  $('sale-date').value=today();$('sale-time').value=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
