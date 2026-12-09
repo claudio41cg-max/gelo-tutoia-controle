@@ -179,6 +179,7 @@ button,input,select{font:inherit}button{cursor:pointer}
   <div class="field hidden" id="s-package-field"><label>Tamanho do saco (filtrado)</label><select id="s-package"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option></select></div>
   <div class="field"><label>Sacos</label><input id="s-qty" type="number" min="1" value="1"></div>
   <div class="field"><label>Pagamento</label><select id="s-payment"><option>Dinheiro</option><option>PIX</option><option>Fiado</option></select></div>
+  <div class="field"><label>Vendedor</label><select id="s-seller"><option value="Dinho">Dinho</option><option value="Junior">Junior</option></select></div>
   <div class="field"><label>Preço por saco</label><input id="s-price" type="number" min="0" step=".01" value="7"></div>
   <div class="field"><label>Data</label><input id="s-date" type="date"></div>
   <div class="field"><label>Horário</label><input id="s-time" type="time"></div>
@@ -204,7 +205,7 @@ let state={sales:[],expenses:[],period:'day'};
 
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function closeModal(id){$(id).classList.remove('show')}
-function openSale(){$('s-client').value='';$('s-qty').value=1;$('s-type').value='esc';$('s-package').value='10';$('s-package-field').classList.add('hidden');$('s-payment').value='Dinheiro';$('s-price').value=7;$('s-date').value=$('date-vendas').value||today();$('s-time').value=nowTime();$('sale-modal').classList.add('show')}
+function openSale(){$('s-client').value='';$('s-qty').value=1;$('s-type').value='esc';$('s-package').value='10';$('s-package-field').classList.add('hidden');$('s-payment').value='Dinheiro';$('s-seller').value='Dinho';$('s-price').value=7;$('s-date').value=$('date-vendas').value||today();$('s-time').value=nowTime();$('sale-modal').classList.add('show')}
 function openExpense(){$('e-category').value='pessoal';$('e-helper-field').classList.add('hidden');$('e-helper').value='';$('helper-split').classList.add('hidden');$('e-tafarel').value='';$('e-maira').value='';$('e-desc').value='';$('e-amount').value='';$('e-date').value=$('date-saidas').value||today();$('e-time').value=nowTime();$('expense-modal').classList.add('show')}
 
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -451,7 +452,7 @@ async function loadAll(){
   try{const [s,e]=await Promise.all([api('/api/controle/sales'),api('/api/controle/expenses')]);state.sales=s.sales||[];state.expenses=e.expenses||[];renderSales();renderBook();renderExpenses()}catch(e){toast(e.message)}
 }
 async function saveSale(){
-  const body={client:$('s-client').value.trim(),product_type:$('s-type').value,package_kg:$('s-type').value==='filt'?Number($('s-package').value):null,qty:Number($('s-qty').value),payment:$('s-payment').value,unit_price:Number($('s-price').value),date:$('s-date').value,time:$('s-time').value};
+  const body={client:$('s-client').value.trim(),product_type:$('s-type').value,package_kg:$('s-type').value==='filt'?Number($('s-package').value):null,seller:$('s-seller').value,qty:Number($('s-qty').value),payment:$('s-payment').value,unit_price:Number($('s-price').value),date:$('s-date').value,time:$('s-time').value};
   if(!body.client||!body.qty||body.qty<1)return toast('Informe cliente e quantidade.');
   try{await api('/api/controle/sales',{method:'POST',body:JSON.stringify(body)});closeModal('sale-modal');toast('Venda registrada.');await loadAll()}catch(e){toast(e.message)}
 }
