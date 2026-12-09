@@ -60,6 +60,16 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .pay-later-button:active{transform:scale(.985)}
 .pending-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:20px;background:#fff;color:#8c5716;font-size:12px;font-weight:800}
 .pay-later-modal{max-height:88vh;overflow:auto}
+.seller-report-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seller-report-card{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.seller-report-card:active{transform:scale(.985)}
+.seller-report-card:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.seller-report-modal{max-height:88vh;overflow:auto}
+.seller-sale-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.seller-sale-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.seller-sale-row strong{white-space:nowrap}
+@media(max-width:430px){.seller-report-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .pay-later-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 .pay-later-head h2{margin:0;font-size:20px}
 .pay-later-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
@@ -142,8 +152,13 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
   </section>
   <section id="view-reports" class="hidden">
    <div class="heading"><div><h1>Relatórios do filtrado</h1><p>Resumo financeiro e de quantidades por período.</p></div></div>
-   <div class="panel"><div class="panel-head"><strong>Período do relatório</strong><div class="toolbar"><input type="date" id="report-from"><input type="date" id="report-to"><button class="ghost" id="run-report">Gerar</button></div></div>
-    <div class="cards" style="padding:13px;margin:0"><div class="card"><small>TOTAL VENDIDO</small><strong id="report-total">R$ 0,00</strong></div><div class="card"><small>SACOS</small><strong id="report-qty">0</strong></div><div class="card"><small>DINHEIRO + PIX</small><strong id="report-paid">R$ 0,00</strong></div><div class="card"><small>FIADO</small><strong id="report-credit">R$ 0,00</strong></div></div>
+   <div class="panel"><div class="panel-head"><strong>Período do relatório</strong><div class="toolbar"><div class="field" style="min-width:190px"><label for="report-week">Fechamento semanal</label><select id="report-week"></select></div><input type="date" id="report-from"><input type="date" id="report-to"><button class="ghost" id="run-report">Gerar</button></div></div>
+    <div class="cards" style="padding:13px 13px 0;margin:0"><div class="card"><small>TOTAL VENDIDO</small><strong id="report-total">R$ 0,00</strong></div><div class="card"><small>SACOS</small><strong id="report-qty">0</strong></div><div class="card"><small>DINHEIRO + PIX</small><strong id="report-paid">R$ 0,00</strong></div><div class="card"><small>PAGAR DEPOIS</small><strong id="report-credit">R$ 0,00</strong></div></div>
+    <div class="cards seller-report-cards" style="padding:12px 13px 8px;margin:0">
+      <div class="card seller-report-card" role="button" tabindex="0" data-seller-report="Dinho"><small>VENDAS DINHO</small><strong id="report-dinho">R$ 0,00</strong><div class="sub" id="report-dinho-sub">0 vendas · 0 sacos</div></div>
+      <div class="card seller-report-card" role="button" tabindex="0" data-seller-report="Junior"><small>VENDAS JUNIOR</small><strong id="report-junior">R$ 0,00</strong><div class="sub" id="report-junior-sub">0 vendas · 0 sacos</div></div>
+    </div>
+    <div id="report-unassigned" class="notice" style="margin:0 13px 13px">Vendas antigas sem vendedor identificado: 0 · R$ 0,00</div>
    </div>
    <div class="panel" style="margin-top:14px"><div class="panel-head"><strong>Vendas por cliente</strong><small>Somente o período selecionado</small></div><div class="table-wrap"><table style="min-width:450px"><thead><tr><th>Cliente</th><th>Sacos</th><th>Total</th></tr></thead><tbody id="report-clients"></tbody></table></div></div>
   </section>
@@ -156,6 +171,7 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
   <div class="field"><label for="sale-size">Tamanho do saco</label><select id="sale-size"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option></select></div>
   <div class="field"><label for="sale-qty">Quantidade de sacos</label><input id="sale-qty" type="number" min="0.5" step="0.5" value="1" required></div>
   <div class="field"><label for="sale-payment">Pagamento</label><select id="sale-payment"><option>Dinheiro</option><option>PIX</option><option value="Fiado">Pagar depois</option></select></div>
+  <div class="field"><label for="sale-seller">Vendedor</label><select id="sale-seller"><option value="Dinho">Dinho</option><option value="Junior">Junior</option><option value="">Sem identificação</option></select></div>
   <div class="field"><label for="sale-price">Preço por saco (R$)</label><input id="sale-price" type="number" min="0.01" step=".01" required></div>
   <div class="field"><label for="sale-date">Data</label><input id="sale-date" type="date" required></div>
   <div class="field"><label for="sale-time">Horário</label><input id="sale-time" type="time" required></div>
@@ -184,6 +200,13 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
  <div class="modal pay-later-modal">
   <div class="pay-later-head"><div><h2 id="pay-later-title">Pagar depois</h2><p id="pay-later-subtitle">Clientes com vendas pendentes</p></div><button type="button" class="ghost" id="close-pay-later" aria-label="Fechar">✕</button></div>
   <div id="pay-later-content"></div>
+ </div>
+</div>
+<div class="modal-back" id="seller-report-modal" role="dialog" aria-modal="true" aria-labelledby="seller-report-title">
+ <div class="modal seller-report-modal">
+  <div class="metric-modal-head"><div><h2 id="seller-report-title">Vendas do vendedor</h2><p id="seller-report-subtitle"></p></div><button type="button" class="ghost" id="close-seller-report" aria-label="Fechar">✕</button></div>
+  <div id="seller-report-list"></div>
+  <div id="seller-report-total" class="detail-total"></div>
  </div>
 </div>
 <div id="toast" class="toast hidden"></div>
