@@ -725,6 +725,7 @@ $('history-month-select').addEventListener('change',()=>{
 $('history-back-days').addEventListener('click',()=>{selectedHistoryDay=null;renderHistory()});
 $('run-report').addEventListener('click',renderReport);
 $('report-from').value=today().slice(0,8)+'01';$('report-to').value=today();
+populateReportWeeks();
 function startRealtime(){
  if(realtime)supabase.removeChannel(realtime);
  realtime=supabase.channel('gelo-filtered-sales-live')
