@@ -199,6 +199,28 @@ Durante a semana de teste:
 - Não conceder acesso ao Meu Controle a nenhum usuário novo.
 - A lista de clientes/preços já criada pode ser usada e atualizada pelo proprietário.
 
+### Pagamentos parciais e vendedores — 08/12/2026
+
+**Recebimentos de dívida:**
+- Criada `public.gelo_debt_receipts` com RLS e grants explícitos para authenticated.
+- Criada RPC `public.gelo_register_filtered_debt_payment(text,numeric,text[],text)`, SECURITY INVOKER, para alocar recebimentos atomicamente às vendas F pendentes do cliente.
+- O valor recebido é alocado por antiguidade (FIFO); se o usuário selecionar dias, a alocação fica restrita às vendas desses dias.
+- O app suporta pagamento parcial por valor, quitação de dias selecionados e quitação integral do cliente.
+- O saldo pendente por venda considera recebimentos parciais e os registros legados de quitação integral em `gelo_deferred_settlements`.
+- Recebimentos em Dinheiro/PIX entram no caixa e nos relatórios pela data do recebimento.
+- Valores pagos saem de todos os indicadores de saldo a receber e da lista Pagar depois. As vendas originais permanecem no Histórico, nas vendas por cliente e no faturamento bruto, para preservar o registro comercial.
+- Teste RPC em transação autenticada com RLS: alocou R$ 1,00 em uma venda teste e o ROLLBACK foi confirmado; nenhuma linha de teste permaneceu.
+
+**Vendedor:**
+- Adicionada coluna `seller` a `gelo_control_sales`, com CHECK para Dinho/Junior e trigger que define Dinho se um novo registro não enviar vendedor.
+- Vendas históricas permanecem `seller=NULL` e aparecem como sem identificação nos relatórios; não foram atribuídas retroativamente.
+- Formulários do Meu Controle e do Filtrado foram atualizados para selecionar Dinho ou Junior; o Filtrado também permite atribuir vendedor ao corrigir venda antiga.
+- Relatórios do Filtrado ganharam fechamento semanal e dois cartões interativos por vendedor.
+- Períodos: do primeiro dia do mês até o primeiro domingo, depois segunda-feira a domingo; última faixa termina no último dia do mês.
+- Regra do responsável para vendas enviadas em mensagens: quando disser **MINHAS VENDAS**, atribuir Dinho; as outras vendas do mesmo lote serão Junior.
+
+**Verificação técnica:** a função de recebimento executou com sucesso em transação sob role authenticated e RLS. O teste foi revertido; advisors de segurança não apontaram novos avisos relacionados às tabelas/policies (permanece o aviso preexistente de proteção contra senhas vazadas desativada). O uso real ainda exige homologação no navegador, incluindo leitura Data API da tabela de recebimentos e transmissão do campo seller pelo serviço de integração do Meu Controle.
+
 ### Complemento de integração de peso — 07/12/2026
 
 - O formulário de venda do **Meu Controle** foi atualizado tanto no código-fonte principal (`main/public/index.html`) quanto na versão publicada (`gh-pages/index.html` e `gh-pages/public/index.html`) para mostrar a seleção do saco de filtrado (5 kg ou 10 kg) quando o tipo escolhido é F e enviar `package_kg` na venda. Para escamas, o campo fica oculto e o valor enviado é NULL.
