@@ -80,6 +80,8 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .debt-client-total{font-size:18px;font-weight:800;color:var(--ink);white-space:nowrap}
 .debt-client-actions{display:flex;justify-content:flex-end;margin-top:11px}
 .debt-select-help{font-size:13px;color:var(--muted);margin:12px 0}
+.debt-payment-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:430px){.debt-payment-controls{grid-template-columns:1fr}}
 .debt-day-card{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
 .debt-day-select{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
 .debt-day-select input{width:20px;height:20px;accent-color:var(--brand)}
@@ -300,7 +302,7 @@ async function loadAll(){
  }catch(e){notify('Falha ao carregar dados: '+e.message)}
 }
 function renderAll(){renderSales();renderHistory();renderClients();renderReport();updatePayLaterCount()}
-function pendingDebtRows(){return filteredRows().filter(s=>isDeferredPayment(s.payment)&&!settlements.has(s.id))}
+function pendingDebtRows(){return filteredRows().filter(isPendingDebt)}
 function groupPendingDebts(){
  const groups=new Map();
  pendingDebtRows().forEach(s=>{
@@ -309,22 +311,22 @@ function groupPendingDebts(){
   if(!groups.has(key))groups.set(key,{key,name:canonical,rows:[]});
   groups.get(key).rows.push(s);
  });
- return [...groups.values()].map(g=>({...g,total:sum(g.rows,'total_value'),qty:sum(g.rows,'qty')})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ return [...groups.values()].map(g=>({...g,total:sumOutstanding(g.rows),qty:sum(g.rows,'qty')})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
 function updatePayLaterCount(){
  const groups=groupPendingDebts();
  $('pay-later-count').textContent=groups.length;
- $('today-credit').textContent=money(sum(pendingDebtRows(),'total_value'));
+ $('today-credit').textContent=money(sumOutstanding(pendingDebtRows().filter(s=>localDate(s.sold_at)===($('sales-date').value||today()))));
 }
 function openPayLater(){
  $('pay-later-title').textContent='Pagar depois';
- $('pay-later-subtitle').textContent='Clientes com vendas pendentes';
+ $('pay-later-subtitle').textContent='Clientes com saldo pendente';
  renderPayLaterList();
  $('pay-later-modal').classList.add('show');
 }
 function renderPayLaterList(){
  const groups=groupPendingDebts();
- $('pay-later-subtitle').textContent=groups.length+' cliente(s) com pagamento pendente';
+ $('pay-later-subtitle').textContent=groups.length+' cliente(s) com saldo pendente';
  if(!groups.length){
   $('pay-later-content').innerHTML='<div class="empty">Nenhum cliente com pagamento pendente.</div>';
   return;
@@ -337,57 +339,84 @@ function renderPayLaterClient(key){
  if(!group){renderPayLaterList();return}
  selectedDebtDays=new Set();
  $('pay-later-title').textContent=group.name;
- $('pay-later-subtitle').textContent='Histórico particular de vendas pendentes';
+ $('pay-later-subtitle').textContent='Histórico particular e saldo pendente';
  const byDay=new Map();
  group.rows.forEach(s=>{
   const day=localDate(s.sold_at);
   if(!byDay.has(day))byDay.set(day,[]);
   byDay.get(day).push(s);
  });
- const dayGroups=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([day,rows])=>({day,rows,total:sum(rows,'total_value'),qty:sum(rows,'qty')}));
+ const dayGroups=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([day,rows])=>({day,rows,total:sumOutstanding(rows),qty:sum(rows,'qty')}));
  const lines=dayGroups.map(d=>{
-  const dayLabel=fmtDate(d.day);
-  const sales=d.rows.map(s=>'<div class="debt-day-sale"><span>'+localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s)</span><strong>'+money(s.total_value)+'</strong></div>').join('');
-  return '<label class="debt-day-card"><div class="debt-day-select"><input type="checkbox" data-debt-day="'+d.day+'"><div><strong>'+dayLabel+'</strong><small>'+d.rows.length+' venda(s) · '+d.qty+' saco(s)</small></div><strong class="debt-day-total">'+money(d.total)+'</strong></div><div class="debt-day-sales">'+sales+'</div></label>';
+  const sales=d.rows.map(s=>{
+   const paid=receivedAmount(s),balance=outstandingAmount(s);
+   return '<div class="debt-day-sale"><span>'+localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s)<small>Venda '+money(s.total_value)+' · Recebido '+money(paid)+' · Saldo '+money(balance)+'</small></span><strong>'+money(balance)+'</strong></div>';
+  }).join('');
+  return '<label class="debt-day-card"><div class="debt-day-select"><input type="checkbox" data-debt-day="'+d.day+'"><div><strong>'+fmtDate(d.day)+'</strong><small>'+d.rows.length+' venda(s) · '+d.qty+' saco(s)</small></div><strong class="debt-day-total">'+money(d.total)+'</strong></div><div class="debt-day-sales">'+sales+'</div></label>';
  }).join('');
- $('pay-later-content').innerHTML='<button type="button" class="ghost small" id="back-debt-list">← Voltar aos clientes</button><p class="debt-select-help">Marque os dias que o cliente pagou. Os dias não marcados continuam pendentes.</p>'+lines+'<div id="selected-debt-summary" class="debt-total"><span>Nenhum dia selecionado</span><strong>R$ 0,00</strong></div><button type="button" class="primary" id="settle-selected-days" disabled style="width:100%;margin-top:12px;min-height:52px">Registrar pagamento dos dias selecionados</button><button type="button" class="ghost" id="settle-client" style="width:100%;margin-top:9px;min-height:50px">Registrar pagamento integral · '+money(group.total)+'</button><div class="notice">A quitação retira somente os dias selecionados da lista de pendências. As vendas originais continuam registradas no histórico e no Meu Controle.</div>';
+ $('pay-later-content').innerHTML=
+  '<button type="button" class="ghost small" id="back-debt-list">← Voltar aos clientes</button>'+
+  '<p class="debt-select-help">Marque os dias que o cliente pagou. Você também pode informar um valor parcial; se não marcar dias, o pagamento será abatido das dívidas mais antigas primeiro.</p>'+
+  lines+
+  '<div id="selected-debt-summary" class="debt-total"><span>Nenhum dia selecionado</span><strong>R$ 0,00</strong></div>'+
+  '<div class="debt-payment-controls"><div class="field"><label for="debt-payment-amount">Valor recebido (R$)</label><input id="debt-payment-amount" type="number" min="0.01" step="0.01" placeholder="Ex.: 30,00"></div><div class="field"><label for="debt-payment-method">Recebido em</label><select id="debt-payment-method"><option>Dinheiro</option><option>PIX</option></select></div></div>'+
+  '<button type="button" class="primary" id="settle-partial" style="width:100%;margin-top:10px;min-height:52px">Registrar pagamento parcial</button>'+
+  '<button type="button" class="ghost" id="settle-selected-days" disabled style="width:100%;margin-top:9px;min-height:50px">Quitar dias selecionados</button>'+
+  '<button type="button" class="ghost" id="settle-client" style="width:100%;margin-top:9px;min-height:50px">Quitar todo o saldo · '+money(group.total)+'</button>'+
+  '<div class="notice">O valor recebido será abatido das vendas pendentes. Se pagar só parte, o saldo restante continua aqui. As vendas originais não são apagadas.</div>';
  $('back-debt-list').addEventListener('click',renderPayLaterList);
  $('pay-later-content').querySelectorAll('[data-debt-day]').forEach(box=>box.addEventListener('change',()=>{
   if(box.checked)selectedDebtDays.add(box.dataset.debtDay);else selectedDebtDays.delete(box.dataset.debtDay);
   updateSelectedDebtSummary(group);
  }));
+ $('settle-partial').addEventListener('click',()=>settlePartialDebt(key));
  $('settle-selected-days').addEventListener('click',()=>settleSelectedDebtDays(key));
  $('settle-client').addEventListener('click',()=>settleClientDebt(key));
 }
-function updateSelectedDebtSummary(group){
- const rows=group.rows.filter(s=>selectedDebtDays.has(localDate(s.sold_at)));
- $('selected-debt-summary').innerHTML='<span>'+selectedDebtDays.size+' dia(s) · '+rows.length+' venda(s)</span><strong>'+money(sum(rows,'total_value'))+'</strong>';
- $('settle-selected-days').disabled=rows.length===0;
+function rowsForSelectedDebtDays(group){
+ return group.rows.filter(s=>selectedDebtDays.has(localDate(s.sold_at)));
 }
-async function recordDebtSettlement(group,rows,confirmation){
+function updateSelectedDebtSummary(group){
+ const rows=rowsForSelectedDebtDays(group),total=sumOutstanding(rows);
+ $('selected-debt-summary').innerHTML='<span>'+selectedDebtDays.size+' dia(s) · '+rows.length+' venda(s)</span><strong>'+money(total)+'</strong>';
+ $('settle-selected-days').disabled=rows.length===0;
+ $('debt-payment-amount').placeholder=selectedDebtDays.size?'Até '+money(total):'Ex.: 30,00';
+}
+async function recordDebtPayment(group,rows,amount,method,confirmation){
  if(!rows.length)return notify('Nenhuma venda pendente selecionada.');
+ if(!Number.isFinite(amount)||amount<=0)return notify('Informe um valor recebido válido.');
+ const available=sumOutstanding(rows);
+ if(amount>available+0.004)return notify('O valor informado é maior que o saldo selecionado ('+money(available)+').');
  if(!confirm(confirmation))return;
- const now=new Date().toISOString();
- const payload=rows.map(s=>({sale_id:String(s.id),settled_at:now,settled_by:currentUser.id}));
- const {error}=await supabase.from('gelo_deferred_settlements').insert(payload);
- if(error)return notify('Não foi possível registrar o pagamento: '+error.message);
- notify('Pagamento registrado para '+group.name+'.');
+ const saleIds=rows.map(s=>String(s.id));
+ const {data,error}=await supabase.rpc('gelo_register_filtered_debt_payment',{
+  p_client:group.name,p_amount:Number(amount.toFixed(2)),p_sale_ids:saleIds,p_payment_method:method
+ });
+ if(error)return notify('Não foi possível registrar o recebimento: '+error.message);
+ notify('Recebimento de '+money(amount)+' registrado para '+group.name+'.');
  await loadAll();
  const stillPending=groupPendingDebts().some(g=>g.key===group.key);
  if(stillPending)renderPayLaterClient(group.key);else renderPayLaterList();
 }
+async function settlePartialDebt(key){
+ const group=groupPendingDebts().find(g=>g.key===key);
+ if(!group)return renderPayLaterList();
+ const rows=selectedDebtDays.size?rowsForSelectedDebtDays(group):group.rows;
+ const amount=Number($('debt-payment-amount').value);
+ const method=$('debt-payment-method').value;
+ await recordDebtPayment(group,rows,amount,method,'Confirmar recebimento parcial de '+money(amount)+' de '+group.name+'?');
+}
 async function settleSelectedDebtDays(key){
  const group=groupPendingDebts().find(g=>g.key===key);
  if(!group)return renderPayLaterList();
- const rows=group.rows.filter(s=>selectedDebtDays.has(localDate(s.sold_at)));
- const amount=sum(rows,'total_value');
+ const rows=rowsForSelectedDebtDays(group),amount=sumOutstanding(rows);
  const days=[...selectedDebtDays].sort().map(fmtDate).join(', ');
- await recordDebtSettlement(group,rows,'Confirmar recebimento de '+money(amount)+' de '+group.name+' referente ao(s) dia(s): '+days+'?');
+ await recordDebtPayment(group,rows,amount,$('debt-payment-method').value,'Confirmar quitação integral de '+money(amount)+' de '+group.name+' referente ao(s) dia(s): '+days+'?');
 }
 async function settleClientDebt(key){
  const group=groupPendingDebts().find(g=>g.key===key);
- if(!group)return notify('Não há vendas pendentes para este cliente.');
- await recordDebtSettlement(group,group.rows,'Confirmar o recebimento integral de '+money(group.total)+' de '+group.name+'?');
+ if(!group)return notify('Não há saldo pendente para este cliente.');
+ await recordDebtPayment(group,group.rows,group.total,$('debt-payment-method').value,'Confirmar quitação integral de todo o saldo de '+money(group.total)+' de '+group.name+'?');
 }
 function closePayLater(){$('pay-later-modal').classList.remove('show')}
 $('open-pay-later').addEventListener('click',openPayLater);
@@ -416,10 +445,11 @@ function normalizeClientKey(name){return String(name||'').normalize('NFD').repla
 function packageLabel(s){return s.package_kg?Number(s.package_kg)+' kg':(Number(s.unit_price)===5?'5 kg':'Peso não definido')}
 function saleRow(s,withDate){
  const date=withDate?'<td>'+fmtDate(localDate(s.sold_at))+'</td>':'';
- const settled=settlements.has(s.id);
- const debt=isDeferredPayment(s.payment)?'<span class="pill '+(settled?'paid':'pending')+'">'+(settled?'Quitado':'Em aberto')+'</span>':'—';
- const settleButton=isDeferredPayment(s.payment)?(settled?'<button class="ghost small" data-unsettle="'+safe(s.id)+'">Reabrir</button>':'<button class="ghost small" data-settle="'+safe(s.id)+'">Quitar</button>'):'';
- return '<tr>'+date+'<td>'+localTime(s.sold_at)+'</td><td><strong>'+safe(s.client)+'</strong></td><td><span class="pill">'+packageLabel(s)+'</span></td><td>'+Number(s.qty)+'</td><td><span class="pill '+paymentClass(s.payment)+'">'+safe(paymentLabel(s.payment))+'</span></td><td><strong>'+money(s.total_value)+'</strong></td><td>'+debt+'</td><td>'+settleButton+' <button class="ghost small" data-edit="'+safe(s.id)+'">Corrigir</button> <button class="danger small" data-delete="'+safe(s.id)+'">Excluir</button></td></tr>';
+ const balance=outstandingAmount(s),paid=receivedAmount(s),deferred=isDeferredPayment(s.payment);
+ const debt=deferred?'<span class="pill '+(balance<=0?'paid':paid>0?'pix':'pending')+'">'+(balance<=0?'Quitado':paid>0?'Parcial':'Em aberto')+'</span>':'—';
+ const settleButton=deferred?(settlements.has(s.id)?'<button class="ghost small" data-unsettle="'+safe(s.id)+'">Reabrir</button>':balance>0?'<button class="ghost small" data-settle="'+safe(s.id)+'">Quitar</button>':''):'';
+ const seller=s.seller||'Sem identificação';
+ return '<tr>'+date+'<td>'+localTime(s.sold_at)+'</td><td><strong>'+safe(s.client)+'</strong><small style="display:block;color:var(--muted)">'+safe(seller)+'</small></td><td><span class="pill">'+packageLabel(s)+'</span></td><td>'+Number(s.qty)+'</td><td><span class="pill '+paymentClass(s.payment)+'">'+safe(paymentLabel(s.payment))+'</span></td><td><strong>'+money(s.total_value)+'</strong></td><td>'+debt+'</td><td>'+settleButton+' <button class="ghost small" data-edit="'+safe(s.id)+'">Corrigir</button> <button class="danger small" data-delete="'+safe(s.id)+'">Excluir</button></td></tr>';
 }
 function attachActions(root){
  root.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openEdit(b.dataset.edit)));
