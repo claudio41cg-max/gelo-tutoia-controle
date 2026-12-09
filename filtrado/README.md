@@ -97,6 +97,33 @@ Todos os seis cartões abrem um detalhe interativo com a lista de vendas que com
 
 No exemplo real consultado para 06/12/2026, havia R$ 85,00 de vendas: R$ 26,00 em Dinheiro, R$ 13,00 em PIX, R$ 26,00 em Fiado e R$ 20,00 com pagamento não informado. Portanto, o Total líquido (Dinheiro + PIX) é R$ 39,00; os R$ 20,00 sem forma informada aparecem em Vendas do dia, mas não são presumidos como recebidos.
 
+## Recebimentos integrais e parciais — atualização 08/12/2026
+
+O schema do Supabase agora possui `public.gelo_debt_receipts`, um livro de recebimentos separado das vendas originais.
+
+- Cada recebimento é registrado por cliente, forma de recebimento (Dinheiro/PIX), data, usuário e grupo de recibo.
+- Cada linha aloca parte do recebimento a uma venda específica.
+- A função `public.gelo_register_filtered_debt_payment(text,numeric,text[],text)` distribui o valor atomicamente, da venda pendente mais antiga para a mais recente, respeitando os IDs/dias selecionados quando enviados.
+- O app oferece: valor parcial, quitar os dias selecionados e quitar todo o saldo.
+- Se houver seleção de dias, o valor parcial é alocado apenas entre as vendas desses dias. Sem seleção, é abatido das dívidas mais antigas do cliente.
+- O saldo em aberto por venda é `total_value - soma(gelo_debt_receipts.amount)`, exceto vendas já quitadas na tabela legada `gelo_deferred_settlements`, cujo saldo é zero.
+- O valor pago deixa de aparecer em Pagar depois, no indicador Fiado/Pagar depois, nos detalhes desse indicador e no total de contas a receber dos relatórios.
+- Recebimentos em Dinheiro/PIX entram no caixa do dia do recebimento e no indicador Dinheiro + PIX do período de recebimento.
+- A venda original permanece intacta no Histórico, Vendas por cliente e Total vendido. Não apagar uma venda real por causa do pagamento da dívida.
+- RLS habilitada; leitura e gravação limitadas a proprietário ou usuário ativo do Filtrado e somente vendas F. A função RPC é SECURITY INVOKER e foi testada com uma transação revertida. Nenhum pagamento de teste ficou gravado.
+
+## Vendedor e fechamento semanal — atualização 08/12/2026
+
+- Coluna `seller` adicionada a `gelo_control_sales`.
+- Novos registros sem vendedor enviado recebem `Dinho` pelo trigger; o formulário do Meu Controle e do Filtrado oferece seleção Dinho/Junior.
+- Vendas antigas permanecem com `seller=NULL` (sem identificação); não atribuir retroativamente a Dinho ou Junior sem confirmação. O relatório mostra a quantidade e o valor dessas vendas antigas separadamente.
+- No Filtrado, o formulário permite escolher o vendedor e a edição de venda permite atribuir vendedor às vendas antigas.
+- Relatórios incluem dois cartões interativos: Vendas Dinho e Vendas Junior.
+- Fechamento por semana: primeira faixa parcial do mês (do dia 1 até o primeiro domingo), depois segunda-feira a domingo; a última semana termina no último dia do mês. A semana atual é selecionada por padrão.
+- Regra de lançamentos enviados ao ChatGPT: quando o responsável disser **MINHAS VENDAS**, atribuir Dinho; as outras vendas informadas no mesmo lote serão atribuídas a Junior, conforme instrução do responsável.
+
+**Homologação pendente:** testar pelo aplicativo publicado a leitura da nova tabela `gelo_debt_receipts`, os pagamentos parcial/integral, o vendedor Junior enviado pelo formulário antigo (que passa pelo serviço de integração existente) e os totais semanais. O banco passou em teste transacional; ainda não foi feito um pagamento real.
+
 ## Histórico por dia — atualização 08/12/2026
 
 A aba Histórico agora tem navegação em dois níveis:
