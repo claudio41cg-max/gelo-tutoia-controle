@@ -111,6 +111,8 @@ button,input,select{font:inherit}button{cursor:pointer}
 @media(max-width:560px){#view-caderno .filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view-caderno .filters>.field:first-child{grid-column:auto!important}}
 
 /* Mobile modal scrolling: keep the form and its action buttons reachable. */
+html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
+
 .modal-back{
   overflow-y:auto;
   overscroll-behavior:contain;
