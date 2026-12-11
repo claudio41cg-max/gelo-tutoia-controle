@@ -91,6 +91,8 @@ button,input,select{font:inherit}button{cursor:pointer}
 }
 
 /* Mobile modal scrolling: keep the form and its action buttons reachable. */
+html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
+
 .modal-back{
   overflow-y:auto;
   overscroll-behavior:contain;
