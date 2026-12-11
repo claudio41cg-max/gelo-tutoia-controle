@@ -109,6 +109,36 @@ button,input,select{font:inherit}button{cursor:pointer}
 #expense-month-nav{margin:0 0 17px;display:grid;grid-template-columns:38px minmax(0,1fr) 38px;grid-template-rows:auto;align-items:center}
 #expense-month-nav button.month-today{grid-column:1/-1;grid-row:2}
 @media(max-width:560px){#view-caderno .filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view-caderno .filters>.field:first-child{grid-column:auto!important}}
+
+/* Mobile modal scrolling: keep the form and its action buttons reachable. */
+.modal-back{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  place-items:start center;
+  padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+}
+.modal-back.show{display:grid;place-items:start center}
+.modal{
+  max-height:calc(100vh - 24px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  min-height:0;
+  margin:0 auto;
+}
+@supports (height:100dvh){
+  .modal{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+#sale-modal .actions,#expense-modal .actions{
+  position:sticky;
+  bottom:0;
+  z-index:2;
+  background:#fff;
+  padding:12px 0 2px;
+  margin-top:18px;
+}
+
 </style>
 </head>
 <body>
