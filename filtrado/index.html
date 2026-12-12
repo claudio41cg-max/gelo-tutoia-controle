@@ -29,6 +29,17 @@
 .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow)}.card small{color:var(--muted);font-weight:750;letter-spacing:.2px}.card strong{display:block;font-size:23px;margin-top:5px;letter-spacing:-.5px}.card .sub{font-size:12px;color:var(--muted);margin-top:2px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}.panel-head strong{font-size:15px}.panel-head small{color:var(--muted)}
 .history-days-view{padding:8px 12px 14px}
+.history-month-total{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:14px 0 2px;padding:15px 16px;border-radius:13px;
+ background:#087f70;color:#fff;box-shadow:0 6px 16px rgba(8,127,112,.18);
+}
+.history-month-total>div{min-width:0}
+.history-month-total strong{display:block;font-size:14px;font-weight:850;letter-spacing:.25px}
+.history-month-total small{display:block;margin-top:4px;color:#d5f1e9;font-size:11px;line-height:1.35}
+.history-month-total>strong{font-size:clamp(19px,5vw,23px);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:380px){.history-month-total{padding:12px;gap:8px}.history-month-total>strong{font-size:18px}.history-month-total strong{font-size:12px}}
+
 .history-days-list{display:flex;flex-direction:column;gap:9px}
 .history-day-button{width:100%;display:grid;grid-template-columns:minmax(64px,auto) 1fr auto 20px;grid-template-rows:auto auto;align-items:center;gap:3px 10px;text-align:left;padding:13px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(19,66,57,.04)}
 .history-day-button:active{background:var(--brand-light)}
@@ -191,7 +202,14 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
       <div class="toolbar"><div class="field" style="min-width:180px;max-width:260px"><label for="history-search">Buscar cliente</label><input type="search" id="history-search" placeholder="Nome do cliente"></div></div>
     </div>
     <div id="history-summary" style="padding:10px 14px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)"></div>
-    <div id="history-days-view" class="history-days-view"><div id="history-days-list" class="history-days-list"></div><div class="empty hidden" id="history-days-empty">Nenhum dia com vendas neste mês.</div></div>
+    <div id="history-days-view" class="history-days-view">
+      <div id="history-days-list" class="history-days-list"></div>
+      <div class="empty hidden" id="history-days-empty">Nenhum dia com vendas neste mês.</div>
+      <div id="history-month-total" class="history-month-total" aria-live="polite">
+       <div><strong>TOTAL BRUTO DO MÊS</strong><small id="history-month-total-caption"></small></div>
+       <strong id="history-month-total-value">R$ 0,00</strong>
+      </div>
+    </div>
     <div id="history-day-view" class="hidden">
       <div class="history-day-toolbar"><button type="button" class="ghost" id="history-back-days">← Voltar aos dias</button><strong id="history-day-heading"></strong></div>
       <div class="table-wrap"><table><thead><tr><th>Data</th><th>Horário</th><th>Cliente</th><th>Saco</th><th>Qtd.</th><th>Pagamento</th><th>Total</th><th>Fiado</th><th>Ações</th></tr></thead><tbody id="history-body"></tbody></table><div class="empty hidden" id="history-empty">Nenhuma venda encontrada neste dia.</div></div>
@@ -604,6 +622,17 @@ function renderHistory(){
   return '<button type="button" class="history-day-button" data-history-day="'+day+'"><span class="history-day-number">Dia '+Number(day.slice(8,10))+'</span><span class="history-day-date">'+safe(historyDayText(day))+'</span><span class="history-day-meta">'+rows.length+' venda(s) · '+sum(rows,'qty')+' saco(s)</span><strong>'+money(sum(rows,'total_value'))+'</strong><span class="history-day-arrow">›</span></button>';
  }).join('');
  $('history-days-empty').classList.toggle('hidden',days.length>0);
+ // Bruto mensal acumulado: mês atual até hoje; meses anteriores fechados.
+ // Usa todas as vendas do mês, sem depender da busca por cliente.
+ const currentMonth=today().slice(0,7);
+ const grossRows=selectedHistoryMonth===currentMonth
+  ? monthRows.filter(s=>localDate(s.sold_at)<=today())
+  : monthRows;
+ $('history-month-total-value').textContent=money(sum(grossRows,'total_value'));
+ $('history-month-total-caption').textContent=(selectedHistoryMonth===currentMonth
+  ? 'Acumulado até '+fmtDate(today())
+  : 'Fechamento de '+historyMonthText(selectedHistoryMonth))
+  +' · '+grossRows.length+' venda(s) · '+sum(grossRows,'qty')+' saco(s)';
  $('history-days-list').querySelectorAll('[data-history-day]').forEach(button=>button.addEventListener('click',()=>{
   selectedHistoryDay=button.dataset.historyDay;
   renderHistory();
