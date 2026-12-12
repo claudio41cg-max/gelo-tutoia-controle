@@ -2,6 +2,19 @@
 
 **Atualizado em 05/11/2026.**
 
+> ## REGRA OPERACIONAL OBRIGATÓRIA — 12/12/2026
+>
+> **A partir de 12/12/2026, toda venda de Gelo Filtrado deve ser registrada exclusivamente no aplicativo Gelo Tutóia Filtrado:** https://claudio41cg-max.github.io/gelo-tutoia-controle/filtrado/
+>
+> - O aplicativo **Gelo Tutóia Meu Controle** registra somente vendas de gelo em escamas e as despesas/controles que já pertencem a ele. Não lançar filtrado nele.
+> - O app Meu Controle deve ocultar completamente as vendas `product_type='filt'` em Vendas do dia, Caderno, relatórios e históricos, e deve impedir novos lançamentos de filtrado. Essa separação é também aplicada no frontend em `public/index.html`.
+> - O app Gelo Tutóia Filtrado é o único lugar para consultar, lançar, corrigir e acompanhar vendas de filtrado.
+> - **As duas aplicações ainda compartilham a tabela `public.gelo_control_sales` no Supabase.** Portanto, não apagar nem duplicar os registros de filtrado para fazê-los desaparecer do Meu Controle. O Meu Controle deve apenas filtrá-los na interface; os dados permanecem no banco e disponíveis ao app Filtrado.
+> - Ao registrar novas vendas, identifique primeiro o produto. Se for filtrado, use exclusivamente o app Filtrado. Se for escamas, use o Meu Controle.
+> - Esta regra vale para qualquer GPT, IA ou pessoa que assumir a operação, e prevalece sobre instruções antigas deste README que orientem lançar todos os produtos no Meu Controle.
+>
+> **Ajuste histórico de 12/12/2026:** as vendas de filtrado desse dia permanecem gravadas uma única vez no Supabase para o app Filtrado. Foram retiradas da visualização do Meu Controle por filtro de produto, não excluídas do banco. Não remover essas linhas da tabela compartilhada.
+>
 > ## Atualização prioritária — 06/12/2026
 >
 > O responsável definiu dois aplicativos independentes que compartilham a mesma fonte de vendas no Supabase:
