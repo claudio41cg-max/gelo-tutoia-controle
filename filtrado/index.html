@@ -94,6 +94,26 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 
 .seller-report-card:active{transform:scale(.985)}
 .seller-report-card:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.monthly-gross{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px 10px;
+  min-width:0;
+  min-height:58px;
+  text-align:left;
+  background:#137746;
+  border-color:#198653;
+  box-shadow:0 5px 14px rgba(19,119,70,.18);
+}
+.monthly-gross small{font-size:12px}
+.monthly-gross .month-label{display:block;margin-top:3px;font-size:12px;line-height:1.25}
+.monthly-gross>span{min-width:0}
+.monthly-gross strong{flex-shrink:0;max-width:64%;margin:0 0 0 auto;font-size:clamp(17px,5vw,21px);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.monthly-gross:active{background:#0d6037;box-shadow:0 3px 10px rgba(19,119,70,.22)}
+.monthly-breakdown{background:#e8f5f1;border-radius:11px;padding:10px 13px;margin-bottom:6px}
+.monthly-breakdown div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .seller-report-modal{max-height:88vh;overflow:auto}
 .seller-sale-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .seller-sale-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
@@ -189,6 +209,10 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
     <div class="cards seller-report-cards" style="padding:12px 13px 8px;margin:0">
       <div class="card seller-report-card" role="button" tabindex="0" data-seller-report="Dinho"><small>VENDAS DINHO</small><strong id="report-dinho">R$ 0,00</strong></div>
       <div class="card seller-report-card" role="button" tabindex="0" data-seller-report="Junior"><small>VENDAS JUNIOR</small><strong id="report-junior">R$ 0,00</strong></div>
+      <button type="button" class="card seller-report-card monthly-gross" id="monthly-gross" aria-haspopup="dialog" aria-controls="seller-report-modal">
+        <span><small>TOTAL BRUTO DO MÊS</small><span class="month-label" id="gross-month-label"></span></span>
+        <strong id="report-monthly-gross">R$ 0,00</strong>
+      </button>
     </div>
     <div id="report-unassigned" class="notice" style="margin:0 13px 13px">Vendas antigas sem vendedor identificado: 0 · R$ 0,00</div>
    </div>
@@ -253,7 +277,8 @@ const $ = id => document.getElementById(id);
 const money = v => Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today = () => {const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const fmtDate = d => d ? String(d).slice(0,10).split('-').reverse().join('/') : '';
-const localDate = iso => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
+const saleDateFormat = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
+const localDate = iso => saleDateFormat.format(new Date(iso));
 const localTime = iso => new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
 const parseLocal = (date,time) => new Date(date+'T'+time+':00-03:00');
 const sum = (rows,key) => rows.reduce((a,x)=>a+Number(x[key]||0),0);
@@ -627,6 +652,17 @@ function populateReportWeeks(){
  select.value=chosen.start+'|'+chosen.end;
  $('report-from').value=chosen.start;$('report-to').value=chosen.end;
 }
+// O fechamento semanal limita os cartões azuis. O bruto mostra sempre o mês atual em São Paulo.
+function monthlySales(){
+ const month=localDate(new Date()).slice(0,7);
+ const rows=filteredRows().filter(s=>localDate(s.sold_at).slice(0,7)===month);
+ return {label:historyMonthText(month),rows};
+}
+function renderMonthlyGross(){
+ const {label,rows}=monthlySales();
+ $('gross-month-label').textContent=label;
+ $('report-monthly-gross').textContent=money(sum(rows,'total_value'));
+}
 function renderReport(){
  const from=$('report-from').value,to=$('report-to').value;
  const rows=reportRows();
@@ -639,17 +675,46 @@ function renderReport(){
  const dinho=rows.filter(s=>s.seller==='Dinho'),junior=rows.filter(s=>s.seller==='Junior'),unknown=rows.filter(s=>!s.seller);
  $('report-dinho').textContent=money(sum(dinho,'total_value'));
  $('report-junior').textContent=money(sum(junior,'total_value'));
+ renderMonthlyGross();
  $('report-unassigned').textContent='Vendas sem vendedor identificado: '+unknown.length+' · '+money(sum(unknown,'total_value'))+'. Edite essas vendas no Histórico para atribuir Dinho ou Junior.';
 }
 function openSellerReport(seller){
- const rows=reportRows().filter(s=>s.seller===seller).sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
- $('seller-report-title').textContent='Vendas '+seller;
- $('seller-report-subtitle').textContent=fmtDate($('report-from').value)+' a '+fmtDate($('report-to').value);
- $('seller-report-list').innerHTML=rows.length?rows.map(s=>'<div class="seller-sale-row"><div><strong>'+safe(s.client)+'</strong><small>'+fmtDate(localDate(s.sold_at))+' · '+localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s) · '+safe(paymentLabel(s.payment))+'</small></div><strong>'+money(s.total_value)+'</strong></div>').join(''):'<div class="empty">Nenhuma venda atribuída a '+seller+' neste período.</div>';
+ const rows=reportRows().filter(s=>s.seller===seller);
+ const dates=fmtDate($('report-from').value)+' a '+fmtDate($('report-to').value);
+ showSalesDetail(rows,'Vendas '+seller,dates,'Nenhuma venda atribuída a '+seller+' neste período.');
+}
+function openMonthlyGross(){
+ const {label,rows}=monthlySales();
+ const amounts=new Map([['Dinho',0],['Junior',0]]);
+ for(const sale of rows){
+  const seller=sale.seller||'Sem identificação';
+  amounts.set(seller,(amounts.get(seller)||0)+Number(sale.total_value||0));
+ }
+ const breakdown='<div class="monthly-breakdown">'+[...amounts].map(([name,value])=>
+  '<div><span>'+safe(name)+'</span><strong>'+money(value)+'</strong></div>').join('')+'</div>';
+ showSalesDetail(rows,'Total bruto do mês',label,'Nenhuma venda neste mês.',breakdown);
+}
+function showSalesDetail(rows,title,subtitle,emptyMessage,breakdown=''){
+ rows.sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
+ $('seller-report-title').textContent=title;
+ $('seller-report-subtitle').textContent=subtitle;
+ const list=rows.map(s=>{
+  const seller=breakdown?safe(s.seller||'Sem identificação')+' · ':'';
+  return '<div class="seller-sale-row"><div><strong>'+safe(s.client)+'</strong><small>'+seller+fmtDate(localDate(s.sold_at))+' · '+localTime(s.sold_at)+' · '+packageLabel(s)+' · '+Number(s.qty)+' saco(s) · '+safe(paymentLabel(s.payment))+'</small></div><strong>'+money(s.total_value)+'</strong></div>';
+ }).join('');
+ $('seller-report-list').innerHTML=breakdown+(list||'<div class="empty">'+safe(emptyMessage)+'</div>');
  $('seller-report-total').innerHTML='<span>'+rows.length+' venda(s) · '+sum(rows,'qty')+' saco(s)</span><strong>'+money(sum(rows,'total_value'))+'</strong>';
  $('seller-report-modal').classList.add('show');
+ $('seller-report-modal').querySelector('.modal').scrollTop=0;
+ if(breakdown)$('close-seller-report').focus({preventScroll:true});
 }
-function closeSellerReport(){$('seller-report-modal').classList.remove('show')}
+function closeSellerReport(){
+ const dialog=$('seller-report-modal');
+ if(!dialog.classList.contains('show'))return;
+ dialog.classList.remove('show');
+ if(dialog.querySelector('.monthly-breakdown'))$('monthly-gross').focus({preventScroll:true});
+}
+$('monthly-gross').addEventListener('click',openMonthlyGross);
 document.querySelectorAll('[data-seller-report]').forEach(card=>{
  card.addEventListener('click',()=>openSellerReport(card.dataset.sellerReport));
  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSellerReport(card.dataset.sellerReport)}});
