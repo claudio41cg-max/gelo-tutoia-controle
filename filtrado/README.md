@@ -1,3 +1,12 @@
+## Total bruto acumulado no Histórico — atualização 12/12/2026
+
+- A lista de dias no Histórico agora mostra, abaixo dos botões diários, um cartão verde `TOTAL BRUTO DO MÊS`.
+- No mês atual, soma todas as vendas ativas de gelo filtrado desde o dia 1 até a data de hoje em `America/Sao_Paulo`; o valor acompanha o avanço dos dias e reinicia automaticamente quando o mês muda.
+- Ao consultar um mês anterior em `Outros meses`, mostra o fechamento bruto de todo aquele mês.
+- O total é independente da busca por cliente e inclui todas as vendas, sejam Dinheiro, PIX ou Pagar depois/Fiado, com vendedor Dinho, Junior ou sem vendedor identificado.
+- Cada venda entra uma única vez pela data da venda (`sold_at`); recebimentos de dívidas não são somados novamente.
+- O histórico diário e os registros do Supabase não são alterados.
+
 # Gelo Tutóia Filtrado
 
 PWA independente construído a partir da estrutura visual e do fluxo de trabalho do Gelo Tutóia Meu Controle. Nesta versão, o navegador conecta diretamente ao Supabase; não há servidor intermediário, Railway, proxy de vendas nem chave secreta no cliente.
