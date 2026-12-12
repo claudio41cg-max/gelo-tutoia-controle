@@ -1,3 +1,10 @@
+## Tabela Vendas por cliente responsiva — atualização 12/12/2026
+
+- A tabela de Vendas por cliente na aba Relatórios agora usa 100% da largura disponível, com layout fixo e colunas dimensionadas para celular.
+- Removida a largura mínima que obrigava rolagem horizontal.
+- Nome do cliente pode quebrar linha; quantidade de sacos fica centralizada; valor total permanece alinhado à direita.
+- Nenhuma alteração nas consultas, agrupamentos ou totais do relatório.
+
 ## Layout da página de Relatórios — atualização 12/12/2026
 
 - Reformulada a página Relatórios com painel de período, seletor semanal próprio em modal visual da marca, campos de data inicial/final e botão de atualização.
