@@ -1,3 +1,11 @@
+## Layout da página de clientes — atualização 12/12/2026
+
+- Cartões de clientes reorganizados com cabeçalho (nome e status), identificação FILTRADO e dois blocos de preço separados para saco de 5 kg e 10 kg.
+- Preço do F 5 kg continua fixo em R$ 5,00; preço do F 10 kg continua vindo de `price_10kg` do cadastro.
+- Botão principal "Editar cliente" e ação secundária "Desativar" têm hierarquia visual e áreas de toque maiores.
+- Layout responsivo: duas colunas em telas maiores e cartões em uma coluna no celular.
+- Mantidos os mesmos IDs, eventos, dados, preços, operações de editar/desativar e opções do seletor de cliente do formulário de venda.
+
 ## Resumo do dia no Histórico — atualização 12/12/2026
 
 - Removido o campo "Buscar cliente" da tela principal do Histórico mensal; a lista volta a exibir todos os clientes e vendas do mês.
