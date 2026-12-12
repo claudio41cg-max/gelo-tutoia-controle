@@ -1,3 +1,11 @@
+## Layout da página de Relatórios — atualização 12/12/2026
+
+- Reformulada a página Relatórios com painel de período, seletor semanal próprio em modal visual da marca, campos de data inicial/final e botão de atualização.
+- O seletor semanal deixou de depender do menu nativo do Android; as semanas são exibidas como cartões com estado selecionado.
+- Indicadores organizados em cartões de resumo e área separada para vendas Dinho/Junior e total bruto mensal.
+- Mantidos IDs dos indicadores e funções de cálculo; seleção de semana atualiza datas e renderiza o relatório.
+- O total bruto mensal continua independente do intervalo semanal.
+
 ## Layout da página de clientes — atualização 12/12/2026
 
 - Cartões de clientes reorganizados com cabeçalho (nome e status), identificação FILTRADO e dois blocos de preço separados para saco de 5 kg e 10 kg.
