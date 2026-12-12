@@ -98,6 +98,51 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:770px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #edf2f0;white-space:nowrap}th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#718680;background:#f8fbfa}td{font-size:13px}tr:last-child td{border-bottom:0}.pill{display:inline-flex;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:750;background:#e8f6f2;color:#08715f}.pill.pix{background:#eaf1ff;color:#315caa}.pill.fiado{background:#fff3df;color:#9b650b}.pill.paid{background:#e8f6f2;color:#08715f}.pill.pending{background:#fff3df;color:#9b650b}
 .empty{padding:28px;text-align:center;color:var(--muted)}.datebar{display:flex;gap:8px;align-items:center}.datebar label{font-size:12px;color:var(--muted);font-weight:750}
 .client-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.client{background:white;border:1px solid var(--line);border-radius:13px;padding:15px}.client strong{display:block}.client small{color:var(--muted)}.prices{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.price{background:#e8f5f1;color:#17695c;padding:6px 9px;border-radius:8px;font-size:12px;font-weight:750}.client-actions{display:flex;gap:7px;margin-top:12px}
+/* Client cards: clearer product/price hierarchy and actions */
+.client-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.client{
+ background:#fff;border:1px solid #d8e8e2;border-radius:17px;
+ padding:16px;box-shadow:0 7px 22px rgba(18,76,64,.07);
+ display:flex;flex-direction:column;gap:14px;min-width:0;
+}
+.client-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.client-identity{min-width:0}
+.client-identity>strong{display:block;font-size:18px;line-height:1.25;color:#173b37;overflow-wrap:anywhere}
+.client-status{display:inline-flex;align-items:center;gap:5px;margin-top:6px;color:#16816e;font-size:11px;font-weight:750}
+.client-status span{font-size:9px}
+.client-type{flex-shrink:0;background:#e7f4f0;color:#167363;padding:5px 8px;border-radius:7px;font-size:9px;font-weight:850;letter-spacing:.55px}
+.client-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.client-price-box{
+ min-width:0;background:#f1f8f5;border:1px solid #e0eee8;
+ border-radius:12px;padding:11px 10px;
+ display:flex;flex-direction:column;justify-content:space-between;gap:9px;
+}
+.client-product{display:flex;align-items:center;gap:7px;min-width:0}
+.client-ice-icon{
+ width:28px;height:28px;flex-shrink:0;display:grid;place-items:center;
+ border-radius:9px;background:#dcefe9;color:#087f70;font-size:17px;
+}
+.client-product small{display:block;color:#718680;font-size:9px;line-height:1.15;font-weight:800;letter-spacing:.35px}
+.client-product b{display:block;color:#285c52;font-size:13px;margin-top:3px}
+.client-price-value{display:block!important;margin:0!important;color:#08715f;font-size:19px!important;line-height:1.1;letter-spacing:-.35px}
+.client-actions{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:0}
+.client-actions button{
+ min-height:42px;border-radius:10px;padding:9px 13px;
+ font-size:13px;font-weight:800;transition:background .15s,transform .15s;
+}
+.client-edit-button{background:#087f70;color:#fff;box-shadow:0 4px 10px rgba(8,127,112,.15)}
+.client-edit-button:active{background:#075d55;transform:scale(.985)}
+.client-disable-button{background:#fff1ef;color:#ad4b43;border:1px solid #f3d8d4}
+.client-disable-button:active{background:#ffe4e0;transform:scale(.985)}
+.client-actions button:focus-visible{outline:3px solid #7cc7b8;outline-offset:2px}
+@media(max-width:430px){
+ .client-grid{grid-template-columns:1fr;gap:11px}
+ .client{padding:14px;gap:12px}
+ .client-identity>strong{font-size:17px}
+ .client-price-box{padding:10px 9px}
+ .client-price-value{font-size:18px!important}
+}
+
 .modal-back{position:fixed;inset:0;background:#092b26a8;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}.modal-back.show{display:flex}.modal{background:white;border-radius:17px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px;box-shadow:0 20px 70px #001b1640}.modal h2{margin:0 0 15px;font-size:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:800;color:#52716a}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.cancel{background:#edf3f1;color:#375b54;padding:10px 15px;border-radius:9px}.notice{font-size:12px;color:#54726b;background:#f1f7f5;padding:10px 11px;border-radius:10px;margin-top:12px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#163e37;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:20;max-width:calc(100vw - 28px);font-size:13px;text-align:center}.login{min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 80% 10%,#d7eee7,transparent 32%),var(--bg)}.login-card{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 20px 60px #1c55451a}.login-brand{text-align:center;margin-bottom:22px}.login-logo{width:62px;height:62px;background:var(--brand);color:#fff;border-radius:18px;display:grid;place-items:center;font-size:33px;margin:0 auto 12px}.login h1{font-size:23px;margin:0}.login p{color:var(--muted);font-size:13px;margin:5px 0 0}.login .field{margin:12px 0}.login button{width:100%;margin-top:8px}.login-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.login-links button{background:#edf5f2;color:#285b52;padding:9px;border-radius:9px;font-size:12px;font-weight:700}.login-error{color:#b93838;font-size:13px;margin-top:12px}.status{font-size:12px;color:#d7f2eb}
 .sales-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,390px)}
 .sales-actions button{width:100%;min-width:0;min-height:58px;padding:12px 10px;border-radius:11px;font-weight:750;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
@@ -693,7 +738,14 @@ function renderHistory(){
  }
 }
 function renderClients(){
- $('client-grid').innerHTML=clients.map(c=>'<div class="client"><strong>'+safe(c.name)+'</strong><small>Cliente de gelo filtrado</small><div class="prices"><span class="price">F 5 kg · R$ 5,00</span><span class="price">F 10 kg · '+money(c.price_10kg)+'</span></div><div class="client-actions"><button class="ghost small" data-client-edit="'+safe(c.id)+'">Editar</button><button class="danger small" data-client-disable="'+safe(c.id)+'">Desativar</button></div></div>').join('')||'<div class="empty">Nenhum cliente cadastrado.</div>';
+ $('client-grid').innerHTML=clients.map(c=>'<article class="client">'+
+  '<div class="client-head"><div class="client-identity"><strong>'+safe(c.name)+'</strong><span class="client-status"><span aria-hidden="true">●</span> Cliente ativo</span></div><span class="client-type">FILTRADO</span></div>'+
+  '<div class="client-prices">'+
+   '<div class="client-price-box"><div class="client-product"><span class="client-ice-icon" aria-hidden="true">❄</span><span><small>SACO DE GELO</small><b>5 kg</b></span></div><strong class="client-price-value">'+money(5)+'</strong></div>'+
+   '<div class="client-price-box"><div class="client-product"><span class="client-ice-icon" aria-hidden="true">❄</span><span><small>SACO DE GELO</small><b>10 kg</b></span></div><strong class="client-price-value">'+money(c.price_10kg)+'</strong></div>'+
+  '</div>'+
+  '<div class="client-actions"><button type="button" class="client-edit-button" data-client-edit="'+safe(c.id)+'">Editar cliente</button><button type="button" class="client-disable-button" data-client-disable="'+safe(c.id)+'">Desativar</button></div>'+
+ '</article>').join('')||'<div class="empty">Nenhum cliente cadastrado.</div>';
  $('sale-client').innerHTML=clients.map(c=>'<option value="'+safe(c.name)+'">'+safe(c.name)+'</option>').join('');
  $('client-grid').querySelectorAll('[data-client-edit]').forEach(b=>b.addEventListener('click',()=>openClientEdit(b.dataset.clientEdit)));
  $('client-grid').querySelectorAll('[data-client-disable]').forEach(b=>b.addEventListener('click',()=>disableClient(b.dataset.clientDisable)));
