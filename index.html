@@ -770,9 +770,10 @@ function renderDeferredClient(group){
 }
 
 async function loadAll(){
-  try{const [s,e,p]=await Promise.all([api('/api/controle/sales'),api('/api/controle/expenses'),geloDb.from('gelo_deferred_settlements').select('sale_id,settled_at')]);if(p.error)throw p.error;state.sales=s.sales||[];state.expenses=e.expenses||[];state.settlements=p.data||[];renderSales();renderBook();renderExpenses();updateDeferredBadge()}catch(e){toast(e.message)}
+  try{const [s,e,p]=await Promise.all([api('/api/controle/sales'),api('/api/controle/expenses'),geloDb.from('gelo_deferred_settlements').select('sale_id,settled_at')]);if(p.error)throw p.error;state.sales=(s.sales||[]).filter(x=>x.product_type!=='filt');state.expenses=e.expenses||[];state.settlements=p.data||[];renderSales();renderBook();renderExpenses();updateDeferredBadge()}catch(e){toast(e.message)}
 }
 async function saveSale(){
+  if($('s-type').value==='filt')return toast('Gelo filtrado deve ser lançado somente no app Gelo Tutóia Filtrado.');
   const body={client:$('s-client').value.trim(),product_type:$('s-type').value,package_kg:$('s-type').value==='filt'?Number($('s-package').value):null,seller:$('s-seller').value,qty:Number($('s-qty').value),payment:$('s-payment').value,unit_price:Number($('s-price').value),date:$('s-date').value,time:$('s-time').value};
   if(!body.client||!body.qty||body.qty<1)return toast('Informe cliente e quantidade.');
   try{await api('/api/controle/sales',{method:'POST',body:JSON.stringify(body)});closeModal('sale-modal');toast('Venda registrada.');await loadAll()}catch(e){toast(e.message)}
