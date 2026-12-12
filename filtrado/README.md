@@ -1,3 +1,12 @@
+## Resumo do dia no Histórico — atualização 12/12/2026
+
+- Removido o campo "Buscar cliente" da tela principal do Histórico mensal; a lista volta a exibir todos os clientes e vendas do mês.
+- Ao abrir um dia, abaixo da tabela de vendas aparecem três cartões: **VALOR BRUTO DO DIA**, **VENDAS DINHO** e **VENDAS JUNIOR**.
+- O bruto soma todas as vendas do dia, inclusive dinheiro, PIX, Pagar depois/Fiado e vendas sem vendedor identificado.
+- Vendas Dinho e Vendas Junior somam somente registros com `seller='Dinho'` e `seller='Junior'`, respectivamente. Vendas sem vendedor ficam incluídas no bruto, mas não são atribuídas a nenhum dos dois.
+- Os cartões usam o valor original da venda (`total_value`), sem somar recebimentos de dívidas novamente.
+- O total mensal acumulado continua abaixo da lista de dias, sem alterações.
+
 ## Total bruto acumulado no Histórico — atualização 12/12/2026
 
 - A lista de dias no Histórico agora mostra, abaixo dos botões diários, um cartão verde `TOTAL BRUTO DO MÊS`.
