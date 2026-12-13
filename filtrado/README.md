@@ -1,3 +1,11 @@
+## Instalação PWA Android — atualização 13/12/2026
+
+- Manifesto inclui ID estável, prefer_related_applications=false e ícones PNG rasterizados de 192x192 e 512x512, além do SVG.
+- Service worker inclui os dois ícones PNG no shell e usa cache v18.
+- Botão "Instalar aplicativo" adicionado à tela de login e ao cabeçalho; usa beforeinstallprompt quando o navegador libera o fluxo.
+- Se o navegador não disponibilizar o prompt (por exemplo, abertura em navegador interno), o botão orienta a abrir diretamente no Chrome/Samsung Internet e usar o menu "Instalar aplicativo" ou "Adicionar à tela inicial".
+- O acesso continua protegido pela autenticação e autorização do Supabase; instalar o app não concede permissão de acesso aos dados.
+
 ## Tabela Vendas por cliente responsiva — atualização 12/12/2026
 
 - A tabela de Vendas por cliente na aba Relatórios agora usa 100% da largura disponível, com layout fixo e colunas dimensionadas para celular.
