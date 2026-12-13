@@ -11,7 +11,26 @@
 <style>
 :root{--brand:#087f70;--brand-dark:#075d55;--brand-light:#e6f4f0;--ink:#173b37;--muted:#6b817d;--bg:#f3f8f6;--panel:#fff;--line:#dce9e5;--danger:#b93838;--shadow:0 10px 32px rgba(19,66,57,.08)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0}button:disabled{opacity:.55;cursor:not-allowed}.hidden{display:none!important}
-.topbar{background:linear-gradient(115deg,#075d55,#0b9079);color:#fff;padding:16px max(16px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 5px 20px #075d5522;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border:1px solid #ffffff55;border-radius:13px;display:grid;place-items:center;font-size:25px}.brand strong{display:block;font-size:16px;letter-spacing:.3px}.brand small{color:#d0eee8;font-size:12px}.top-actions{display:flex;align-items:center;gap:9px}.top-actions button{background:#ffffff20;color:#fff;border:1px solid #ffffff40;padding:9px 12px;border-radius:10px}.wrap{max-width:1160px;margin:24px auto;padding:0 16px 50px}
+.topbar{background:linear-gradient(115deg,#075d55,#0b9079);color:#fff;padding:16px max(16px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 5px 20px #075d5522;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px}.logo{width:43px;height:43px;border:1px solid #ffffff55;border-radius:13px;display:grid;place-items:center;font-size:25px}.brand strong{display:block;font-size:16px;letter-spacing:.3px}.brand small{color:#d0eee8;font-size:12px}.top-actions{display:flex;align-items:center;gap:9px}.top-actions button{background:#ffffff20;color:#fff;border:1px solid #ffffff40;padding:9px 12px;border-radius:10px}
+.top-actions .install-header-button{
+ background:#fff;color:#08715f;border:1px solid #d4eee6;
+ padding:8px 10px;border-radius:10px;font-size:12px;font-weight:850;
+ white-space:nowrap;
+}
+.install-entry-button{
+ width:100%;margin-top:10px;padding:11px 14px;border-radius:10px;
+ background:#e7f4f0;color:#08715f;border:1px solid #cce7de;
+ font-weight:850;
+}
+.install-entry-button:active,.top-actions .install-header-button:active{transform:scale(.985)}
+@media(max-width:430px){
+ .topbar{gap:7px}
+ .top-actions{gap:5px}
+ .top-actions .install-header-button{font-size:10px;padding:8px 7px}
+ .top-actions button#logout{padding:8px 8px;font-size:11px}
+ .status{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+}
+.wrap{max-width:1160px;margin:24px auto;padding:0 16px 50px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{background:#e2efeb;color:#32645c;padding:11px 15px;border-radius:11px;font-weight:700}.tabs button.active{background:var(--brand);color:#fff;box-shadow:0 5px 14px #087f7025}
 .heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 17px}.heading h1{margin:0;font-size:23px}.heading p{margin:4px 0 0;color:var(--muted);font-size:13px}
 .primary{background:var(--brand);color:white;padding:11px 16px;border-radius:11px;font-weight:750;box-shadow:0 5px 13px #087f7024}.primary:hover{background:#06695e}.ghost{background:#edf5f2;color:#285b52;padding:9px 12px;border-radius:9px;font-weight:700}.danger{background:#fff0f0;color:var(--danger);padding:8px 10px;border-radius:8px;font-weight:700}.small{font-size:12px;padding:7px 9px}
@@ -347,6 +366,7 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
   <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="username" required></div>
   <div class="field"><label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" required></div>
   <button class="primary" type="submit" id="login-submit">Entrar no aplicativo</button>
+  <button type="button" class="install-entry-button" id="install-app-login">＋ Instalar aplicativo no celular</button>
   <div class="login-links"><button type="button" id="magic-link">Receber link de acesso por e-mail</button><button type="button" id="reset-password">Redefinir senha</button></div>
   <p id="login-error" class="login-error hidden"></p>
   <div class="notice">Acesso protegido pelo Supabase. Nesta fase de teste, somente a conta proprietária cadastrada no Gelo Tutóia poderá entrar.</div>
@@ -355,7 +375,7 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 <div id="app" class="hidden">
  <header class="topbar">
   <div class="brand"><div class="logo">❄</div><div><strong>GELO TUTÓIA FILTRADO</strong><small>Controle de vendas · Filtrado</small></div></div>
-  <div class="top-actions"><span id="user-label" class="status"></span><button id="logout">Sair</button></div>
+  <div class="top-actions"><span id="user-label" class="status"></span><button type="button" class="install-header-button" id="install-app">＋ Instalar</button><button id="logout">Sair</button></div>
  </header>
  <main class="wrap">
   <nav class="tabs">
@@ -516,6 +536,41 @@ const sum = (rows,key) => rows.reduce((a,x)=>a+Number(x[key]||0),0);
 const safe = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentUser=null, sales=[], clients=[], settlements=new Map(), debtReceipts=[], receiptTotals=new Map(), editingId=null, editingClientId=null, toastTimer=null, realtime=null, selectedDebtDays=new Set();
 function notify(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}
+
+let deferredInstallPrompt=null;
+const installButtons=[$('install-app'),$('install-app-login')];
+function isInstalledMode(){
+ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+}
+function updateInstallButtons(){
+ if(isInstalledMode()){
+  installButtons.forEach(button=>{button.textContent='Aplicativo instalado';button.disabled=true});
+ }
+}
+async function installFilteredApp(){
+ if(isInstalledMode())return notify('O Gelo Tutóia Filtrado já está instalado neste celular.');
+ if(!deferredInstallPrompt){
+  return notify('Para instalar, abra este link diretamente no Chrome ou Samsung Internet. No menu do navegador, escolha "Instalar aplicativo" ou "Adicionar à tela inicial". Se abriu pelo WhatsApp, use "Abrir no navegador".');
+ }
+ deferredInstallPrompt.prompt();
+ const choice=await deferredInstallPrompt.userChoice;
+ deferredInstallPrompt=null;
+ if(choice.outcome==='accepted')notify('Instalação iniciada. O ícone do Gelo Tutóia Filtrado ficará na tela inicial.');
+ else notify('Instalação cancelada. Você pode tentar novamente pelo menu do navegador.');
+}
+installButtons.forEach(button=>button.addEventListener('click',installFilteredApp));
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ installButtons.forEach(button=>{button.textContent='＋ Instalar aplicativo';button.disabled=false});
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ installButtons.forEach(button=>{button.textContent='Aplicativo instalado';button.disabled=true});
+ notify('Gelo Tutóia Filtrado instalado com sucesso.');
+});
+updateInstallButtons();
+
 function showLogin(message=''){$('app').classList.add('hidden');$('login-screen').classList.remove('hidden');if(message){$('login-error').textContent=message;$('login-error').classList.remove('hidden')}}
 function showApp(){$('login-screen').classList.add('hidden');$('app').classList.remove('hidden')}
 async function authGate(user){
