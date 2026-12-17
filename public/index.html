@@ -121,6 +121,13 @@ html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
   margin-top:18px;
 }
 
+
+/* 17/12/2026: sem balanço horizontal no celular */
+html,body{overflow-x:clip;max-width:100%}
+img,svg,video{max-width:100%}
+.nav{flex-wrap:wrap}
+.nav button{min-width:0}
+@media(max-width:560px){.brand{padding:18px 16px}.nav{padding:8px 12px 12px}.nav button{padding:12px 8px;font-size:13px}}
 </style>
 </head>
 <body>
