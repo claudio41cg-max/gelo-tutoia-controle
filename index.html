@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Gelo Tutóia">
-<link rel="manifest" href="/gelo-tutoia-controle/manifest.webmanifest?v=4">
-<link rel="icon" href="/gelo-tutoia-controle/icon.svg?v=4" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Gelo Tutóia · Controle de vendas</title>
 <style>
 :root{
@@ -90,26 +90,6 @@ button,input,select{font:inherit}button{cursor:pointer}
  .section-title{align-items:flex-start;gap:8px}.section-title h3{font-size:22px}.daily{grid-template-columns:1fr 1fr}
 }
 
-/* Lista de cobranças independente do caixa e do histórico de vendas */
-#deferred-trigger{flex:0 0 auto;white-space:nowrap;border:0;background:#f2c35f;color:#292c27;border-radius:12px;padding:10px 13px;font-weight:800;font-size:14px;cursor:pointer}#deferred-number{font-size:12px} .crumb-inner>div:first-child{min-width:0;font-size:clamp(11px,2.9vw,14px)}.crumb-inner{align-items:center;gap:8px} .deferred-client{border:1px solid #dedfd8;border-radius:13px;padding:13px 14px;margin:10px 0;background:#f8f9f5;width:100%;text-align:left;font:inherit;cursor:pointer}.deferred-sale{border:1px solid #e1e2db;border-radius:13px;padding:13px;margin:9px 0}.deferred-sale small{color:#75786e;display:block;margin:6px 0}.deferred-sale button{border:0;border-radius:9px;background:#f2c35f;padding:9px 12px;font-weight:700}.deferred-paid{opacity:.75}
-.expense-scope{display:grid;gap:8px}.expense-scope button,.expense-tabs button,.expense-category{font:inherit;cursor:pointer;border:1px solid #dedfd8;background:white;padding:13px;border-radius:12px;color:#292c27}.expense-scope button{display:flex;justify-content:space-between;gap:10px;text-align:left}.expense-scope .current,.expense-tabs .current{background:#eef0e4;border-color:#9fad91}.expense-tabs{display:flex;gap:8px;margin:18px 0}.expense-tabs button{flex:1;font-size:14px}.expense-category{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:8px 0;text-align:left}.expense-category small{display:block;color:#888;margin-top:5px}.expense-category strong{white-space:nowrap}
-.expense-general-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;margin:0 0 24px;min-height:0;gap:12px;padding:22px 26px;background:#eef0e4;border:1px solid #dedfd8;cursor:pointer}.expense-general-card .label{display:flex;justify-content:space-between;font-size:22px;font-weight:800}.expense-general-card strong{font-size:clamp(25px,6vw,36px)}.expense-general-card .sub{font-size:14px}.period-switch button.active{background:#f2c35f;color:#292c27;box-shadow:0 2px 9px #b18a3d30}.period-switch button:not(.active){color:#62675c}.month-navigator{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dedfd8;border-radius:15px;padding:12px;margin:0 0 22px;flex-wrap:wrap}.month-navigator>div{flex:1;min-width:130px;text-align:center}.month-navigator strong,.month-navigator small{display:block}.month-navigator small{font-size:12px;color:#888c83;margin-top:3px}.month-navigator button{border:0;background:#f2c35f;color:#292c27;border-radius:11px;font-weight:800;padding:10px 14px;font-size:18px}.month-navigator button:disabled{background:#f2f2ec;color:#aaa}.month-navigator button.month-today{font-size:13px;flex-basis:100%;padding:11px}.period-switch button{transition:background .15s}
-/* Dois controles compactos, lado a lado, em qualquer tela do celular. */
-#view-caderno .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
-#view-caderno .filters>.field:first-child{grid-column:auto!important;min-width:0;display:flex;flex-direction:column;justify-content:center}
-#view-caderno .filters>.field:first-child input{min-width:0;padding:12px 8px;font-size:clamp(12px,3vw,16px)}
-#view-caderno .filters>.field[style*="grid-column"]{grid-column:1/-1!important}
-#book-month-nav{margin:0;min-width:0}
-.month-navigator{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;grid-template-rows:auto auto;align-content:center;gap:4px;padding:9px;border-radius:15px}
-.month-navigator>div{min-width:0;text-align:center}
-.month-navigator strong{font-size:clamp(12px,2.8vw,16px);line-height:1.2;overflow-wrap:anywhere}
-.month-navigator small{font-size:10px}
-.month-navigator button{font-size:19px;padding:7px 0;border-radius:9px;min-width:0}
-.month-navigator button.month-today{grid-column:1/-1;grid-row:2;font-size:11px;min-height:30px;padding:6px 4px}
-#expense-month-nav{margin:0 0 17px;display:grid;grid-template-columns:38px minmax(0,1fr) 38px;grid-template-rows:auto;align-items:center}
-#expense-month-nav button.month-today{grid-column:1/-1;grid-row:2}
-@media(max-width:560px){#view-caderno .filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}#view-caderno .filters>.field:first-child{grid-column:auto!important}}
-
 /* Mobile modal scrolling: keep the form and its action buttons reachable. */
 html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
 
@@ -141,6 +121,13 @@ html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
   margin-top:18px;
 }
 
+
+/* 17/12/2026: sem balanço horizontal no celular */
+html,body{overflow-x:clip;max-width:100%}
+img,svg,video{max-width:100%}
+.nav{flex-wrap:wrap}
+.nav button{min-width:0}
+@media(max-width:560px){.brand{padding:18px 16px}.nav{padding:8px 12px 12px}.nav button{padding:12px 8px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -153,11 +140,11 @@ html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
       <button data-view="saidas"><span class="ico">↗</span>Saídas</button>
     </nav>
   </header>
-  <div class="crumb"><div class="crumb-inner"><div>Gelo Tutóia &nbsp; / &nbsp; <b id="crumb-title">Vendas do dia</b></div><button id="deferred-trigger" type="button" onclick="openDeferred()" aria-label="Ver compras para pagar depois">Pagar depois <span id="deferred-number"></span></button></div></div>
+  <div class="crumb"><div class="crumb-inner"><div>Gelo Tutóia &nbsp; / &nbsp; <b id="crumb-title">Vendas do dia</b></div><div class="saved"><span class="dot"></span>Banco central do Gelo Tutóia</div></div></div>
 
   <main class="main">
     <section id="view-vendas">
-      <div class="hero"><div><div class="eyebrow">BOM TRABALHO, CLÁUDIO</div><h2>Vendas diárias</h2></div><button class="primary" onclick="openSale()">＋ &nbsp;Registrar venda</button></div>
+      <div class="hero"><div><div class="eyebrow">BOM TRABALHO, CLÁUDIO</div><h2>Cada venda,<br>na conta.</h2><p>Confira suas entregas e feche o dia com tudo em ordem.</p></div><button class="primary" onclick="openSale()">＋ &nbsp;Registrar venda</button></div>
       <div class="filters">
         <div class="field"><label>Dia de trabalho</label><input id="date-vendas" type="date"></div>
       </div>
@@ -183,14 +170,14 @@ html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
     <section id="view-caderno" class="hidden">
       <div class="hero"><div><div class="eyebrow">BOM TRABALHO, CLÁUDIO</div><h2>Histórico de vendas</h2></div></div>
       <div class="filters">
-        <div class="field"><label>Data de referência</label><input id="date-caderno" type="date"></div><div class="month-navigator" id="book-month-nav"><button type="button" data-month-shift="-1" data-target="book" aria-label="Mês anterior">‹</button><div><strong id="book-month-label"></strong><small id="book-month-status"></small></div><button type="button" data-month-shift="1" data-target="book" aria-label="Próximo mês">›</button><button type="button" class="month-today" data-current-month="book">Voltar ao mês atual</button></div>
+        <div class="field"><label>Data de referência</label><input id="date-caderno" type="date"></div>
         <div class="field" style="grid-column:span 2"><label>Visualização</label><div class="period-switch"><button data-period="day" class="active">Dia</button><button data-period="week">Semana</button><button data-period="month">Mês</button></div></div>
       </div>
       <div class="table-card" style="margin:0 0 30px"><button type="button" id="client-history-toggle" class="client-history-toggle" style="padding:21px 24px" aria-expanded="false"><span><strong style="font-size:19px">Clientes</strong><small id="client-history-count"></small></span><span id="client-history-arrow" aria-hidden="true">⌄</span></button><div id="client-history-list" class="client-history-list hidden"></div></div>
       <div class="section-title"><h3 id="book-title">Resumo do dia</h3><small id="book-range"></small></div>
       <div class="cards">
         <div class="card highlight" role="button" tabindex="0" data-book="bruto"><div class="label">Bruto</div><div class="value" id="b-bruto">R$ 0,00</div><div class="sub">Total vendido no período</div></div>
-        <div class="card"><div class="label">Despesas</div><div class="value" id="b-despesas">R$ 0,00</div><div class="sub">Saídas registradas · detalhes na aba Saídas</div></div>
+        <div class="card" role="button" tabindex="0" data-book="despesas"><div class="label">Despesas</div><div class="value" id="b-despesas">R$ 0,00</div><div class="sub">Saídas registradas</div></div>
         <div class="card" role="button" tabindex="0" data-book="liquido"><div class="label">Líquido</div><div class="value" id="b-liquido">R$ 0,00</div><div class="sub">Bruto menos despesas</div></div>
         <div class="card" role="button" tabindex="0" data-book="sacos"><div class="label">Total de sacos</div><div class="value" id="b-sacos">0</div><div class="sub">Escamas + filtrado</div></div>
       </div>
@@ -207,8 +194,7 @@ html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
 
     <section id="view-saidas" class="hidden">
       <div class="hero"><div><div class="eyebrow">CONTROLE DE DESPESAS</div><h2>Despesas</h2></div><button class="primary" onclick="openExpense()">＋ &nbsp;Registrar saída</button></div>
-      <div class="filters"><div class="field"><label>Dia</label><input id="date-saidas" type="date"></div></div><div class="month-navigator" id="expense-month-nav"><button type="button" data-month-shift="-1" data-target="expenses" aria-label="Mês anterior">‹</button><div><strong id="expense-month-label"></strong><small id="expense-month-status"></small></div><button type="button" data-month-shift="1" data-target="expenses" aria-label="Próximo mês">›</button><button type="button" class="month-today" data-current-month="expenses">Voltar ao mês atual</button></div>
-      <button type="button" class="card expense-general-card" onclick="openGeneralExpenses()" aria-label="Abrir despesas gerais por categorias"><span class="label">Despesas Geral <span aria-hidden="true">›</span></span><strong id="e-general-total">R$ 0,00</strong><span class="sub" id="e-general-caption">Histórico do mês · Loja e pessoal · Detalhar categorias</span></button>
+      <div class="filters"><div class="field"><label>Dia</label><input id="date-saidas" type="date"></div></div>
       <div class="table-card" id="helpers-card"><div class="table-head"><strong>Histórico dos Ajudantes</strong><div class="field"><label for="helpers-month">Mês</label><input id="helpers-month" type="month"></div></div><div style="padding:20px 24px"><div class="cards" id="helpers-summary" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px"></div><div class="card" style="min-height:0;padding:18px 20px;background:var(--soft2)"><div class="label" style="margin-bottom:10px">Ajudantes Total Bruto</div><div class="value" id="helpers-total" style="font-size:clamp(25px,6vw,36px)">R$ 0,00</div><div class="sub" id="helpers-total-caption">Tafarel + Maíra no mês selecionado</div></div></div></div>
       <div class="section-title"><h3>Despesas do dia</h3><small id="expense-count">0 registros</small></div>
       <div class="cards secondary">
@@ -218,7 +204,6 @@ html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
     </section>
   </main>
 </div>
-<div class="modal-back" id="deferred-modal" role="dialog" aria-modal="true" aria-labelledby="deferred-title"><div class="modal" style="max-height:88dvh;overflow:auto"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h3 id="deferred-title" style="margin:0">Pagar depois</h3><button type="button" class="ghost" onclick="closeModal('deferred-modal')" aria-label="Fechar">✕</button></div><div id="deferred-body" style="margin-top:18px"></div><div class="actions"><button type="button" class="cancel" onclick="closeModal('deferred-modal')">Fechar</button></div></div></div>
 
 <div class="modal-back" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
   <div class="modal" style="max-height:85dvh;overflow:auto">
@@ -232,7 +217,7 @@ html:has(.modal-back.show),body:has(.modal-back.show){overflow:hidden}
   <div class="field"><label>Tipo de gelo</label><select id="s-type"><option value="esc">Escamas</option><option value="filt">Filtrado</option></select></div>
   <div class="field hidden" id="s-package-field"><label>Tamanho do saco (filtrado)</label><select id="s-package"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option></select></div>
   <div class="field"><label>Sacos</label><input id="s-qty" type="number" min="1" value="1"></div>
-  <div class="field"><label>Pagamento</label><select id="s-payment"><option>Dinheiro</option><option>PIX</option><option>Fiado</option><option>Pagar depois</option><option>PIX pagar depois</option><option>Dinheiro pagar depois</option></select></div>
+  <div class="field"><label>Pagamento</label><select id="s-payment"><option>Dinheiro</option><option>PIX</option><option>Fiado</option></select></div>
   <div class="field"><label>Vendedor</label><select id="s-seller"><option value="Dinho">Dinho</option><option value="Junior">Junior</option></select></div>
   <div class="field"><label>Preço por saco</label><input id="s-price" type="number" min="0" step=".01" value="7"></div>
   <div class="field"><label>Data</label><input id="s-date" type="date"></div>
@@ -255,9 +240,7 @@ const $=id=>document.getElementById(id);
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const nowTime=()=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
-let state={sales:[],expenses:[],settlements:[],period:'day'};
-const isDeferred=x=>['fiado','pagar depois','pix pagar depois','dinheiro pagar depois'].includes(String(x.payment||'').trim().toLowerCase());
-const isPaid=x=>state.settlements.some(y=>y.sale_id===x.id);
+let state={sales:[],expenses:[],period:'day'};
 
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function closeModal(id){$(id).classList.remove('show')}
@@ -272,32 +255,12 @@ function showView(v){
   if(v==='caderno')renderBook(); if(v==='saidas')renderExpenses();
 }
 
-// Navegação mensal por data, sem excluir, mover ou duplicar registros.
-function shiftMonth(value,delta){const [y,m]=value.slice(0,7).split('-').map(Number);const d=new Date(Date.UTC(y,m-1+delta,1));return d.toISOString().slice(0,7)}
-function monthDisplay(ym){const [y,m]=ym.split('-').map(Number);return new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1)))}
-function updateMonthNavigator(){
- const now=today().slice(0,7),book=$('date-caderno').value.slice(0,7)||now,expense=$('helpers-month').value||now;
- $('book-month-label').textContent=monthDisplay(book);$('book-month-status').textContent=book===now?'Mês atual':'Histórico mensal';
- $('expense-month-label').textContent=monthDisplay(expense);$('expense-month-status').textContent=expense===now?'Mês atual':'Histórico mensal';
- document.querySelectorAll('[data-month-shift="1"]').forEach(b=>b.disabled=(b.dataset.target==='book'?book:expense)>=now);
- document.querySelectorAll('[data-current-month]').forEach(b=>b.disabled=(b.dataset.currentMonth==='book'?book:expense)===now);
-}
-function navigateBookMonth(ym){
- const now=today(),target=ym===now.slice(0,7)?now:ym+'-01';
- $('date-caderno').value=target;
- state.period='month';document.querySelectorAll('[data-period]').forEach(b=>b.classList.toggle('active',b.dataset.period==='month'));
- renderBook();updateMonthNavigator();
-}
-function navigateExpenseMonth(ym){
- const now=today();$('helpers-month').value=ym;$('date-saidas').value=ym===now.slice(0,7)?now:ym+'-01';
- renderExpenses();updateMonthNavigator();
-}
 function localDateOf(iso){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso))}catch{return ''}}
 function localTimeOf(iso){try{return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso))}catch{return ''}}
 function sum(rows,key){return rows.reduce((a,x)=>a+Number(x[key]||0),0)}
 function saleTotals(rows){
   const esc=rows.filter(x=>x.product_type==='esc'),filt=rows.filter(x=>x.product_type==='filt');
-  const bruto=sum(rows,'total_value'),din=sum(rows.filter(x=>x.payment==='Dinheiro'),'total_value'),pix=sum(rows.filter(x=>x.payment==='PIX'),'total_value'),fiado=sum(rows.filter(isDeferred),'total_value');
+  const bruto=sum(rows,'total_value'),din=sum(rows.filter(x=>x.payment==='Dinheiro'),'total_value'),pix=sum(rows.filter(x=>x.payment==='PIX'),'total_value'),fiado=sum(rows.filter(x=>x.payment==='Fiado'),'total_value');
   return {bruto,din,pix,fiado,esc:sum(esc,'qty'),filt:sum(filt,'qty'),escv:sum(esc,'total_value'),filtv:sum(filt,'total_value'),sacos:sum(rows,'qty')}
 }
 function selectedDayRows(){
@@ -443,52 +406,6 @@ function classifyExpense(x){
 }
 function expenseLabel(x){return String(x.description||'').replace(/^\[(?:PESSOAL|LOJA(?: CONFIRMADA)?)\]\s*/i,'')}
 function expenseBreakdown(rows){return {loja:sum(rows.filter(x=>classifyExpense(x)==='loja'),'amount'),pessoal:sum(rows.filter(x=>classifyExpense(x)==='pessoal'),'amount'),indefinida:sum(rows.filter(x=>classifyExpense(x)==='indefinida'),'amount')}}
-
-const expenseExplorerState={rows:[],scope:'brutas',mode:'categorias',category:null};
-function expenseCat(x){
- const label=expenseLabel(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- // Cada lançamento pertence a exatamente uma categoria: somas nunca duplicadas.
- if(/\b(tafarel|tafa|luciano)\b/.test(label)&&!/\b(maira|flavio)\b/.test(label))return 'Tafarel';
- if(/\b(maira|flavio)\b/.test(label)&&!/\b(tafarel|tafa|luciano)\b/.test(label))return 'Maíra';
- if(/\b(ajudantes?|tafarel|tafa|luciano|maira|flavio)\b/.test(label))return 'Ajudantes sem divisão';
- if(/\bgnv\b/.test(label))return 'GNV';
- if(/\b(etanol|alcool|gasolina|combustivel)\b/.test(label))return 'Combustível particular';
- if(/\b(manuten|conserto|reparo|mecanico|oficina|oleo motor|pneu)\b/.test(label))return 'Manutenção';
- if(/\b(obra|cimento|areia|tinta|ferragem|material eletrico|material de construcao|pedreiro)\b/.test(label))return 'Materiais de obras';
- if(/\b(restaurante|lanchonete|almoco|jantar|lanche|churrascaria|bar |bar$|pizza|hamburguer)\b/.test(label))return 'Restaurantes e lanches';
- if(/\b(mercado|supermercado|compras|fruta|peixe|camarao|refrigerante|refri|cerveja|pao|acai|coca|panetone|agua mineral|carne)\b/.test(label))return 'Mercado e compras';
- return 'Outros gastos';
-}
-function renderExpenseExplorer(rows,scope='brutas'){
- expenseExplorerState.rows=rows;
- expenseExplorerState.scope=scope;
- expenseExplorerState.mode='categorias';
- expenseExplorerState.category=null;
- return expenseExplorerHtml();
-}
-function expenseExplorerHtml(){
- const q=expenseExplorerState,rows=q.rows.filter(x=>q.scope==='brutas'||classifyExpense(x)===q.scope);
- const full=q.rows,types=[['brutas','Despesas brutas',sum(full,'amount')],['loja','Despesas da loja',sum(full.filter(x=>classifyExpense(x)==='loja'),'amount')],['pessoal','Minhas despesas',sum(full.filter(x=>classifyExpense(x)==='pessoal'),'amount')]];
- const summary='<div class="expense-scope">'+types.map(([key,label,total])=>'<button type="button" data-ex-scope="'+key+'" class="'+(key===q.scope?'current':'')+'"><span>'+label+'</span><b>'+money(total)+'</b></button>').join('')+'</div>';
- const tabs='<div class="expense-tabs"><button data-ex-mode="categorias" class="'+(q.mode==='categorias'?'current':'')+'">Por categorias</button><button data-ex-mode="lista" class="'+(q.mode==='lista'?'current':'')+'">Lista completa</button></div>';
- const entry=x=>'<div class="detail-line"><div><b>'+escapeHtml(expenseLabel(x))+'</b><small>'+localDateOf(x.spent_at).split('-').reverse().join('/')+' · '+(classifyExpense(x)==='loja'?'Loja':'Pessoal')+'</small></div><strong>'+money(x.amount)+'</strong></div>';
- const grouped=new Map();rows.forEach(x=>{const cat=expenseCat(x);if(!grouped.has(cat))grouped.set(cat,[]);grouped.get(cat).push(x)});
- const categories=[...grouped.entries()].sort((a,b)=>sum(b[1],'amount')-sum(a[1],'amount'));
- let detail='';
- if(q.mode==='lista')detail='<h4>Todos os lançamentos ('+rows.length+')</h4>'+rows.map(entry).join('');
- else if(q.category){const chosen=grouped.get(q.category)||[];detail='<button class="ghost" type="button" data-ex-back="1">← Voltar às categorias</button><h4>'+escapeHtml(q.category)+' · '+money(sum(chosen,'amount'))+'</h4>'+chosen.map(entry).join('')}
- else detail='<h4>Categorias ('+categories.length+')</h4>'+categories.map(([cat,list])=>'<button type="button" class="expense-category" data-ex-category="'+escapeHtml(cat)+'"><span><b>'+escapeHtml(cat)+'</b><small>'+list.length+' lançamento(s)</small></span><strong>'+money(sum(list,'amount'))+' ›</strong></button>').join('');
- return summary+tabs+'<div class="detail-total"><span>Total nesta seleção</span><strong>'+money(sum(rows,'amount'))+'</strong></div>'+detail;
-}
-function bindExpenseExplorer(){
- const root=$('detail-body');
- root.querySelectorAll('[data-ex-scope]').forEach(el=>el.onclick=()=>{expenseExplorerState.scope=el.dataset.exScope;expenseExplorerState.category=null;updateExpenseExplorer()});
- root.querySelectorAll('[data-ex-mode]').forEach(el=>el.onclick=()=>{expenseExplorerState.mode=el.dataset.exMode;expenseExplorerState.category=null;updateExpenseExplorer()});
- root.querySelectorAll('[data-ex-category]').forEach(el=>el.onclick=()=>{expenseExplorerState.category=el.dataset.exCategory;updateExpenseExplorer()});
- const back=root.querySelector('[data-ex-back]');if(back)back.onclick=()=>{expenseExplorerState.category=null;updateExpenseExplorer()};
-}
-function updateExpenseExplorer(){$('detail-body').innerHTML=expenseExplorerHtml();bindExpenseExplorer()}
-
 function openBookDetail(kind){
  const ref=$('date-caderno').value||today(),[a,b]=periodRange(ref,state.period);
  const sales=state.sales.filter(x=>inRange(x,a,b,'sold')).slice().sort((x,y)=>new Date(x.sold_at)-new Date(y.sold_at));
@@ -501,7 +418,9 @@ function openBookDetail(kind){
  const expensesList=rows=>rows.length?rows.map(x=>'<div class="detail-line"><div><b>'+escapeHtml(expenseLabel(x))+'</b><small>'+localDateOf(x.spent_at).split('-').reverse().join('/')+' · '+(classifyExpense(x)==='loja'?'Loja':classifyExpense(x)==='pessoal'?'Pessoal':'Não classificada')+'</small></div><b>'+money(x.amount)+'</b></div>').join(''):'<div class="empty">Sem despesas no período.</div>';
  let html='';
  if(kind==='despesas'){
-  html=renderExpenseExplorer(expenses,'brutas');
+  html=line('Despesas brutas',spent)+line('Despesas da loja',breakdown.loja)+line('Minhas despesas',breakdown.pessoal);
+  if(breakdown.indefinida)html+=line('Não classificadas',breakdown.indefinida);
+  html+='<h4>Despesas registradas</h4>'+expensesList(expenses);
  }else if(kind==='liquido'){
   html=line('Bruto',totals.bruto)+line('Despesas da loja',breakdown.loja)+line('Minhas despesas',breakdown.pessoal);
   if(breakdown.indefinida)html+=line('Não classificadas',breakdown.indefinida);
@@ -512,7 +431,7 @@ function openBookDetail(kind){
   const rows=kind==='escamas'?sales.filter(x=>x.product_type==='esc'):kind==='filtrado'?sales.filter(x=>x.product_type==='filt'):sales;
   html=salesList(rows)+'<div class="detail-total"><span>'+sum(rows,'qty')+' saco(s)</span><span>'+money(sum(rows,'total_value'))+'</span></div>';
  }
- $('detail-title').textContent=titles[kind];$('detail-body').innerHTML=html;$('detail-modal').classList.add('show');if(kind==='despesas')bindExpenseExplorer();
+ $('detail-title').textContent=titles[kind];$('detail-body').innerHTML=html;$('detail-modal').classList.add('show');
 }
 
 function renderBook(){
@@ -561,216 +480,15 @@ function renderHelpers(){
     card.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();click()}});
   });
 }
-function openGeneralExpenses(){
- const month=$('helpers-month').value||today().slice(0,7);
- const rows=state.expenses.filter(x=>localDateOf(x.spent_at).startsWith(month)).slice().sort((a,b)=>new Date(a.spent_at)-new Date(b.spent_at));
- $('detail-title').textContent='Despesas Geral · '+month.slice(5)+'/'+month.slice(0,4);
- $('detail-body').innerHTML=renderExpenseExplorer(rows,'brutas');
- $('detail-modal').classList.add('show');
- bindExpenseExplorer();
-}
 function renderExpenses(){
   const d=$('date-saidas').value,rows=state.expenses.filter(x=>localDateOf(x.spent_at)===d).sort((a,b)=>new Date(a.spent_at)-new Date(b.spent_at));
-  const generalMonth=$('helpers-month').value||today().slice(0,7);const generalRows=state.expenses.filter(x=>localDateOf(x.spent_at).startsWith(generalMonth));$('e-general-total').textContent=money(sum(generalRows,'amount'));$('e-general-caption').textContent='Histórico de '+generalMonth.slice(5)+'/'+generalMonth.slice(0,4)+' · '+generalRows.length+' lançamento(s) · Toque para detalhar';
   $('e-total').textContent=money(sum(rows,'amount'));$('expense-count').textContent=rows.length+' registro(s)';
   $('expense-body').innerHTML=rows.map(x=>`<tr><td>${localTimeOf(x.spent_at)}</td><td><strong>${escapeHtml(expenseLabel(x))}</strong></td><td>${money(x.amount)}</td><td><button class="ghost danger" onclick="deleteExpense('${x.id}')">Excluir</button></td></tr>`).join('');
   $('expense-empty').classList.toggle('hidden',rows.length>0);$('expense-body').parentElement.classList.toggle('hidden',rows.length===0);renderHelpers();
 }
-// Somente ramificação de testes: usa conta autenticada + RLS do Supabase.
-let geloDb=null;
-const GELO_SUPABASE_URL='https://eebkuiivyolszarnpjkx.supabase.co';
-const GELO_SUPABASE_PUBLISHABLE='sb_publishable_P_gbUJOnu80Ix38PtwnGgg_MNp1bmZS';
-const GELO_TABLE={sales:'gelo_control_sales',expenses:'gelo_control_expenses'};
-async function api(url,opts={}){
-  if(!geloDb)throw Error('Entre com seu e-mail para acessar o banco de testes.');
-  const {data:{user}}=await geloDb.auth.getUser();
-  if(!user)throw Error('Sessão encerrada. Faça login novamente.');
-  const kind=url.includes('/expenses')?'expenses':'sales',table=GELO_TABLE[kind];
-  const verb=(opts.method||'GET').toUpperCase();
-  let data,error;
-  if(verb==='GET'){
-    const dateColumn=kind==='sales'?'sold_at':'spent_at';
-    const pageSize=500;
-    const allRows=[];
-    for(let offset=0;;offset+=pageSize){
-      const page=await geloDb.from(table).select('*').eq('status','active')
-        .order(dateColumn,{ascending:true}).order('id',{ascending:true})
-        .range(offset,offset+pageSize-1);
-      if(page.error)throw Error(page.error.message);
-      const rows=page.data||[];
-      allRows.push(...rows);
-      if(rows.length<pageSize)break;
-    }
-    return {[kind]:allRows,ok:true};
-  }
-  if(verb==='DELETE'){
-    const id=decodeURIComponent(url.substring(url.lastIndexOf('/')+1));
-    ({data,error}=await geloDb.from(table).update({status:'deleted',updated_ms:Date.now()}).eq('id',id).select('id'));
-    if(error)throw Error(error.message);
-    if(!data?.length)throw Error('Registro não encontrado ou sem permissão');
-    return {ok:true,changed:data.length};
-  }
-  if(verb==='POST'){
-    const b=JSON.parse(opts.body||'{}');
-    const dt=b.date||new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
-    const tm=b.time||new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
-    const timestamp=b.sold_at||b.spent_at||dt+'T'+tm+':00-03:00',iso=new Date(timestamp).toISOString(),ms=Date.parse(iso),now=Date.now();
-    if(!Number.isFinite(ms))throw Error('Data ou hora inválida');
-    let record;
-    if(kind==='sales'){
-      const qty=Number(b.qty),price=Number(b.unit_price);
-      if(!b.client||!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0)throw Error('Venda inválida');
-      record={id:'manual:'+crypto.randomUUID(),message_id:'',sold_ms:ms,sold_at:iso,client:b.client,qty,
-        product_type:b.product_type==='filt'?'filt':'esc',payment:b.payment||'Dinheiro',
-        unit_price:price,total_value:Math.round(price*qty*100)/100,source:'supabase-pwa',
-        status:'active',created_ms:now,updated_ms:now};
-    }else{
-      const amount=Number(b.amount);
-      if(!b.description||!Number.isFinite(amount)||amount<=0)throw Error('Despesa inválida');
-      record={id:'expense:'+crypto.randomUUID(),spent_ms:ms,spent_at:iso,description:b.description,amount,
-        source:'supabase-pwa',status:'active',created_ms:now,updated_ms:now};
-    }
-    ({data,error}=await geloDb.from(table).insert(record).select('id').single());
-    if(error)throw Error(error.message);
-    return {ok:true,id:data.id};
-  }
-  throw Error('Operação não suportada');
-}
-const geloLoginStyle=document.createElement('style');
-geloLoginStyle.textContent='#gelo-auth{position:fixed;inset:0;background:#f7f5ef;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px}#gelo-auth[hidden]{display:none}#gelo-auth section{background:white;padding:22px;border-radius:22px;max-width:420px;width:100%;box-shadow:0 6px 32px #0001}#gelo-auth input,#gelo-auth button{display:block;width:100%;margin:10px 0;box-sizing:border-box;padding:12px}#gelo-auth .message{font-size:14px;white-space:pre-wrap}';
-document.head.appendChild(geloLoginStyle);
-
-const geloAuth=document.createElement('div');geloAuth.id='gelo-auth';
-geloAuth.innerHTML=`<section><h2>Gelo Tutóia</h2><p>Entre com sua conta para consultar vendas, histórico e despesas.</p>
-<div id="gelo-auth-login">
-<input id="gelo-email" type="email" autocomplete="email" placeholder="Seu e-mail">
-<input id="gelo-password" type="password" autocomplete="current-password" placeholder="Sua senha">
-<button id="gelo-password-login" type="button">Entrar com senha</button>
-<button id="gelo-send" type="button">Receber link por e-mail</button>
-<button id="gelo-forgot" type="button">Criar ou recuperar minha senha</button>
-<input id="gelo-code" inputmode="numeric" placeholder="Código recebido" hidden>
-<button id="gelo-verify" type="button" hidden>Confirmar código</button>
-</div>
-<div id="gelo-auth-new-password" hidden><p>Crie uma senha para esta mesma conta.</p>
-<input id="gelo-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Nova senha (mínimo 8 caracteres)">
-<input id="gelo-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Repita a nova senha">
-<button id="gelo-update-password" type="button">Salvar minha senha</button></div>
-<p class="message" id="gelo-auth-msg">Acesso restrito à conta autorizada.</p></section>`;
-geloAuth.hidden=true;document.body.appendChild(geloAuth);
-const authMsg=document.getElementById('gelo-auth-msg');
-async function geloInit(){
- const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
- geloDb=createClient(GELO_SUPABASE_URL,GELO_SUPABASE_PUBLISHABLE);
- const baseUrl=location.origin+location.pathname;
- const showNewPassword=()=>{$('gelo-auth-login').hidden=true;$('gelo-auth-new-password').hidden=false;geloAuth.hidden=false;authMsg.textContent='Defina sua nova senha. Não envie sua senha para ninguém.'};
- async function verifyOwner(){
-  const {data:{user}}=await geloDb.auth.getUser();
-  if(!user){geloAuth.hidden=false;return}
-  const {data,error}=await geloDb.from('gelo_owners').select('user_id').limit(1);
-  if(error||!data?.length){geloAuth.hidden=false;authMsg.textContent='Esta conta ainda não está autorizada para o Gelo Tutóia.';return}
-  geloAuth.hidden=true;await loadAll();
- }
- $('gelo-password-login').onclick=async()=>{
-  const email=$('gelo-email').value.trim(),password=$('gelo-password').value;
-  if(!email||!password){authMsg.textContent='Informe e-mail e senha.';return}
-  authMsg.textContent='Entrando...';
-  const {error}=await geloDb.auth.signInWithPassword({email,password});
-  if(error){authMsg.textContent='Não foi possível entrar. Confira a senha ou use Recuperar senha.';return}
-  $('gelo-password').value='';await verifyOwner();
- };
- $('gelo-send').onclick=async()=>{
-  const email=$('gelo-email').value.trim();if(!email){authMsg.textContent='Informe seu e-mail.';return}
-  authMsg.textContent='Solicitando link de acesso...';
-  const {error}=await geloDb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:baseUrl}});
-  authMsg.textContent=error?error.message:'Confira seu e-mail. Use apenas o link mais recente.';
-  if(!error){$('gelo-code').hidden=false;$('gelo-verify').hidden=false}
- };
- $('gelo-forgot').onclick=async()=>{
-  const email=$('gelo-email').value.trim();if(!email){authMsg.textContent='Informe seu e-mail primeiro.';return}
-  authMsg.textContent='Solicitando recuperação...';
-  const {error}=await geloDb.auth.resetPasswordForEmail(email,{redirectTo:baseUrl});
-  authMsg.textContent=error?error.message:'Confira seu e-mail de recuperação e toque no link mais recente.';
- };
- $('gelo-verify').onclick=async()=>{
-  const {error}=await geloDb.auth.verifyOtp({email:$('gelo-email').value.trim(),token:$('gelo-code').value.trim(),type:'email'});
-  if(error){authMsg.textContent=error.message;return}await verifyOwner();
- };
- $('gelo-update-password').onclick=async()=>{
-  const password=$('gelo-new-password').value;
-  if(password.length<8){authMsg.textContent='Use uma senha com pelo menos 8 caracteres.';return}
-  if(password!==$('gelo-confirm-password').value){authMsg.textContent='As duas senhas estão diferentes.';return}
-  authMsg.textContent='Salvando senha...';
-  const {data:{user}}=await geloDb.auth.getUser();
-  if(!user){authMsg.textContent='Sessão não encontrada. Abra um novo link de recuperação.';return}
-  const {data:owner,error:ownerError}=await geloDb.from('gelo_owners').select('user_id').limit(1);
-  if(ownerError||!owner?.length){authMsg.textContent='Conta sem permissão para alterar o acesso deste aplicativo.';return}
-  const {error}=await geloDb.auth.updateUser({password});
-  if(error){authMsg.textContent=error.message;return}
-  $('gelo-new-password').value='';$('gelo-confirm-password').value='';
-  $('gelo-auth-new-password').hidden=true;$('gelo-auth-login').hidden=false;
-  authMsg.textContent='Senha cadastrada com sucesso.';await verifyOwner();
- };
- // A recuperação de senha também funciona quando Supabase redireciona com tokens na URL.
- let recovery=false;
- geloDb.auth.onAuthStateChange((event)=>{
-  if(event==='PASSWORD_RECOVERY'){recovery=true;showNewPassword()}
- });
- if(location.hash.includes('type=recovery')||new URLSearchParams(location.search).get('type')==='recovery')recovery=true;
- const {data:{session}}=await geloDb.auth.getSession();
- if(recovery&&session){showNewPassword();return}
- await verifyOwner();
-}
-geloInit().catch(e=>{geloAuth.hidden=false;authMsg.textContent='Falha ao conectar: '+e.message;});
-
-// Cobranças são marcadores: não mudam valores de venda, caixa ou despesas.
-function openDeferred(){renderDeferredList();$('deferred-modal').classList.add('show')}
-function updateDeferredBadge(){const pending=state.sales.filter(x=>isDeferred(x)&&!isPaid(x));$('deferred-number').textContent=pending.length?'('+pending.length+')':''}
-function deferredGroup(){
- const map=new Map();
- state.sales.filter(isDeferred).forEach(x=>{
-  const key=x.client.trim().toLocaleLowerCase('pt-BR');if(!map.has(key))map.set(key,{client:x.client,rows:[]});map.get(key).rows.push(x);
- });
- return [...map.values()].sort((a,b)=>a.client.localeCompare(b.client,'pt-BR'));
-}
-function renderDeferredList(){
- const pending=state.sales.filter(x=>isDeferred(x)&&!isPaid(x));
- const groups=deferredGroup().filter(g=>g.rows.some(x=>!isPaid(x)));
- const body=$('deferred-body');
- body.innerHTML='<p><strong>Total pendente: '+money(sum(pending,'total_value'))+'</strong> · '+pending.length+' compra(s)</p>'+
- (groups.length?groups.map((g,i)=>{const open=g.rows.filter(x=>!isPaid(x));return '<button class="deferred-client" type="button" data-deferred-index="'+i+'"><strong>'+escapeHtml(g.client)+'</strong><span style="float:right">'+money(sum(open,'total_value'))+' ›</span><small style="display:block;color:#777">'+open.length+' compra(s) pendente(s)</small></button>'}).join(''):'<p>Nenhuma compra pendente.</p>');
- body.querySelectorAll('[data-deferred-index]').forEach(el=>{el.onclick=()=>renderDeferredClient(groups[Number(el.dataset.deferredIndex)])});
-}
-function renderDeferredClient(group){
- const pending=group.rows.filter(x=>!isPaid(x)).sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
- const paid=group.rows.filter(isPaid).sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at));
- const draw=(x,settled)=>'<article class="deferred-sale '+(settled?'deferred-paid':'')+'"><strong>'+escapeHtml(localDateOf(x.sold_at))+'</strong> · '+money(x.total_value)+
- '<small>'+Number(x.qty)+' saco(s) · '+(x.product_type==='filt'?'Filtrado':'Escamas')+' · '+escapeHtml(x.payment)+'</small>'+
- '<button type="button" data-settlement="'+escapeHtml(x.id)+'" data-action="'+(settled?'undo':'settle')+'">'+(settled?'Desfazer baixa':'Marcar esta compra como paga')+'</button></article>';
- $('deferred-body').innerHTML='<button type="button" class="ghost" id="deferred-back">← Todos os clientes</button><h3>'+escapeHtml(group.client)+'</h3><p><strong>Falta receber: '+money(sum(pending,'total_value'))+'</strong></p>'+
- pending.map(x=>draw(x,false)).join('')+(paid.length?'<details><summary>Compras já quitadas ('+paid.length+')</summary>'+paid.map(x=>draw(x,true)).join('')+'</details>':'');
- $('deferred-back').onclick=renderDeferredList;
- $('deferred-body').querySelectorAll('[data-settlement]').forEach(btn=>btn.onclick=async()=>{
-  const saleId=btn.dataset.settlement,action=btn.dataset.action;
-  const sale=state.sales.find(x=>x.id===saleId);
-  if(!sale)return;
-  if(!confirm(action==='settle'?'Marcar somente a compra de '+localDateOf(sale.sold_at)+' como paga? A venda original não será alterada.':'Reabrir esta compra como pendente?'))return;
-  btn.disabled=true;
-  try{
-   const {data:{user}}=await geloDb.auth.getUser();
-   const result=action==='settle'
-    ?await geloDb.from('gelo_deferred_settlements').insert({sale_id:saleId,settled_by:user.id})
-    :await geloDb.from('gelo_deferred_settlements').delete().eq('sale_id',saleId);
-   if(result.error)throw result.error;
-   const q=await geloDb.from('gelo_deferred_settlements').select('sale_id,settled_at');
-   if(q.error)throw q.error;state.settlements=q.data||[];
-   updateDeferredBadge();renderDeferredClient(group);
-   toast(action==='settle'?'Compra quitada, sem alterar o caixa.':'Baixa desfeita.');
-  }catch(e){btn.disabled=false;toast(e.message)}
- });
-}
-
+async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});if(r.status===401){location.href='/__panel/login';throw new Error('Sessão encerrada')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erro no servidor');return j}
 async function loadAll(){
-  try{const [s,e,p]=await Promise.all([api('/api/controle/sales'),api('/api/controle/expenses'),geloDb.from('gelo_deferred_settlements').select('sale_id,settled_at')]);if(p.error)throw p.error;state.sales=(s.sales||[]).filter(x=>x.product_type!=='filt');state.expenses=e.expenses||[];state.settlements=p.data||[];renderSales();renderBook();renderExpenses();updateDeferredBadge()}catch(e){toast(e.message)}
+  try{const [s,e]=await Promise.all([api('/api/controle/sales'),api('/api/controle/expenses')]);state.sales=(s.sales||[]).filter(x=>x.product_type!=='filt');state.expenses=e.expenses||[];renderSales();renderBook();renderExpenses()}catch(e){toast(e.message)}
 }
 async function saveSale(){
   if($('s-type').value==='filt')return toast('Gelo filtrado deve ser lançado somente no app Gelo Tutóia Filtrado.');
@@ -818,7 +536,7 @@ $('sales-expand-toggle').addEventListener('click',()=>{
  $('sales-expand-toggle').setAttribute('aria-expanded',String(opening));
  $('sales-expand-arrow').textContent=opening?'⌃':'⌄';
 });
-$('date-caderno').addEventListener('change',()=>{renderBook();updateMonthNavigator()});$('date-saidas').addEventListener('change',()=>{const month=$('date-saidas').value.slice(0,7);$('helpers-month').value=month;renderExpenses();updateMonthNavigator()});$('helpers-month').addEventListener('change',()=>{const month=$('helpers-month').value;$('date-saidas').value=month===today().slice(0,7)?today():month+'-01';renderExpenses();updateMonthNavigator()});document.querySelectorAll('[data-month-shift]').forEach(b=>b.onclick=()=>{const v=b.dataset.target==='book'?$('date-caderno').value.slice(0,7):$('helpers-month').value;const next=shiftMonth(v,Number(b.dataset.monthShift));if(next>today().slice(0,7))return;b.dataset.target==='book'?navigateBookMonth(next):navigateExpenseMonth(next)});document.querySelectorAll('[data-current-month]').forEach(b=>b.onclick=()=>b.dataset.currentMonth==='book'?navigateBookMonth(today().slice(0,7)):navigateExpenseMonth(today().slice(0,7)));
+$('date-caderno').addEventListener('change',renderBook);$('date-saidas').addEventListener('change',renderExpenses);$('helpers-month').addEventListener('change',renderHelpers);
 $('e-helper').addEventListener('change',toggleHelperSplit);
 $('e-category').addEventListener('change',()=>{const personal=$('e-category').value==='pessoal';$('e-helper-field').classList.toggle('hidden',personal);if(personal){$('e-helper').value='';toggleHelperSplit()}});
 $('e-desc').addEventListener('input',()=>{
@@ -834,7 +552,7 @@ $('e-desc').addEventListener('input',()=>{
 document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{state.period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));renderBook()});
 $('s-type').addEventListener('change',()=>{const filtered=$('s-type').value==='filt';$('s-price').value=filtered?13:7;$('s-package-field').classList.toggle('hidden',!filtered)});
 document.querySelectorAll('#view-caderno [data-book]').forEach(card=>{const run=()=>openBookDetail(card.dataset.book);card.addEventListener('click',run);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}})});
-const t=today();$('date-vendas').value=t;$('date-caderno').value=t;$('date-saidas').value=t;$('helpers-month').value=t.slice(0,7);updateMonthNavigator();
+const t=today();$('date-vendas').value=t;$('date-caderno').value=t;$('date-saidas').value=t;$('helpers-month').value=t.slice(0,7);
 
 function openHashView(){
   const v=location.hash.replace('#','');
@@ -843,9 +561,14 @@ function openHashView(){
 window.addEventListener('hashchange',openHashView);
 openHashView();
 
-// Teste isolado: não registrar o service worker da versão antiga.
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js',{scope:'./'})
+      .catch(err=>console.warn('PWA service worker:',err));
+  });
+}
 
-// Dados só carregam depois de autenticação e permissão.
+loadAll();
 </script>
 </body>
 </html>
