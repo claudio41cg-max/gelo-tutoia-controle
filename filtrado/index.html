@@ -163,7 +163,7 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 }
 
 .modal-back{position:fixed;inset:0;background:#092b26a8;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}.modal-back.show{display:flex}.modal{background:white;border-radius:17px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px;box-shadow:0 20px 70px #001b1640}.modal h2{margin:0 0 15px;font-size:20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:800;color:#52716a}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.cancel{background:#edf3f1;color:#375b54;padding:10px 15px;border-radius:9px}.notice{font-size:12px;color:#54726b;background:#f1f7f5;padding:10px 11px;border-radius:10px;margin-top:12px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#163e37;color:#fff;padding:11px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:20;max-width:calc(100vw - 28px);font-size:13px;text-align:center}.login{min-height:100vh;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 80% 10%,#d7eee7,transparent 32%),var(--bg)}.login-card{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 20px 60px #1c55451a}.login-brand{text-align:center;margin-bottom:22px}.login-logo{width:62px;height:62px;background:var(--brand);color:#fff;border-radius:18px;display:grid;place-items:center;font-size:33px;margin:0 auto 12px}.login h1{font-size:23px;margin:0}.login p{color:var(--muted);font-size:13px;margin:5px 0 0}.login .field{margin:12px 0}.login button{width:100%;margin-top:8px}.login-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.login-links button{background:#edf5f2;color:#285b52;padding:9px;border-radius:9px;font-size:12px;font-weight:700}.login-error{color:#b93838;font-size:13px;margin-top:12px}.status{font-size:12px;color:#d7f2eb}
-.sales-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,390px)}
+.quick-clients{margin:0 0 14px}.quick-clients strong{display:block;margin-bottom:8px}.quick-client-list{display:flex;gap:8px;flex-wrap:wrap}.quick-client{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font-weight:750;cursor:pointer}.quick-client small{display:block;color:var(--muted);font-weight:600;margin-top:2px}.sales-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,390px)}
 .sales-actions button{width:100%;min-width:0;min-height:58px;padding:12px 10px;border-radius:11px;font-weight:750;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 .pay-later-button{background:#b77925;color:#fff;box-shadow:0 5px 13px #b7792524}
 .pay-later-button:active{transform:scale(.985)}
@@ -408,6 +408,7 @@ img,svg,video{max-width:100%}
   </nav>
   <section id="view-sales">
    <div class="heading"><div><h1>Vendas de gelo filtrado</h1><p>Vendas compartilhadas com o Gelo Tutóia Meu Controle.</p></div><div class="sales-actions"><button class="primary" id="new-sale">＋ Registrar venda</button><button class="pay-later-button" id="open-pay-later">Pagar depois <span class="pending-count" id="pay-later-count">0</span></button></div></div>
+   <div class="panel quick-clients" id="quick-clients-panel"><div class="panel-head"><div><strong>Clientes do dia — lançar em dois toques</strong><small>Toque no cliente, confira a quantidade e salve. Nada é lançado sem salvar.</small></div></div><div style="padding:14px"><div class="quick-client-list" id="quick-client-list"></div></div></div>
    <div class="cards sales-metrics">
     <div class="card metric-card highlight" role="button" tabindex="0" data-metric="sales" aria-label="Ver detalhes das vendas do dia"><small>VENDAS DO DIA</small><strong id="today-total">R$ 0,00</strong><div class="sub" id="today-count">0 lançamentos</div></div>
     <div class="card metric-card" role="button" tabindex="0" data-metric="sacks" aria-label="Ver detalhes dos sacos vendidos"><small>SACOS VENDIDOS</small><strong id="today-qty">0</strong><div class="sub" id="today-qty-sub">Somente gelo filtrado</div></div>
@@ -668,7 +669,7 @@ async function loadAll(){
   renderAll();
  }catch(e){notify('Falha ao carregar dados: '+e.message)}
 }
-function renderAll(){renderSales();renderHistory();renderClients();renderReport();updatePayLaterCount()}
+function renderAll(){renderSales();renderHistory();renderClients();renderQuickClients();renderReport();updatePayLaterCount()}
 function pendingDebtRows(){return filteredRows().filter(isPendingDebt)}
 function groupPendingDebts(){
  const groups=new Map();
@@ -1100,10 +1101,50 @@ $('report-to').addEventListener('change',renderReport);
 $('report-week-trigger').addEventListener('click',openReportWeekPicker);
 $('close-report-week').addEventListener('click',closeReportWeekPicker);
 $('report-week-modal').addEventListener('click',e=>{if(e.target===$('report-week-modal'))closeReportWeekPicker()});
-function openNew(){
+
+const CLIENT_PRESETS=[
+ {names:['Marcelo'],kg:15,price:13,qty:2,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Caldo da Praça','Caldo de Cana da Praça'],kg:15,price:13,qty:1,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Caldo The Best','The Best','Debest'],kg:15,price:13,qty:1,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Marcelo Cosmos'],kg:15,price:13,qty:1,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Tia'],kg:15,price:13,qty:1,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Sr. Gilson','Sr Gilson','Seu Gilson'],kg:15,price:13,qty:2,payment:'Fiado',seller:'Dinho'},
+ {names:['Católica','Católico','Catolica','Catolico'],kg:15,price:13,qty:1,payment:'Fiado',seller:'Junior'},
+ {names:['Sou Joy','Soi Joy'],kg:10,price:10,qty:2,payment:'Fiado',seller:'Junior'}
+];
+const normalizeClientName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function presetForClient(name){const n=normalizeClientName(name);return CLIENT_PRESETS.find(p=>p.names.some(x=>normalizeClientName(x)===n))||null}
+function lastSaleForClient(name){const n=normalizeClientName(name);return sales.filter(x=>normalizeClientName(x.client)===n).sort((a,b)=>new Date(b.sold_at)-new Date(a.sold_at))[0]||null}
+function renderQuickClients(){
+ const list=$('quick-client-list');if(!list)return;
+ const available=CLIENT_PRESETS.map(p=>({preset:p,client:clients.find(c=>p.names.some(n=>normalizeClientName(n)===normalizeClientName(c.name)))})).filter(x=>x.client);
+ list.innerHTML=available.length?available.map(x=>'<button type="button" class="quick-client" data-quick-client="'+safe(x.client.name)+'">'+safe(x.client.name)+'<small>'+x.preset.qty+' × '+x.preset.kg+' kg · '+money(x.preset.price)+' · '+(x.preset.payment==='Fiado'?'Pagar depois':x.preset.payment)+' · '+x.preset.seller+'</small></button>').join(''):'<span class="sub">Clientes diários ainda não encontrados no cadastro.</span>';
+ list.querySelectorAll('[data-quick-client]').forEach(b=>b.addEventListener('click',()=>openNew(b.dataset.quickClient)));
+}
+function applyClientDefaults(){
+ if(editingId)return;
+ const name=$('sale-client').value;if(!name)return;
+ const preset=presetForClient(name);
+ if(preset){
+  $('sale-size').value=String(preset.kg);$('sale-qty').value=preset.qty;$('sale-payment').value=preset.payment;$('sale-seller').value=preset.seller;$('sale-price').value=String(preset.price);
+  $('sale-notice').innerHTML='<strong>Padrão de '+safe(name)+' preenchido:</strong> '+preset.qty+' saco(s) de '+preset.kg+' kg · '+money(preset.price)+' por saco · '+(preset.payment==='Fiado'?'Pagar depois':preset.payment)+' · '+preset.seller+'. Mude só o que mudou hoje e salve.';
+  return;
+ }
+ const last=lastSaleForClient(name);
+ if(last){
+  const kg=Number(last.package_kg)||(Number(last.unit_price)===5?5:10);
+  $('sale-size').value=String([5,10,15].includes(kg)?kg:10);$('sale-qty').value=last.qty||1;
+  $('sale-payment').value=isDeferredPayment(last.payment)?'Fiado':(last.payment||'Dinheiro');
+  $('sale-seller').value=last.seller||'Dinho';$('sale-price').value=String(last.unit_price||DEFAULT_PRICES[kg]||10);
+  $('sale-notice').innerHTML='<strong>Preenchido pela última venda de '+safe(name)+'</strong> ('+fmtDate(localDate(last.sold_at))+'). Confira quantidade, pagamento e preço antes de salvar.';
+  return;
+ }
+ applyPrice();
+}
+function openNew(quickClient){
  editingId=null;$('sale-title').textContent='Registrar venda de filtrado';$('sale-form').reset();
  $('sale-date').value=today();$('sale-time').value=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
- $('sale-size').value='10';$('sale-qty').value='1';$('sale-payment').value='Dinheiro';$('sale-seller').value='Dinho';$('sale-modal').classList.add('show');renderClients();applyPrice();
+ renderClients();if(quickClient)$('sale-client').value=quickClient;$('sale-size').value='10';$('sale-qty').value='1';$('sale-payment').value='Dinheiro';$('sale-seller').value='Dinho';$('sale-modal').classList.add('show');applyClientDefaults();
 }
 function openEdit(id){
  const s=sales.find(x=>String(x.id)===String(id));if(!s)return;
@@ -1122,7 +1163,7 @@ function applyPrice(){
  $('sale-notice').innerHTML='Preço automático: 5 kg R$ 5,00 · 10 kg R$ 10,00 · 15 kg R$ 13,00. Você pode ajustar o valor nesta venda.'+(individual?' <strong>Aviso: '+safe(c.name)+' tem preço combinado de '+money(individual)+' no saco de 10 kg.</strong> <button type="button" class="ghost small" id="use-combined-price">Usar '+money(individual)+'</button>':'');
  const combinedButton=$('use-combined-price');if(combinedButton)combinedButton.addEventListener('click',()=>{$('sale-price').value=String(individual)});
 }
-$('sale-client').addEventListener('change',applyPrice);$('sale-size').addEventListener('change',applyPrice);
+$('sale-client').addEventListener('change',applyClientDefaults);$('sale-size').addEventListener('change',applyPrice);
 $('new-sale').addEventListener('click',openNew);$('cancel-sale').addEventListener('click',closeSale);
 $('sale-modal').addEventListener('click',e=>{if(e.target===$('sale-modal'))closeSale()});
 $('sale-form').addEventListener('submit',async e=>{

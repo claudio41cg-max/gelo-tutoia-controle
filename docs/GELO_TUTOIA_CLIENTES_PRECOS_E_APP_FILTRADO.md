@@ -326,3 +326,20 @@ Antes de alterar banco, Auth, políticas RLS ou código final:
 - Usuário do Filtrado não consegue ler nem alterar vendas E ou dados exclusivos do Meu Controle, mesmo chamando a API diretamente.
 - Alterações em F feitas no Filtrado aparecem no Meu Controle.
 - O PWA original e o histórico anterior permanecem intactos.
+
+## Lançar em dois toques — padrões dos clientes diários (18/12/2026)
+
+Ao tocar/escolher o cliente, o formulário já vem preenchido; nada é salvo sem tocar em salvar. Preços padrão editáveis: 5 kg = R$ 5,00; 10 kg = R$ 10,00; 15 kg = R$ 13,00.
+
+| Cliente | Saco | Preço | Qtd. provável | Pagamento | Vendedor |
+|---|---|---|---|---|---|
+| Marcelo | 15 kg | R$ 13,00 | 2 (variável) | Dinheiro | Dinho |
+| Caldo da Praça | 15 kg | R$ 13,00 | 1 (2 se calor) | Dinheiro | Dinho |
+| Caldo The Best | 15 kg | R$ 13,00 | 1 | Dinheiro | Dinho |
+| Marcelo Cosmos | 15 kg | R$ 13,00 | 1 (2 se calor) | Dinheiro | Dinho |
+| Tia | 15 kg | R$ 13,00 | 1 | Dinheiro | Dinho |
+| Sr. Gilson | 15 kg | R$ 13,00 | 2 | Pagar depois | Dinho |
+| Católica | 15 kg | R$ 13,00 | 1 | Pagar depois | Junior |
+| Sou Joy | 10 kg | R$ 10,00 | 2 | Pagar depois | Junior |
+
+Kim e Alex Baiano não têm padrão fixo de quantidade. Para clientes sem padrão da lista, o app preenche pela última venda daquele cliente (tamanho, quantidade, pagamento e vendedor), sempre editável antes de salvar. No Meu Controle, os mesmos botões rápidos preenchem só quantidade/tamanho/pagamento/vendedor, sem mostrar valor do filtrado.
