@@ -6,8 +6,8 @@
 >
 > **O gelo filtrado pode ser lançado nos dois aplicativos** — no Meu Controle e no Filtrado — sempre como **um registro só** na tabela compartilhada `public.gelo_control_sales` (`product_type='filt'`). Lançar no Controle cai automaticamente no Filtrado, e vice-versa. Nunca duplicar o lançamento nos dois apps.
 >
-> - No **Meu Controle**, o filtrado aparece e é lançado **somente em quantidade de sacos** (5 kg ou 10 kg), **sem valor em R$** e **nunca somado** ao dinheiro das escamas. Totais em R$ do Controle são só escamas e despesas.
-> - O **valor do filtrado** (preço por cliente: 5 kg R$ 5,00; 10 kg preço individual) é calculado, mostrado e baixado **somente no app Filtrado**, inclusive o "pagar depois" do filtrado.
+> - No **Meu Controle**, o filtrado aparece e é lançado **somente em quantidade de sacos** (5 kg, 10 kg ou 15 kg), **sem valor em R$** e **nunca somado** ao dinheiro das escamas. Totais em R$ do Controle são só escamas e despesas.
+> - O **valor do filtrado** (preços automáticos editáveis: 5 kg R$ 5,00; 10 kg R$ 10,00 (cliente com preço combinado mantém o dele); 15 kg R$ 13,00) é calculado, mostrado e baixado **somente no app Filtrado**, inclusive o "pagar depois" do filtrado.
 > - Ao lançar filtrado no Controle, o preço do cliente é buscado no cadastro do Filtrado só para gravar o registro completo; cliente de 10 kg sem preço cadastrado precisa ser cadastrado uma vez no Filtrado antes.
 > - **Pagar depois (fiado)** existe nos dois apps: nas escamas, lança e baixa no Controle (botão "Pagar depois" e "Recebi"); no filtrado, lança em qualquer app e baixa no Filtrado.
 > - Não apagar nem duplicar registros para esconder de um app; os dois leem a mesma tabela.
@@ -20,7 +20,7 @@
 >
 > **Regra de acesso:** o proprietário lança as vendas no Meu Controle. Uma segunda pessoa terá login próprio e acesso administrativo completo somente no Filtrado: poderá consultar, lançar, corrigir e excluir vendas filtradas, administrar clientes e preços filtrados e consultar relatórios. Ela não terá acesso ao Meu Controle, às vendas de escamas nem aos dados exclusivos do app original. Como as vendas filtradas são registros compartilhados no Supabase, lançamentos, correções e exclusões feitos no Filtrado também aparecerão no Meu Controle. A restrição deve ser garantida no servidor e no Supabase/RLS, permitindo escrita somente em registros product_type='filt'.
 >
-> **Preços e clientes:** a tabela comercial mais recente, com os 39 clientes e preços F/E informados em 06/12/2026, está em [docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md](docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md). Esse documento é a referência prioritária e **substitui tabelas de preços antigas deste README quando houver divergência**. Filtrado 5 kg: R$ 5,00; filtrado 10 kg: preço individual por cliente.
+> **Preços e clientes:** a tabela comercial mais recente, com os 39 clientes e preços F/E informados em 06/12/2026, está em [docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md](docs/GELO_TUTOIA_CLIENTES_PRECOS_E_APP_FILTRADO.md). Esse documento é a referência prioritária e **substitui tabelas de preços antigas deste README quando houver divergência**. Filtrado: 5 kg R$ 5,00; 10 kg R$ 10,00 automático editável (preço combinado do cliente prevalece); 15 kg R$ 13,00 automático editável (desde 17/12/2026). Resumos mostram sacos divididos por tamanho (5/10/15 kg).
 >
 > **Sincronização:** as vendas continuam gravadas uma única vez no Supabase (`public.gelo_control_sales`). O Filtrado consulta apenas `product_type='filt'`; vendas de escamas nunca devem ser expostas ao segundo usuário. O GitHub guarda código e documentação, não os lançamentos de vendas.
 >

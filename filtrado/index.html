@@ -410,7 +410,7 @@ img,svg,video{max-width:100%}
    <div class="heading"><div><h1>Vendas de gelo filtrado</h1><p>Vendas compartilhadas com o Gelo Tutóia Meu Controle.</p></div><div class="sales-actions"><button class="primary" id="new-sale">＋ Registrar venda</button><button class="pay-later-button" id="open-pay-later">Pagar depois <span class="pending-count" id="pay-later-count">0</span></button></div></div>
    <div class="cards sales-metrics">
     <div class="card metric-card highlight" role="button" tabindex="0" data-metric="sales" aria-label="Ver detalhes das vendas do dia"><small>VENDAS DO DIA</small><strong id="today-total">R$ 0,00</strong><div class="sub" id="today-count">0 lançamentos</div></div>
-    <div class="card metric-card" role="button" tabindex="0" data-metric="sacks" aria-label="Ver detalhes dos sacos vendidos"><small>SACOS VENDIDOS</small><strong id="today-qty">0</strong><div class="sub">Somente gelo filtrado</div></div>
+    <div class="card metric-card" role="button" tabindex="0" data-metric="sacks" aria-label="Ver detalhes dos sacos vendidos"><small>SACOS VENDIDOS</small><strong id="today-qty">0</strong><div class="sub" id="today-qty-sub">Somente gelo filtrado</div></div>
     <div class="card metric-card" role="button" tabindex="0" data-metric="cash" aria-label="Ver vendas pagas em dinheiro"><small>DINHEIRO</small><strong id="today-cash">R$ 0,00</strong><div class="sub">Somente pagamentos em dinheiro</div></div>
     <div class="card metric-card" role="button" tabindex="0" data-metric="pix" aria-label="Ver vendas pagas por PIX"><small>PIX</small><strong id="today-pix">R$ 0,00</strong><div class="sub">Somente pagamentos em PIX</div></div>
     <div class="card metric-card highlight" role="button" tabindex="0" data-metric="net" aria-label="Ver total líquido recebido"><small>TOTAL LÍQUIDO</small><strong id="today-net">R$ 0,00</strong><div class="sub">Dinheiro + PIX, sem fiado</div></div>
@@ -472,7 +472,7 @@ img,svg,video{max-width:100%}
    <div class="report-section-label"><strong>Resumo do período</strong><small>Valores das datas selecionadas</small></div>
    <div class="cards report-summary-cards">
     <div class="card report-summary-card"><span class="report-card-icon">R$</span><small>TOTAL VENDIDO</small><strong id="report-total">R$ 0,00</strong></div>
-    <div class="card report-summary-card"><span class="report-card-icon">▧</span><small>SACOS</small><strong id="report-qty">0</strong></div>
+    <div class="card report-summary-card"><span class="report-card-icon">▧</span><small>SACOS</small><strong id="report-qty">0</strong><div class="sub" id="report-qty-sub"></div></div>
     <div class="card report-summary-card"><span class="report-card-icon">✓</span><small>DINHEIRO + PIX</small><strong id="report-paid">R$ 0,00</strong></div>
     <div class="card report-summary-card"><span class="report-card-icon">◷</span><small>PAGAR DEPOIS</small><strong id="report-credit">R$ 0,00</strong></div>
    </div>
@@ -495,7 +495,7 @@ img,svg,video{max-width:100%}
  <h2 id="sale-title">Registrar venda de filtrado</h2>
  <div class="form-grid">
   <div class="field full"><label for="sale-client">Cliente</label><select id="sale-client" required></select></div>
-  <div class="field"><label for="sale-size">Tamanho do saco</label><select id="sale-size"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option></select></div>
+  <div class="field"><label for="sale-size">Tamanho do saco</label><select id="sale-size"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option><option value="15">Filtrado 15 kg</option></select></div>
   <div class="field"><label for="sale-qty">Quantidade de sacos</label><input id="sale-qty" type="number" min="0.5" step="0.5" value="1" required></div>
   <div class="field"><label for="sale-payment">Pagamento</label><select id="sale-payment"><option>Dinheiro</option><option>PIX</option><option value="Fiado">Pagar depois</option></select></div>
   <div class="field"><label for="sale-seller">Vendedor</label><select id="sale-seller"><option value="Dinho">Dinho</option><option value="Junior">Junior</option><option value="">Sem identificação</option></select></div>
@@ -503,7 +503,7 @@ img,svg,video{max-width:100%}
   <div class="field"><label for="sale-date">Data</label><input id="sale-date" type="date" required></div>
   <div class="field"><label for="sale-time">Horário</label><input id="sale-time" type="time" required></div>
  </div>
- <div class="notice" id="sale-notice">Filtrado 5 kg: R$ 5,00. Filtrado 10 kg: preço individual do cliente; você pode ajustar o valor nesta venda.</div>
+ <div class="notice" id="sale-notice">Preço automático: 5 kg R$ 5,00 · 10 kg R$ 10,00 · 15 kg R$ 13,00. Cliente com preço combinado mantém o preço dele. Você pode ajustar o valor nesta venda.</div>
  <div class="actions"><button type="button" class="cancel" id="cancel-sale">Cancelar</button><button type="submit" class="primary" id="save-sale">Salvar venda</button></div>
 </form></div>
 <div class="modal-back" id="client-modal"><form class="modal" id="client-form">
@@ -810,6 +810,9 @@ function receiptRowsInRange(from,to){
 function paymentLabel(p){return isDeferredPayment(p)?'Pagar depois':p}
 function normalizeClientKey(name){return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
 function packageLabel(s){return s.package_kg?Number(s.package_kg)+' kg':(Number(s.unit_price)===5?'5 kg':'Peso não definido')}
+const DEFAULT_PRICES={5:5,10:10,15:13};
+function sizeBreakdown(rows){const b={5:0,10:0,15:0,other:0};rows.forEach(x=>{const kg=Number(x.package_kg)||(Number(x.unit_price)===5?5:0);if(b[kg]!==undefined)b[kg]+=Number(x.qty||0);else b.other+=Number(x.qty||0)});return b}
+function sizeBreakdownText(rows){const b=sizeBreakdown(rows);let t=b[5]+' de 5 kg · '+b[10]+' de 10 kg · '+b[15]+' de 15 kg';if(b.other>0)t+=' · '+b.other+' sem tamanho';return t}
 function saleRow(s,withDate){
  const date=withDate?'<td>'+fmtDate(localDate(s.sold_at))+'</td>':'';
  const balance=outstandingAmount(s),paid=receivedAmount(s),deferred=isDeferredPayment(s.payment);
@@ -837,7 +840,7 @@ function renderSales(){
  const pix=sum(pixRows,'total_value')+sum(dayReceipts.filter(r=>r.payment_method==='PIX'),'amount');
  const credit=sumOutstanding(creditRows);
  $('today-total').textContent=money(sum(rows,'total_value'));$('today-count').textContent=rows.length+' lançamento(s)';
- $('today-qty').textContent=sum(rows,'qty')+' sacos';
+ $('today-qty').textContent=sum(rows,'qty')+' sacos';$('today-qty-sub').textContent=sizeBreakdownText(rows);
  $('today-cash').textContent=money(cash);$('today-pix').textContent=money(pix);
  $('today-net').textContent=money(cash+pix);$('today-credit').textContent=money(credit);
  $('sales-body').innerHTML=rows.slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).map(s=>saleRow(s,false)).join('');
@@ -907,7 +910,7 @@ function updateHistoryMonthControl(){
 function renderHistory(){
  updateHistoryMonthControl();
  const monthRows=filteredRows().filter(s=>localDate(s.sold_at).slice(0,7)===selectedHistoryMonth);
- $('history-summary').textContent=historyMonthText(selectedHistoryMonth)+' · '+monthRows.length+' venda(s) · '+sum(monthRows,'qty')+' saco(s) · '+money(sum(monthRows,'total_value'));
+ $('history-summary').textContent=historyMonthText(selectedHistoryMonth)+' · '+monthRows.length+' venda(s) · '+sum(monthRows,'qty')+' saco(s) ('+sizeBreakdownText(monthRows)+') · '+money(sum(monthRows,'total_value'));
  const days=[...new Set(monthRows.map(s=>localDate(s.sold_at)))].sort((a,b)=>a.localeCompare(b));
  $('history-days-list').innerHTML=days.map(day=>{
   const rows=monthRows.filter(s=>localDate(s.sold_at)===day);
@@ -957,6 +960,7 @@ function renderClients(){
   '<div class="client-prices">'+
    '<div class="client-price-box"><div class="client-product"><span class="client-ice-icon" aria-hidden="true">❄</span><span><small>SACO DE GELO</small><b>5 kg</b></span></div><strong class="client-price-value">'+money(5)+'</strong></div>'+
    '<div class="client-price-box"><div class="client-product"><span class="client-ice-icon" aria-hidden="true">❄</span><span><small>SACO DE GELO</small><b>10 kg</b></span></div><strong class="client-price-value">'+money(c.price_10kg)+'</strong></div>'+
+   '<div class="client-price-box"><div class="client-product"><span class="client-ice-icon" aria-hidden="true">❄</span><span><small>SACO DE GELO</small><b>15 kg</b></span></div><strong class="client-price-value">'+money(13)+'</strong></div>'+
   '</div>'+
   '<div class="client-actions"><button type="button" class="client-edit-button" data-client-edit="'+safe(c.id)+'">Editar cliente</button><button type="button" class="client-disable-button" data-client-disable="'+safe(c.id)+'">Desativar</button></div>'+
  '</article>').join('')||'<div class="empty">Nenhum cliente cadastrado.</div>';
@@ -1025,13 +1029,13 @@ function renderMonthlyGross(){
  const splitDinho=sum(rows.filter(s=>s.seller==='Dinho'),'total_value');
  const splitJunior=sum(rows.filter(s=>s.seller==='Junior'),'total_value');
  const splitUnknown=sum(rows.filter(s=>s.seller!=='Dinho'&&s.seller!=='Junior'),'total_value');
- $('report-monthly-split').innerHTML='<span>Claudio (Dinho): <b>'+money(splitDinho)+'</b></span><span>Júnior: <b>'+money(splitJunior)+'</b></span>'+(splitUnknown>0?'<span>Sem identificação: <b>'+money(splitUnknown)+'</b></span>':'');
+ $('report-monthly-split').innerHTML='<span>Claudio (Dinho): <b>'+money(splitDinho)+'</b></span><span>Júnior: <b>'+money(splitJunior)+'</b></span>'+(splitUnknown>0?'<span>Sem identificação: <b>'+money(splitUnknown)+'</b></span>':'')+'<span>'+sum(rows,'qty')+' sacos: '+sizeBreakdownText(rows)+'</span>';
 }
 function renderReport(){
  const from=$('report-from').value,to=$('report-to').value;
  const rows=reportRows();
  const receipts=receiptRowsInRange(from,to);
- $('report-total').textContent=money(sum(rows,'total_value'));$('report-qty').textContent=sum(rows,'qty')+' sacos';
+ $('report-total').textContent=money(sum(rows,'total_value'));$('report-qty').textContent=sum(rows,'qty')+' sacos';$('report-qty-sub').textContent=sizeBreakdownText(rows);
  $('report-paid').textContent=money(sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value')+sum(receipts,'amount'));
  $('report-credit').textContent=money(sumOutstanding(rows.filter(isPendingDebt)));
  const byClient=new Map();rows.forEach(s=>{const x=byClient.get(s.client)||{qty:0,total:0};x.qty+=Number(s.qty);x.total+=Number(s.total_value);byClient.set(s.client,x)});
@@ -1101,14 +1105,14 @@ function openEdit(id){
  $('sale-client').value=s.client;$('sale-size').value=String(s.package_kg|| (Number(s.unit_price)===5?5:10));
  $('sale-qty').value=s.qty;$('sale-payment').value=isDeferredPayment(s.payment)?'Fiado':s.payment;$('sale-seller').value=s.seller||'';$('sale-price').value=s.unit_price;
  $('sale-date').value=localDate(s.sold_at);$('sale-time').value=localTime(s.sold_at);
- $('sale-notice').textContent=s.package_kg?'Confira os dados antes de salvar.':'Esta venda antiga não tinha peso identificado. Confirme 5 kg ou 10 kg antes de salvar.';
+ $('sale-notice').textContent=s.package_kg?'Confira os dados antes de salvar.':'Esta venda antiga não tinha peso identificado. Confirme 5 kg, 10 kg ou 15 kg antes de salvar.';
  $('sale-modal').classList.add('show');
 }
 function closeSale(){$('sale-modal').classList.remove('show');editingId=null}
 function applyPrice(){
  const c=clients.find(x=>x.name===$('sale-client').value);
- $('sale-price').value=$('sale-size').value==='5'?'5':(c?String(c.price_10kg):'');
- $('sale-notice').textContent='Filtrado 5 kg: R$ 5,00. Filtrado 10 kg: preço individual do cliente; você pode ajustar o valor nesta venda.';
+ const kg=Number($('sale-size').value);const individual=kg===10&&c&&Number(c.price_10kg)>0&&Number(c.price_10kg)!==10?Number(c.price_10kg):null;$('sale-price').value=String(individual||DEFAULT_PRICES[kg]||10);
+ $('sale-notice').textContent='Preço automático: 5 kg R$ 5,00 · 10 kg R$ 10,00 · 15 kg R$ 13,00. Cliente com preço combinado mantém o preço dele. Você pode ajustar o valor nesta venda.';
 }
 $('sale-client').addEventListener('change',applyPrice);$('sale-size').addEventListener('change',applyPrice);
 $('new-sale').addEventListener('click',openNew);$('cancel-sale').addEventListener('click',closeSale);

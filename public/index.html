@@ -234,7 +234,7 @@ img,svg,video{max-width:100%}
 <div class="modal-back" id="sale-modal"><div class="modal"><h3>Registrar venda</h3><div class="modal-grid">
   <div class="field full"><label>Cliente</label><input id="s-client" placeholder="Nome do cliente"></div>
   <div class="field"><label>Tipo de gelo</label><select id="s-type"><option value="esc">Escamas</option><option value="filt">Filtrado (só quantidade)</option></select></div>
-  <div class="field hidden" id="s-package-field"><label>Tamanho do saco (filtrado)</label><select id="s-package"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option></select></div>
+  <div class="field hidden" id="s-package-field"><label>Tamanho do saco (filtrado)</label><select id="s-package"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option><option value="15">Filtrado 15 kg</option></select></div>
   <div class="field"><label>Sacos</label><input id="s-qty" type="number" min="1" value="1"></div>
   <div class="field"><label>Pagamento</label><select id="s-payment"><option>Dinheiro</option><option>PIX</option><option value="Fiado">Pagar depois (fiado)</option></select></div>
   <div class="field"><label>Vendedor</label><select id="s-seller"><option value="Dinho">Dinho</option><option value="Junior">Junior</option></select></div>
@@ -288,6 +288,7 @@ const isFilt=x=>x.product_type==='filt';
 const payLabel=x=>x.payment==='Fiado'?'Pagar depois':x.payment;
 const saleValueLabel=x=>isFilt(x)?'—':money(x.total_value);
 const saleKindLabel=x=>isFilt(x)?('Filtrado '+(x.package_kg?Number(x.package_kg)+' kg':'')):'Escamas';
+function filtSizeText(rows){const b={5:0,10:0,15:0,other:0};rows.filter(isFilt).forEach(x=>{const kg=Number(x.package_kg)||(Number(x.unit_price)===5?5:0);if(b[kg]!==undefined)b[kg]+=Number(x.qty||0);else b.other+=Number(x.qty||0)});let s=b[5]+' de 5 kg · '+b[10]+' de 10 kg · '+b[15]+' de 15 kg';if(b.other>0)s+=' · '+b.other+' sem tamanho';return s}
 function selectedDayRows(){
   const d=$('date-vendas').value;
   return state.sales.filter(x=>localDateOf(x.sold_at)===d);
@@ -299,7 +300,7 @@ function selectedDayExpenses(){
 function renderSales(){
   const rows=selectedDayRows(),ex=selectedDayExpenses(),t=saleTotals(rows),saidas=sum(ex,'amount');
   $('v-bruto').textContent=money(t.bruto);$('v-dinheiro').textContent=money(t.din);$('v-pix').textContent=money(t.pix);$('v-saidas').textContent=money(saidas);$('v-liquido').textContent=money(t.bruto-saidas);
-  $('v-escamas').textContent=t.esc+' sacos';$('v-filtrado').textContent=t.filt+' sacos';$('v-escamas-value').textContent=money(t.escv);$('v-filtrado-value').textContent='Só quantidade · valor no app Filtrado';$('sales-count').textContent=rows.length;
+  $('v-escamas').textContent=t.esc+' sacos';$('v-filtrado').textContent=t.filt+' sacos';$('v-escamas-value').textContent=money(t.escv);$('v-filtrado-value').textContent=filtSizeText(rows)+' · valor no app Filtrado';$('sales-count').textContent=rows.length;
   $('scope-vendas').textContent='Vendas atuais · dia inteiro';
   const body=$('sales-body');body.innerHTML='';
   rows.sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).forEach(x=>{
@@ -466,7 +467,7 @@ function renderBook(){
   renderClientHistory();
   $('book-title').textContent=state.period==='day'?'Resumo do dia':state.period==='week'?'Resumo da semana':'Resumo do mês';
   $('book-range').textContent=a===b?a:(a+' até '+b);
-  $('b-bruto').textContent=money(t.bruto);$('b-despesas').textContent=money(desp);$('b-liquido').textContent=money(t.bruto-desp);$('b-sacos').textContent=t.sacos+' sacos';$('b-escamas').textContent=t.esc+' sacos';$('b-filtrado').textContent=t.filt+' sacos';$('b-escamas-value').textContent=money(t.escv);$('b-filtrado-value').textContent='Só quantidade · valor no app Filtrado';$('b-dinheiro').textContent=money(t.din);$('b-pix').textContent=money(t.pix);$('b-fiado').textContent=money(t.fiado);
+  $('b-bruto').textContent=money(t.bruto);$('b-despesas').textContent=money(desp);$('b-liquido').textContent=money(t.bruto-desp);$('b-sacos').textContent=t.sacos+' sacos';$('b-escamas').textContent=t.esc+' sacos';$('b-filtrado').textContent=t.filt+' sacos';$('b-escamas-value').textContent=money(t.escv);$('b-filtrado-value').textContent=filtSizeText(sales)+' · valor no app Filtrado';$('b-dinheiro').textContent=money(t.din);$('b-pix').textContent=money(t.pix);$('b-fiado').textContent=money(t.fiado);
   const days=[];for(let d=a;d<=b;d=addDays(d,1)){const sr=sales.filter(x=>localDateOf(x.sold_at)===d),er=expenses.filter(x=>localDateOf(x.spent_at)===d);if(sr.length||er.length||state.period==='day'){const tt=saleTotals(sr),dd=sum(er,'amount');days.push({d,...tt,desp:dd,liq:tt.bruto-dd})}}
   $('days-count').textContent=days.length+' dia(s) com movimento';$('daily-list').innerHTML=days.length?days.map(x=>`<div class="daily"><div class="date">${x.d.split('-').reverse().join('/')}</div><div><small>Sacos</small><b>${x.sacos}</b></div><div><small>Escamas</small><b>${x.esc}</b></div><div><small>Filtrado</small><b>${x.filt}</b></div><div><small>Bruto</small><b>${money(x.bruto)}</b></div><div><small>Despesas</small><b>${money(x.desp)}</b></div><div><small>Líquido</small><b>${money(x.liq)}</b></div></div>`).join(''):'<div class="empty">Sem movimento no período.</div>';
 }
@@ -612,9 +613,10 @@ async function saveSale(){
     const kg=Number($('s-package').value);
     const known=state.filteredClients.find(c=>normalizeName(c.name)===normalizeName(client));
     let unit=null;
+    const defaults={5:5,10:10,15:13};
     if(kg===5)unit=Number((known&&known.price_5kg)||5);
-    else if(known&&Number(known.price_10kg)>0)unit=Number(known.price_10kg);
-    if(!unit)return toast('Cliente de filtrado 10 kg sem preço cadastrado. Cadastre o cliente e o preço no app Filtrado uma vez; depois lançar aqui cai lá automaticamente.');
+    else if(kg===10&&known&&Number(known.price_10kg)>0)unit=Number(known.price_10kg);
+    else unit=defaults[kg]||10;
     // Um registro só na tabela compartilhada: aparece no Filtrado com valor.
     // Aqui no Controle o valor nunca é mostrado nem somado.
     body={id:crypto.randomUUID(),client:known?known.name:client,product_type:'filt',package_kg:kg,seller:$('s-seller').value,qty,payment:$('s-payment').value,unit_price:unit,total_value:Number((qty*unit).toFixed(2)),sold_at:when.toISOString(),sold_ms:when.getTime(),source:'manual',status:'active',created_ms:now,updated_ms:now};
