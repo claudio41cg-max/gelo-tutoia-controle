@@ -143,7 +143,7 @@ img,svg,video{max-width:100%}
 <section id="login-screen" class="login-screen">
  <form class="login-card" id="login-form">
   <h2>❄ Gelo Tutóia — Meu Controle</h2>
-  <p>Entre com a mesma conta que você usa no app Filtrado. Suas vendas de escamas e despesas estão guardadas no banco.</p>
+  <p>Entre com a mesma conta que você usa no app Filtrado. Suas vendas e despesas estão guardadas no banco. O filtrado aparece aqui só em quantidade; o valor dele fica no app Filtrado.</p>
   <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="username" required></div>
   <div class="field"><label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" required></div>
   <button class="primary" type="submit" id="login-submit">Entrar</button>
@@ -152,7 +152,7 @@ img,svg,video{max-width:100%}
 </section>
 <div class="shell hidden" id="app-shell">
   <header class="top">
-    <div class="brand"><div class="mark">❄</div><div><h1>Gelo Tutóia</h1><small>MEU CONTROLE · ESCAMAS</small></div><div class="spacer"></div><span id="user-label" style="color:var(--muted);font-size:13px"></span><button type="button" class="ghost" id="logout">Sair</button></div>
+    <div class="brand"><div class="mark">❄</div><div><h1>Gelo Tutóia</h1><small>MEU CONTROLE</small></div><div class="spacer"></div><span id="user-label" style="color:var(--muted);font-size:13px"></span><button type="button" class="ghost" id="logout">Sair</button></div>
     <nav class="nav">
       <button data-view="vendas" class="active"><span class="ico">◷</span>Vendas do dia</button>
       <button data-view="caderno"><span class="ico">▤</span>Caderno de vendas</button>
@@ -163,13 +163,13 @@ img,svg,video{max-width:100%}
 
   <main class="main"><div id="load-error" class="load-error hidden"></div>
     <section id="view-vendas">
-      <div class="hero"><div><div class="eyebrow">BOM TRABALHO, CLÁUDIO</div><h2>Cada venda,<br>na conta.</h2><p>Confira suas entregas e feche o dia com tudo em ordem.</p></div><button class="primary" onclick="openSale()">＋ &nbsp;Registrar venda</button></div>
+      <div class="hero"><div><div class="eyebrow">BOM TRABALHO, CLÁUDIO</div><h2>Cada venda,<br>na conta.</h2><p>Confira suas entregas e feche o dia com tudo em ordem.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary" onclick="openSale()">＋ &nbsp;Registrar venda</button><button class="primary" style="background:#b77925" onclick="openSale('Fiado')">Pagar depois</button></div></div>
       <div class="filters">
         <div class="field"><label>Dia de trabalho</label><input id="date-vendas" type="date"></div>
       </div>
       <div class="section-title"><h3>O dia em números</h3><small id="scope-vendas">Vendas atuais · dia inteiro</small></div>
       <div class="cards">
-        <div class="card highlight" role="button" tabindex="0" data-detail="bruto" aria-label="Ver detalhes de bruto"><div class="label">Bruto</div><div class="value" id="v-bruto">R$ 0,00</div><div class="sub">Inclui dinheiro, PIX e fiado</div></div>
+        <div class="card highlight" role="button" tabindex="0" data-detail="bruto" aria-label="Ver detalhes de bruto"><div class="label">Bruto</div><div class="value" id="v-bruto">R$ 0,00</div><div class="sub">Só escamas · dinheiro, PIX e fiado</div></div>
         <div class="card" role="button" tabindex="0" data-detail="dinheiro" aria-label="Ver detalhes de dinheiro"><div class="label">Dinheiro</div><div class="value" id="v-dinheiro">R$ 0,00</div><div class="sub">Recebido em dinheiro</div></div>
         <div class="card" role="button" tabindex="0" data-detail="pix" aria-label="Ver detalhes de pix"><div class="label">PIX</div><div class="value" id="v-pix">R$ 0,00</div><div class="sub">Recebido por transferência</div></div>
         <div class="card" role="button" tabindex="0" data-detail="saidas" aria-label="Ver detalhes de saidas"><div class="label">Saídas</div><div class="value" id="v-saidas">R$ 0,00</div><div class="sub">Despesas no horário escolhido</div></div>
@@ -177,7 +177,7 @@ img,svg,video{max-width:100%}
       <div class="cards secondary">
         <div class="card" role="button" tabindex="0" data-detail="liquido" aria-label="Ver detalhes de liquido"><div class="label">Líquido</div><div class="value" id="v-liquido">R$ 0,00</div><div class="sub">Bruto menos saídas</div></div>
         <div class="card" role="button" tabindex="0" data-detail="escamas" aria-label="Ver detalhes de escamas"><div class="label">❄ Gelo em escamas</div><div class="value" id="v-escamas">0</div><div class="sub" id="v-escamas-value">R$ 0,00</div></div>
-        <div class="card" role="button" tabindex="0" data-detail="filtrado" aria-label="Ver detalhes de filtrado"><div class="label">◈ Gelo filtrado</div><div class="value" id="v-filtrado">0</div><div class="sub" id="v-filtrado-value">No app Filtrado</div></div>
+        <div class="card" role="button" tabindex="0" data-detail="filtrado" aria-label="Ver detalhes de filtrado"><div class="label">◈ Gelo filtrado</div><div class="value" id="v-filtrado">0</div><div class="sub" id="v-filtrado-value">Só quantidade · valor no app Filtrado</div></div>
       </div>
       <div class="table-card">
         <div class="table-head"><button type="button" id="sales-expand-toggle" aria-expanded="false" aria-controls="sales-expanded" class="sales-expand-toggle"><span>Vendas atuais <span id="sales-count">0</span></span><span id="sales-expand-arrow" aria-hidden="true">⌄</span></button><div class="toolbar"><button class="ghost" onclick="loadAll()">Atualizar</button></div></div>
@@ -198,11 +198,11 @@ img,svg,video{max-width:100%}
         <div class="card highlight" role="button" tabindex="0" data-book="bruto"><div class="label">Bruto</div><div class="value" id="b-bruto">R$ 0,00</div><div class="sub">Total vendido no período</div></div>
         <div class="card" role="button" tabindex="0" data-book="despesas"><div class="label">Despesas</div><div class="value" id="b-despesas">R$ 0,00</div><div class="sub">Saídas registradas</div></div>
         <div class="card" role="button" tabindex="0" data-book="liquido"><div class="label">Líquido</div><div class="value" id="b-liquido">R$ 0,00</div><div class="sub">Bruto menos despesas</div></div>
-        <div class="card" role="button" tabindex="0" data-book="sacos"><div class="label">Total de sacos</div><div class="value" id="b-sacos">0</div><div class="sub">Escamas + filtrado</div></div>
+        <div class="card" role="button" tabindex="0" data-book="sacos"><div class="label">Sacos de escamas</div><div class="value" id="b-sacos">0</div><div class="sub">Filtrado contado à parte, só em sacos</div></div>
       </div>
       <div class="metric-row">
         <div class="card" role="button" tabindex="0" data-book="escamas"><div class="label">❄ Escamas</div><div class="value" id="b-escamas">0</div><div class="sub" id="b-escamas-value">R$ 0,00</div></div>
-        <div class="card" role="button" tabindex="0" data-book="filtrado"><div class="label">◈ Filtrado</div><div class="value" id="b-filtrado">0</div><div class="sub" id="b-filtrado-value">R$ 0,00</div></div>
+        <div class="card" role="button" tabindex="0" data-book="filtrado"><div class="label">◈ Filtrado</div><div class="value" id="b-filtrado">0</div><div class="sub" id="b-filtrado-value">Só quantidade · valor no app Filtrado</div></div>
         <div class="card" role="button" tabindex="0" data-book="pagamentos"><div class="label">Pagamentos</div><div class="sub" style="font-size:15px;line-height:2"><b id="b-dinheiro">R$ 0,00</b> dinheiro<br><b id="b-pix">R$ 0,00</b> PIX<br><b id="b-fiado">R$ 0,00</b> fiado</div></div>
       </div>
       <div class="table-card">
@@ -233,12 +233,12 @@ img,svg,video{max-width:100%}
 </div>
 <div class="modal-back" id="sale-modal"><div class="modal"><h3>Registrar venda</h3><div class="modal-grid">
   <div class="field full"><label>Cliente</label><input id="s-client" placeholder="Nome do cliente"></div>
-  <div class="field"><label>Tipo de gelo</label><select id="s-type"><option value="esc">Escamas</option></select></div>
+  <div class="field"><label>Tipo de gelo</label><select id="s-type"><option value="esc">Escamas</option><option value="filt">Filtrado (só quantidade)</option></select></div>
   <div class="field hidden" id="s-package-field"><label>Tamanho do saco (filtrado)</label><select id="s-package"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option></select></div>
   <div class="field"><label>Sacos</label><input id="s-qty" type="number" min="1" value="1"></div>
-  <div class="field"><label>Pagamento</label><select id="s-payment"><option>Dinheiro</option><option>PIX</option><option>Fiado</option></select></div>
+  <div class="field"><label>Pagamento</label><select id="s-payment"><option>Dinheiro</option><option>PIX</option><option value="Fiado">Pagar depois (fiado)</option></select></div>
   <div class="field"><label>Vendedor</label><select id="s-seller"><option value="Dinho">Dinho</option><option value="Junior">Junior</option></select></div>
-  <div class="field"><label>Preço por saco</label><input id="s-price" type="number" min="0" step=".01" value="7"></div>
+  <div class="field" id="s-price-field"><label>Preço por saco (escamas)</label><input id="s-price" type="number" min="0" step=".01" value="7"></div><div class="field full hidden" id="s-filt-note"><label>Filtrado</label><div class="sub">Aqui entra só a quantidade. O valor é calculado e mostrado somente no app Filtrado, e a venda cai lá automaticamente.</div></div>
   <div class="field"><label>Data</label><input id="s-date" type="date"></div>
   <div class="field"><label>Horário</label><input id="s-time" type="time"></div>
 </div><div class="actions"><button class="cancel" onclick="closeModal('sale-modal')">Cancelar</button><button class="save" onclick="saveSale()">Salvar venda</button></div></div></div>
@@ -259,11 +259,12 @@ const $=id=>document.getElementById(id);
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const nowTime=()=>new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());
-let state={sales:[],expenses:[],period:'day'};
+let state={sales:[],expenses:[],period:'day',filteredClients:[]};
 
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function closeModal(id){$(id).classList.remove('show')}
-function openSale(){$('s-client').value='';$('s-qty').value=1;$('s-type').value='esc';$('s-package').value='10';$('s-package-field').classList.add('hidden');$('s-payment').value='Dinheiro';$('s-seller').value='Dinho';$('s-price').value=7;$('s-date').value=$('date-vendas').value||today();$('s-time').value=nowTime();$('sale-modal').classList.add('show')}
+function syncSaleType(){const f=$('s-type').value==='filt';$('s-package-field').classList.toggle('hidden',!f);$('s-price-field').classList.toggle('hidden',f);$('s-filt-note').classList.toggle('hidden',!f)}
+function openSale(payment){$('s-client').value='';$('s-qty').value=1;$('s-type').value='esc';$('s-package').value='10';$('s-payment').value=payment||'Dinheiro';$('s-seller').value='Dinho';$('s-price').value=7;$('s-date').value=$('date-vendas').value||today();$('s-time').value=nowTime();syncSaleType();$('sale-modal').classList.add('show')}
 function openExpense(){$('e-category').value='pessoal';$('e-helper-field').classList.add('hidden');$('e-helper').value='';$('helper-split').classList.add('hidden');$('e-tafarel').value='';$('e-maira').value='';$('e-desc').value='';$('e-amount').value='';$('e-date').value=$('date-saidas').value||today();$('e-time').value=nowTime();$('expense-modal').classList.add('show')}
 
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -279,9 +280,14 @@ function localTimeOf(iso){try{return new Intl.DateTimeFormat('pt-BR',{timeZone:'
 function sum(rows,key){return rows.reduce((a,x)=>a+Number(x[key]||0),0)}
 function saleTotals(rows){
   const esc=rows.filter(x=>x.product_type==='esc'),filt=rows.filter(x=>x.product_type==='filt');
-  const bruto=sum(rows,'total_value'),din=sum(rows.filter(x=>x.payment==='Dinheiro'),'total_value'),pix=sum(rows.filter(x=>x.payment==='PIX'),'total_value'),fiado=sum(rows.filter(x=>x.payment==='Fiado'),'total_value');
-  return {bruto,din,pix,fiado,esc:sum(esc,'qty'),filt:sum(filt,'qty'),escv:sum(esc,'total_value'),filtv:sum(filt,'total_value'),sacos:sum(rows,'qty')}
+  // Dinheiro no Controle é SÓ escamas. Filtrado aqui é só quantidade de sacos.
+  const bruto=sum(esc,'total_value'),din=sum(esc.filter(x=>x.payment==='Dinheiro'),'total_value'),pix=sum(esc.filter(x=>x.payment==='PIX'),'total_value'),fiado=sum(esc.filter(x=>x.payment==='Fiado'),'total_value');
+  return {bruto,din,pix,fiado,esc:sum(esc,'qty'),filt:sum(filt,'qty'),escv:bruto,filtv:0,sacos:sum(esc,'qty')}
 }
+const isFilt=x=>x.product_type==='filt';
+const payLabel=x=>x.payment==='Fiado'?'Pagar depois':x.payment;
+const saleValueLabel=x=>isFilt(x)?'—':money(x.total_value);
+const saleKindLabel=x=>isFilt(x)?('Filtrado '+(x.package_kg?Number(x.package_kg)+' kg':'')):'Escamas';
 function selectedDayRows(){
   const d=$('date-vendas').value;
   return state.sales.filter(x=>localDateOf(x.sold_at)===d);
@@ -293,12 +299,13 @@ function selectedDayExpenses(){
 function renderSales(){
   const rows=selectedDayRows(),ex=selectedDayExpenses(),t=saleTotals(rows),saidas=sum(ex,'amount');
   $('v-bruto').textContent=money(t.bruto);$('v-dinheiro').textContent=money(t.din);$('v-pix').textContent=money(t.pix);$('v-saidas').textContent=money(saidas);$('v-liquido').textContent=money(t.bruto-saidas);
-  $('v-escamas').textContent=t.esc+' sacos';$('v-filtrado').textContent=t.filt+' sacos';$('v-escamas-value').textContent=money(t.escv);$('v-filtrado-value').textContent=money(t.filtv);$('sales-count').textContent=rows.length;
+  $('v-escamas').textContent=t.esc+' sacos';$('v-filtrado').textContent=t.filt+' sacos';$('v-escamas-value').textContent=money(t.escv);$('v-filtrado-value').textContent='Só quantidade · valor no app Filtrado';$('sales-count').textContent=rows.length;
   $('scope-vendas').textContent='Vendas atuais · dia inteiro';
   const body=$('sales-body');body.innerHTML='';
   rows.sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).forEach(x=>{
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${localTimeOf(x.sold_at)}</td><td><strong>${escapeHtml(x.client)}</strong></td><td>${x.product_type==='filt'?'Filtrado':'Escamas'}</td><td>${x.qty}</td><td><span class="pill ${x.payment==='PIX'?'pix':'money'}">${escapeHtml(x.payment)}</span></td><td><strong>${money(x.total_value)}</strong></td><td><button class="ghost danger" onclick="deleteSale('${x.id}')">Excluir</button></td>`;
+    const baixar=(!isFilt(x)&&x.payment==='Fiado')?`<button class="ghost" onclick="settleSale('${x.id}')">Recebi</button> `:'';
+    tr.innerHTML=`<td>${localTimeOf(x.sold_at)}</td><td><strong>${escapeHtml(x.client)}</strong></td><td>${saleKindLabel(x)}</td><td>${x.qty}</td><td><span class="pill ${x.payment==='PIX'?'pix':'money'}">${escapeHtml(payLabel(x))}</span></td><td><strong>${saleValueLabel(x)}</strong></td><td>${baixar}<button class="ghost danger" onclick="deleteSale('${x.id}')">Excluir</button></td>`;
     body.appendChild(tr);
   });
   $('sales-empty').classList.toggle('hidden',rows.length>0);$('sales-body').parentElement.classList.toggle('hidden',rows.length===0);
@@ -312,7 +319,7 @@ function openDayDetail(kind){
   const totals=saleTotals(sales),spent=sum(expenses,'amount');
   const rows=kind==='dinheiro'?sales.filter(x=>x.payment==='Dinheiro'):kind==='pix'?sales.filter(x=>x.payment==='PIX'):kind==='escamas'?sales.filter(x=>x.product_type==='esc'):kind==='filtrado'?sales.filter(x=>x.product_type==='filt'):sales;
   const line=(label,value)=>'<div class="detail-line"><span>'+label+'</span><strong>'+money(value)+'</strong></div>';
-  const list=(items,isExpense)=>items.length?items.map(x=>'<div class="detail-line"><div><strong>'+escapeHtml(isExpense?x.description:x.client)+'</strong><small>'+localTimeOf(isExpense?x.spent_at:x.sold_at)+(isExpense?'':' · '+(x.product_type==='filt'?'Filtrado':'Escamas')+' · '+Number(x.qty||0)+' saco(s) · '+escapeHtml(x.payment))+'</small></div><strong>'+money(isExpense?x.amount:x.total_value)+'</strong></div>').join(''):'<div class="empty">Nenhum registro no período selecionado.</div>';
+  const list=(items,isExpense)=>items.length?items.map(x=>'<div class="detail-line"><div><strong>'+escapeHtml(isExpense?x.description:x.client)+'</strong><small>'+localTimeOf(isExpense?x.spent_at:x.sold_at)+(isExpense?'':' · '+saleKindLabel(x)+' · '+Number(x.qty||0)+' saco(s) · '+escapeHtml(payLabel(x)))+'</small></div><strong>'+(isExpense?money(x.amount):saleValueLabel(x))+'</strong></div>').join(''):'<div class="empty">Nenhum registro no período selecionado.</div>';
   $('detail-title').textContent=detailTitles[kind];
   let html='';
   if(kind==='liquido'){
@@ -323,7 +330,7 @@ function openDayDetail(kind){
     html=list(expenses,true)+'<div class="detail-total"><span>'+expenses.length+' saída(s)</span><span>'+money(spent)+'</span></div>';
   }else{
     const tt=saleTotals(rows);
-    html=list(rows,false)+'<div class="detail-total"><span>'+rows.length+' venda(s) · '+tt.sacos+' saco(s)</span><span>'+money(tt.bruto)+'</span></div>';
+    html=list(rows,false)+'<div class="detail-total"><span>'+rows.length+' venda(s) · '+tt.esc+' saco(s) escamas'+(tt.filt?' · '+tt.filt+' saco(s) filtrado (sem valor aqui)':'')+'</span><span>'+money(tt.bruto)+'</span></div>';
   }
   $('detail-body').innerHTML=html;
   $('detail-modal').classList.add('show');
@@ -402,10 +409,10 @@ function renderClientHistory(){
   el.innerHTML=allNames.map((name,index)=>{
     const rows=grouped.get(name)||[],t=saleTotals(rows),open=expandedClientName===name;
     const detail=open?'<div class="client-history-details"><div class="client-history-stats">'+[
-      ['Sacos',t.sacos],['Total vendido',money(t.bruto)],['Escamas',t.esc+' sacos · '+money(t.escv)],['Filtrado',t.filt+' sacos · '+money(t.filtv)],['Vendas',rows.length],['Pagamentos','Dinheiro '+money(t.din)+' · PIX '+money(t.pix)+' · Fiado '+money(t.fiado)]
+      ['Sacos escamas',t.esc],['Escamas',money(t.bruto)],['Filtrado (só sacos)',t.filt+' sacos'],['Vendas',rows.length],['Pagamentos escamas','Dinheiro '+money(t.din)+' · PIX '+money(t.pix)+' · Pagar depois '+money(t.fiado)]
     ].map(x=>'<div class="client-history-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('')+'</div>'+
     (rows.length?rows.slice().sort((x,y)=>new Date(y.sold_at)-new Date(x.sold_at)).map(x=>
-      '<div class="client-history-sale"><div><b>'+localDateOf(x.sold_at).split('-').reverse().join('/')+' · '+localTimeOf(x.sold_at)+'</b><small>'+(x.product_type==='filt'?'Filtrado':'Escamas')+' · '+Number(x.qty||0)+' saco(s) · '+escapeHtml(x.payment)+'</small></div><b>'+money(x.total_value)+'</b></div>'
+      '<div class="client-history-sale"><div><b>'+localDateOf(x.sold_at).split('-').reverse().join('/')+' · '+localTimeOf(x.sold_at)+'</b><small>'+saleKindLabel(x)+' · '+Number(x.qty||0)+' saco(s) · '+escapeHtml(payLabel(x))+'</small></div><b>'+saleValueLabel(x)+'</b></div>'
     ).join(''):'<div class="empty">Nenhuma venda neste período.</div>')+'</div>':'';
     return '<div class="client-history-item"><button type="button" class="client-history-toggle" data-client-index="'+index+'" aria-expanded="'+open+'"><span>'+escapeHtml(name)+'<small>'+t.sacos+' saco(s) · '+money(t.bruto)+'</small></span><span aria-hidden="true">'+(open?'⌃':'⌄')+'</span></button>'+detail+'</div>';
   }).join('');
@@ -433,7 +440,7 @@ function openBookDetail(kind){
  const titles={bruto:'Todas as vendas',despesas:'Detalhes das despesas',liquido:'Resultado financeiro',sacos:'Total de sacos',escamas:'Gelo em escamas',filtrado:'Gelo filtrado',pagamentos:'Pagamentos'};
  if(!titles[kind])return;
  const line=(label,value)=>'<div class="detail-line"><span>'+label+'</span><strong>'+money(value)+'</strong></div>';
- const salesList=rows=>rows.length?rows.map(x=>'<div class="detail-line"><div><b>'+escapeHtml(x.client)+'</b><small>'+localDateOf(x.sold_at).split('-').reverse().join('/')+' · '+localTimeOf(x.sold_at)+' · '+Number(x.qty||0)+' saco(s) · '+(x.product_type==='filt'?'Filtrado':'Escamas')+' · '+escapeHtml(x.payment)+'</small></div><b>'+money(x.total_value)+'</b></div>').join(''):'<div class="empty">Sem vendas no período.</div>';
+ const salesList=rows=>rows.length?rows.map(x=>'<div class="detail-line"><div><b>'+escapeHtml(x.client)+'</b><small>'+localDateOf(x.sold_at).split('-').reverse().join('/')+' · '+localTimeOf(x.sold_at)+' · '+Number(x.qty||0)+' saco(s) · '+saleKindLabel(x)+' · '+escapeHtml(payLabel(x))+'</small></div><b>'+saleValueLabel(x)+'</b></div>').join(''):'<div class="empty">Sem vendas no período.</div>';
  const expensesList=rows=>rows.length?rows.map(x=>'<div class="detail-line"><div><b>'+escapeHtml(expenseLabel(x))+'</b><small>'+localDateOf(x.spent_at).split('-').reverse().join('/')+' · '+(classifyExpense(x)==='loja'?'Loja':classifyExpense(x)==='pessoal'?'Pessoal':'Não classificada')+'</small></div><b>'+money(x.amount)+'</b></div>').join(''):'<div class="empty">Sem despesas no período.</div>';
  let html='';
  if(kind==='despesas'){
@@ -445,10 +452,10 @@ function openBookDetail(kind){
   if(breakdown.indefinida)html+=line('Não classificadas',breakdown.indefinida);
   html+=line('Resultado da loja (antes das despesas não classificadas)',totals.bruto-breakdown.loja)+line('Resultado geral',totals.bruto-spent)+line('Dinheiro',totals.din)+line('PIX',totals.pix)+line('Fiado',totals.fiado);
  }else if(kind==='pagamentos'){
-  html=['Dinheiro','PIX','Fiado'].map(method=>'<h4>'+method+'</h4>'+salesList(sales.filter(x=>x.payment===method))).join('');
+  html=['Dinheiro','PIX','Fiado'].map(method=>'<h4>'+(method==='Fiado'?'Pagar depois (fiado) — escamas em R$; filtrado só sacos':method+' — só escamas em R$')+'</h4>'+salesList(sales.filter(x=>x.payment===method))).join('');
  }else{
   const rows=kind==='escamas'?sales.filter(x=>x.product_type==='esc'):kind==='filtrado'?sales.filter(x=>x.product_type==='filt'):sales;
-  html=salesList(rows)+'<div class="detail-total"><span>'+sum(rows,'qty')+' saco(s)</span><span>'+money(sum(rows,'total_value'))+'</span></div>';
+  const rt=saleTotals(rows);html=salesList(rows)+'<div class="detail-total"><span>'+rt.esc+' saco(s) escamas'+(rt.filt?' · '+rt.filt+' saco(s) filtrado (sem valor aqui)':'')+'</span><span>'+money(rt.bruto)+'</span></div>';
  }
  $('detail-title').textContent=titles[kind];$('detail-body').innerHTML=html;$('detail-modal').classList.add('show');
 }
@@ -459,7 +466,7 @@ function renderBook(){
   renderClientHistory();
   $('book-title').textContent=state.period==='day'?'Resumo do dia':state.period==='week'?'Resumo da semana':'Resumo do mês';
   $('book-range').textContent=a===b?a:(a+' até '+b);
-  $('b-bruto').textContent=money(t.bruto);$('b-despesas').textContent=money(desp);$('b-liquido').textContent=money(t.bruto-desp);$('b-sacos').textContent=t.sacos+' sacos';$('b-escamas').textContent=t.esc+' sacos';$('b-filtrado').textContent=t.filt+' sacos';$('b-escamas-value').textContent=money(t.escv);$('b-filtrado-value').textContent=money(t.filtv);$('b-dinheiro').textContent=money(t.din);$('b-pix').textContent=money(t.pix);$('b-fiado').textContent=money(t.fiado);
+  $('b-bruto').textContent=money(t.bruto);$('b-despesas').textContent=money(desp);$('b-liquido').textContent=money(t.bruto-desp);$('b-sacos').textContent=t.sacos+' sacos';$('b-escamas').textContent=t.esc+' sacos';$('b-filtrado').textContent=t.filt+' sacos';$('b-escamas-value').textContent=money(t.escv);$('b-filtrado-value').textContent='Só quantidade · valor no app Filtrado';$('b-dinheiro').textContent=money(t.din);$('b-pix').textContent=money(t.pix);$('b-fiado').textContent=money(t.fiado);
   const days=[];for(let d=a;d<=b;d=addDays(d,1)){const sr=sales.filter(x=>localDateOf(x.sold_at)===d),er=expenses.filter(x=>localDateOf(x.spent_at)===d);if(sr.length||er.length||state.period==='day'){const tt=saleTotals(sr),dd=sum(er,'amount');days.push({d,...tt,desp:dd,liq:tt.bruto-dd})}}
   $('days-count').textContent=days.length+' dia(s) com movimento';$('daily-list').innerHTML=days.length?days.map(x=>`<div class="daily"><div class="date">${x.d.split('-').reverse().join('/')}</div><div><small>Sacos</small><b>${x.sacos}</b></div><div><small>Escamas</small><b>${x.esc}</b></div><div><small>Filtrado</small><b>${x.filt}</b></div><div><small>Bruto</small><b>${money(x.bruto)}</b></div><div><small>Despesas</small><b>${money(x.desp)}</b></div><div><small>Líquido</small><b>${money(x.liq)}</b></div></div>`).join(''):'<div class="empty">Sem movimento no período.</div>';
 }
@@ -580,29 +587,65 @@ async function loadAll(){
   if(!currentUser)return;
   try{
     loadError('');
-    const [sales,expenses]=await Promise.all([
-      fetchAllRows('gelo_control_sales',q=>q.eq('product_type','esc').order('sold_at',{ascending:false}).order('id',{ascending:false})),
-      fetchAllRows('gelo_control_expenses',q=>q.order('spent_at',{ascending:false}).order('id',{ascending:false}))
+    const db=await sb();
+    const [sales,expenses,clientsRes]=await Promise.all([
+      fetchAllRows('gelo_control_sales',q=>q.order('sold_at',{ascending:false}).order('id',{ascending:false})),
+      fetchAllRows('gelo_control_expenses',q=>q.order('spent_at',{ascending:false}).order('id',{ascending:false})),
+      db.from('gelo_filtered_clients').select('name,price_5kg,price_10kg,is_active').eq('is_active',true)
     ]);
-    state.sales=sales;state.expenses=expenses;
+    if(clientsRes.error)throw clientsRes.error;
+    state.sales=sales;state.expenses=expenses;state.filteredClients=clientsRes.data||[];
     renderSales();renderBook();renderExpenses();
   }catch(e){
     loadError('Não consegui carregar as vendas do banco ('+e.message+'). Suas vendas continuam guardadas — não lance de novo antes de conferir. Toque em Atualizar para tentar outra vez.');
     toast('Falha ao carregar: '+e.message);
   }
 }
+const normalizeName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 async function saveSale(){
-  const client=$('s-client').value.trim(),qty=Number($('s-qty').value),unit=Number($('s-price').value);
+  const client=$('s-client').value.trim(),qty=Number($('s-qty').value),type=$('s-type').value;
   const date=$('s-date').value,time=$('s-time').value;
-  if(!client||!Number.isFinite(qty)||qty<1||!Number.isFinite(unit)||unit<0||!date||!time)return toast('Informe cliente, quantidade, preço, data e horário.');
+  if(!client||!Number.isFinite(qty)||qty<1||!date||!time)return toast('Informe cliente, quantidade, data e horário.');
   const when=new Date(date+'T'+time+':00-03:00'),now=Date.now();
-  const body={id:crypto.randomUUID(),client,product_type:'esc',package_kg:null,seller:$('s-seller').value,qty,payment:$('s-payment').value,unit_price:unit,total_value:Number((qty*unit).toFixed(2)),sold_at:when.toISOString(),sold_ms:when.getTime(),source:'manual',status:'active',created_ms:now,updated_ms:now};
+  let body;
+  if(type==='filt'){
+    const kg=Number($('s-package').value);
+    const known=state.filteredClients.find(c=>normalizeName(c.name)===normalizeName(client));
+    let unit=null;
+    if(kg===5)unit=Number((known&&known.price_5kg)||5);
+    else if(known&&Number(known.price_10kg)>0)unit=Number(known.price_10kg);
+    if(!unit)return toast('Cliente de filtrado 10 kg sem preço cadastrado. Cadastre o cliente e o preço no app Filtrado uma vez; depois lançar aqui cai lá automaticamente.');
+    // Um registro só na tabela compartilhada: aparece no Filtrado com valor.
+    // Aqui no Controle o valor nunca é mostrado nem somado.
+    body={id:crypto.randomUUID(),client:known?known.name:client,product_type:'filt',package_kg:kg,seller:$('s-seller').value,qty,payment:$('s-payment').value,unit_price:unit,total_value:Number((qty*unit).toFixed(2)),sold_at:when.toISOString(),sold_ms:when.getTime(),source:'manual',status:'active',created_ms:now,updated_ms:now};
+  }else{
+    const unit=Number($('s-price').value);
+    if(!Number.isFinite(unit)||unit<0)return toast('Informe o preço por saco das escamas.');
+    body={id:crypto.randomUUID(),client,product_type:'esc',package_kg:null,seller:$('s-seller').value,qty,payment:$('s-payment').value,unit_price:unit,total_value:Number((qty*unit).toFixed(2)),sold_at:when.toISOString(),sold_ms:when.getTime(),source:'manual',status:'active',created_ms:now,updated_ms:now};
+  }
   try{
     const db=await sb();
     const {error}=await db.from('gelo_control_sales').insert(body).select('id').single();
     if(error)throw error;
-    closeModal('sale-modal');toast('Venda registrada.');await loadAll();
+    closeModal('sale-modal');
+    toast(type==='filt'?'Filtrado lançado: já está no app Filtrado também.':'Venda registrada.');
+    await loadAll();
   }catch(e){toast('Não foi possível salvar: '+e.message)}
+}
+async function settleSale(id){
+  const sale=state.sales.find(x=>String(x.id)===String(id));
+  if(!sale||isFilt(sale)||sale.payment!=='Fiado')return;
+  const pick=prompt('Recebeu de '+sale.client+' ('+money(sale.total_value)+')? Digite 1 para Dinheiro ou 2 para PIX.');
+  if(pick===null)return;
+  const method=pick.trim()==='1'?'Dinheiro':pick.trim()==='2'?'PIX':'';
+  if(!method)return toast('Digite 1 para Dinheiro ou 2 para PIX.');
+  try{
+    const db=await sb();
+    const {data,error}=await db.from('gelo_control_sales').update({payment:method,updated_ms:Date.now()}).eq('id',id).eq('product_type','esc').eq('payment','Fiado').select('id').maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error('Venda não encontrada ou já baixada.');
+    await loadAll();toast('Fiado baixado como '+method+'.');
+  }catch(e){toast('Erro ao baixar: '+e.message)}
 }
 let savingExpense=false;
 async function saveExpense(){
@@ -645,7 +688,7 @@ async function deleteSale(id){
   if(!confirm('Excluir esta venda do movimento? Ela fica guardada no banco como excluída.'))return;
   try{
     const db=await sb();
-    const {data,error}=await db.from('gelo_control_sales').update({status:'deleted',updated_ms:Date.now()}).eq('id',id).eq('product_type','esc').select('id').maybeSingle();
+    const {data,error}=await db.from('gelo_control_sales').update({status:'deleted',updated_ms:Date.now()}).eq('id',id).select('id').maybeSingle();
     if(error)throw error;
     if(!data)throw new Error('Venda não encontrada ou sem permissão.');
     await loadAll();toast('Venda excluída do movimento.');
@@ -682,7 +725,7 @@ $('e-desc').addEventListener('input',()=>{
  toggleHelperSplit();
 });
 document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{state.period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));renderBook()});
-$('s-type').addEventListener('change',()=>{const filtered=$('s-type').value==='filt';$('s-price').value=filtered?13:7;$('s-package-field').classList.toggle('hidden',!filtered)});
+$('s-type').addEventListener('change',syncSaleType);
 document.querySelectorAll('#view-caderno [data-book]').forEach(card=>{const run=()=>openBookDetail(card.dataset.book);card.addEventListener('click',run);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}})});
 const t=today();$('date-vendas').value=t;$('date-caderno').value=t;$('date-saidas').value=t;$('helpers-month').value=t.slice(0,7);
 
