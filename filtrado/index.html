@@ -503,7 +503,7 @@ img,svg,video{max-width:100%}
   <div class="field"><label for="sale-date">Data</label><input id="sale-date" type="date" required></div>
   <div class="field"><label for="sale-time">Horário</label><input id="sale-time" type="time" required></div>
  </div>
- <div class="notice" id="sale-notice">Preço automático: 5 kg R$ 5,00 · 10 kg R$ 10,00 · 15 kg R$ 13,00. Cliente com preço combinado mantém o preço dele. Você pode ajustar o valor nesta venda.</div>
+ <div class="notice" id="sale-notice">Preço automático: 5 kg R$ 5,00 · 10 kg R$ 10,00 · 15 kg R$ 13,00. Você pode ajustar o valor nesta venda.</div>
  <div class="actions"><button type="button" class="cancel" id="cancel-sale">Cancelar</button><button type="submit" class="primary" id="save-sale">Salvar venda</button></div>
 </form></div>
 <div class="modal-back" id="client-modal"><form class="modal" id="client-form">
@@ -678,7 +678,7 @@ function groupPendingDebts(){
   if(!groups.has(key))groups.set(key,{key,name:canonical,rows:[]});
   groups.get(key).rows.push(s);
  });
- return [...groups.values()].map(g=>({...g,total:sumOutstanding(g.rows),qty:sum(g.rows,'qty')})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ return [...groups.values()].map(g=>{const rows=[...g.rows].sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));const oldest=rows[0]?localDate(rows[0].sold_at):today();const days=Math.max(0,Math.round((new Date(today()+'T12:00:00')-new Date(oldest+'T12:00:00'))/86400000));return {...g,rows,total:sumOutstanding(rows),qty:sum(rows,'qty'),oldest,days}}).sort((a,b)=>b.total-a.total||b.days-a.days||a.name.localeCompare(b.name,'pt-BR'));
 }
 function updatePayLaterCount(){
  const groups=groupPendingDebts();
@@ -691,6 +691,11 @@ function openPayLater(){
  renderPayLaterList();
  $('pay-later-modal').classList.add('show');
 }
+function whatsappDebtLink(g){
+ const lines=g.rows.map(s=>fmtDate(localDate(s.sold_at))+' - '+Number(s.qty)+' saco(s) de '+packageLabel(s)+' - '+money(outstandingAmount(s)));
+ const text='Olá, '+g.name+'! Passando para lembrar do gelo filtrado em aberto: '+money(g.total)+' no total.\n'+lines.join('\n')+'\nQuando puder, me avisa. Obrigado!';
+ return 'https://wa.me/?text='+encodeURIComponent(text);
+}
 function renderPayLaterList(){
  const groups=groupPendingDebts();
  $('pay-later-subtitle').textContent=groups.length+' cliente(s) com saldo pendente';
@@ -698,7 +703,8 @@ function renderPayLaterList(){
   $('pay-later-content').innerHTML='<div class="empty">Nenhum cliente com pagamento pendente.</div>';
   return;
  }
- $('pay-later-content').innerHTML=groups.map(g=>'<div class="debt-client"><div class="debt-client-top"><div><strong>'+safe(g.name)+'</strong><small>'+g.rows.length+' venda(s) pendente(s) · '+g.qty+' saco(s)</small></div><div class="debt-client-total">'+money(g.total)+'</div></div><div class="debt-client-actions"><button type="button" class="ghost" data-debt-client="'+safe(g.key)+'">Ver histórico</button></div></div>').join('');
+ const grandTotal=groups.reduce((sum,g)=>sum+g.total,0);
+ $('pay-later-content').innerHTML='<div class="debt-total" style="margin:0 0 12px"><span>Total em aberto</span><strong>'+money(grandTotal)+'</strong></div>'+groups.map(g=>'<div class="debt-client"><div class="debt-client-top"><div><strong>'+safe(g.name)+'</strong><small>'+g.rows.length+' venda(s) pendente(s) · '+g.qty+' saco(s)<br>Mais antiga: '+fmtDate(g.oldest)+' · há '+g.days+' dia(s)</small></div><div class="debt-client-total">'+money(g.total)+'</div></div><div class="debt-client-actions" style="gap:8px;flex-wrap:wrap"><a class="ghost" style="text-decoration:none" target="_blank" rel="noopener" href="'+whatsappDebtLink(g)+'">Cobrar no WhatsApp</a><button type="button" class="ghost" data-debt-client="'+safe(g.key)+'">Recebi / ver vendas</button></div></div>').join('');
  $('pay-later-content').querySelectorAll('[data-debt-client]').forEach(b=>b.addEventListener('click',()=>renderPayLaterClient(b.dataset.debtClient)));
 }
 function renderPayLaterClient(key){
@@ -722,13 +728,13 @@ function renderPayLaterClient(key){
   return '<label class="debt-day-card"><div class="debt-day-select"><input type="checkbox" data-debt-day="'+d.day+'"><div><strong>'+fmtDate(d.day)+'</strong><small>'+d.rows.length+' venda(s) · '+d.qty+' saco(s)</small></div><strong class="debt-day-total">'+money(d.total)+'</strong></div><div class="debt-day-sales">'+sales+'</div></label>';
  }).join('');
  $('pay-later-content').innerHTML=
-  '<button type="button" class="ghost small" id="back-debt-list">← Voltar aos clientes</button>'+
+  '<button type="button" class="ghost small" id="back-debt-list">← Voltar aos clientes</button> <a class="ghost small" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="'+whatsappDebtLink(group)+'">Cobrar no WhatsApp</a>'+
   '<p class="debt-select-help">Marque os dias que o cliente pagou. Você também pode informar um valor parcial; se não marcar dias, o pagamento será abatido das dívidas mais antigas primeiro.</p>'+
   lines+
   '<div id="selected-debt-summary" class="debt-total"><span>Nenhum dia selecionado</span><strong>R$ 0,00</strong></div>'+
   '<div class="debt-payment-controls"><div class="field"><label for="debt-payment-amount">Valor recebido (R$)</label><input id="debt-payment-amount" type="number" min="0.01" step="0.01" placeholder="Ex.: 30,00"></div><div class="field"><label for="debt-payment-method">Recebido em</label><select id="debt-payment-method"><option>Dinheiro</option><option>PIX</option></select></div></div>'+
-  '<button type="button" class="primary" id="settle-partial" style="width:100%;margin-top:10px;min-height:52px">Registrar pagamento parcial</button>'+
-  '<button type="button" class="ghost" id="settle-selected-days" disabled style="width:100%;margin-top:9px;min-height:50px">Quitar dias selecionados</button>'+
+  '<button type="button" class="primary" id="settle-partial" style="width:100%;margin-top:10px;min-height:52px">Recebi (pagamento parcial)</button>'+
+  '<button type="button" class="ghost" id="settle-selected-days" disabled style="width:100%;margin-top:9px;min-height:50px">Recebi os dias selecionados</button>'+
   '<button type="button" class="ghost" id="settle-client" style="width:100%;margin-top:9px;min-height:50px">Quitar todo o saldo · '+money(group.total)+'</button>'+
   '<div class="notice">O valor recebido será abatido das vendas pendentes. Se pagar só parte, o saldo restante continua aqui. As vendas originais não são apagadas.</div>';
  $('back-debt-list').addEventListener('click',renderPayLaterList);
@@ -1111,8 +1117,10 @@ function openEdit(id){
 function closeSale(){$('sale-modal').classList.remove('show');editingId=null}
 function applyPrice(){
  const c=clients.find(x=>x.name===$('sale-client').value);
- const kg=Number($('sale-size').value);const individual=kg===10&&c&&Number(c.price_10kg)>0&&Number(c.price_10kg)!==10?Number(c.price_10kg):null;$('sale-price').value=String(individual||DEFAULT_PRICES[kg]||10);
- $('sale-notice').textContent='Preço automático: 5 kg R$ 5,00 · 10 kg R$ 10,00 · 15 kg R$ 13,00. Cliente com preço combinado mantém o preço dele. Você pode ajustar o valor nesta venda.';
+ const kg=Number($('sale-size').value);const individual=kg===10&&c&&Number(c.price_10kg)>0&&Number(c.price_10kg)!==10?Number(c.price_10kg):null;
+ $('sale-price').value=String(DEFAULT_PRICES[kg]||10);
+ $('sale-notice').innerHTML='Preço automático: 5 kg R$ 5,00 · 10 kg R$ 10,00 · 15 kg R$ 13,00. Você pode ajustar o valor nesta venda.'+(individual?' <strong>Aviso: '+safe(c.name)+' tem preço combinado de '+money(individual)+' no saco de 10 kg.</strong> <button type="button" class="ghost small" id="use-combined-price">Usar '+money(individual)+'</button>':'');
+ const combinedButton=$('use-combined-price');if(combinedButton)combinedButton.addEventListener('click',()=>{$('sale-price').value=String(individual)});
 }
 $('sale-client').addEventListener('change',applyPrice);$('sale-size').addEventListener('change',applyPrice);
 $('new-sale').addEventListener('click',openNew);$('cancel-sale').addEventListener('click',closeSale);
