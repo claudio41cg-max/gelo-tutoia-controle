@@ -351,3 +351,7 @@ Erro ao salvar filtrado de 15 kg: a regra `gelo_control_sales_package_kg_check` 
 ## Clientes do dia dentro de Registrar venda (18/12/2026)
 
 A pedido do Claudio, o painel "Clientes do dia — lançar em dois toques" saiu da tela inicial do Filtrado (ficava feio na frente) e foi para dentro da janela "Registrar venda de filtrado", mantendo o funcionamento: tocar no cliente preenche tamanho, preço, quantidade provável, pagamento e vendedor, e nada é lançado sem salvar. A tela inicial voltou a ser limpa. No Meu Controle, o "Filtrado rápido — clientes do dia" já ficava dentro do registro de venda, só quantidade/tamanho sem valor, e foi mantido. Cache renovado: Filtrado v27, Meu Controle v11. Fechar e abrir os apps nos dois telefones para receber.
+
+## Vendas por cliente por semana ou mês (18/12/2026)
+
+A pedido do Claudio, "Vendas por cliente" nos Relatórios do Filtrado virou um botão: tocar abre as opções "Mês até o momento" (mês inteiro do mês selecionado nos Relatórios, padrão ao abrir, ranking como antes) e Semana 1 (dias 1–7), Semana 2 (8–14), Semana 3 (15–21), Semana 4 (22–28) e Semana 5 (29 até o fim do mês), com as datas ao lado de cada opção. Escolhendo uma semana, o ranking (cliente, sacos, total) mostra somente as vendas daquela semana. Semana que ainda não começou no mês atual aparece desabilitada com aviso "Ainda não começou". O restante dos Relatórios não mudou. Cache renovado: Filtrado v28. Fechar e abrir os apps nos dois telefones para receber.
