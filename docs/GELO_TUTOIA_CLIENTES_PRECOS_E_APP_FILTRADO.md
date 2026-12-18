@@ -343,3 +343,7 @@ Ao tocar/escolher o cliente, o formulário já vem preenchido; nada é salvo sem
 | Sou Joy | 10 kg | R$ 10,00 | 2 | Pagar depois | Junior |
 
 Kim e Alex Baiano não têm padrão fixo de quantidade. Para clientes sem padrão da lista, o app preenche pela última venda daquele cliente (tamanho, quantidade, pagamento e vendedor), sempre editável antes de salvar. No Meu Controle, os mesmos botões rápidos preenchem só quantidade/tamanho/pagamento/vendedor, sem mostrar valor do filtrado.
+
+## Correção saco de 15 kg no banco (18/12/2026)
+
+Erro ao salvar filtrado de 15 kg: a regra `gelo_control_sales_package_kg_check` do banco ainda só aceitava os tamanhos antigos. Migration preparada em `migration/supabase/003_filtrado_15kg.sql`: amplia a regra para `package_kg` nulo ou 5, 10, 15, sem alterar vendas existentes. Aplicar no SQL Editor do Supabase e depois testar lançar 15 kg nos dois telefones. Mensagem de erro ao salvar simplificada nos dois apps, sem texto técnico de banco.

@@ -657,7 +657,7 @@ async function saveSale(){
     closeModal('sale-modal');
     toast(type==='filt'?'Filtrado lançado: já está no app Filtrado também.':'Venda registrada.');
     await loadAll();
-  }catch(e){toast('Não foi possível salvar: '+e.message)}
+  }catch(e){console.error(e);toast('Não foi possível salvar a venda. Confira a internet e tente de novo. Se continuar, avise o Claudio.')}
 }
 async function settleSale(id){
   const sale=state.sales.find(x=>String(x.id)===String(id));
