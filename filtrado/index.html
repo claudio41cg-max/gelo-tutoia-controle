@@ -1177,7 +1177,7 @@ $('sale-form').addEventListener('submit',async e=>{
   else{body.id=crypto.randomUUID();body.source='manual';body.status='active';body.created_ms=Date.now();result=await supabase.from('gelo_control_sales').insert(body).select('id').single()}
   if(result.error)throw result.error;if(!result.data)throw new Error('Venda não encontrada ou sem permissão para alterar.');
   closeSale();notify(editingId?'Venda corrigida.':'Venda registrada.');await loadAll();
- }catch(err){notify('Não foi possível salvar: '+err.message)}finally{btn.disabled=false}
+ }catch(err){console.error(err);notify('Não foi possível salvar a venda. Confira a internet e tente de novo. Se continuar, avise o Claudio.')}finally{btn.disabled=false}
 });
 async function deleteSale(id){
  const s=sales.find(x=>x.id===id);if(!s)return;
