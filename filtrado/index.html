@@ -334,6 +334,16 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .report-clients-panel .panel-head{align-items:center}
 .report-clients-panel .panel-head strong{display:block}
 .report-clients-panel .panel-head small{display:block;margin-top:3px}
+.report-clients-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.report-clients-toggle .report-clients-chevron{font-size:20px;line-height:1;color:var(--muted);transition:transform .15s ease}
+.report-clients-toggle[aria-expanded="true"] .report-clients-chevron{transform:rotate(180deg)}
+.report-clients-periods{display:flex;flex-direction:column;gap:8px;padding:0 14px 14px}
+.report-clients-periods.hidden{display:none}
+.report-clients-period{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.report-clients-period strong{display:block;font-size:14px}
+.report-clients-period small{display:block;margin-top:2px;color:var(--muted)}
+.report-clients-period.active{background:#eaf5f1;border-color:#65b5a4;box-shadow:inset 0 0 0 1px #65b5a4}
+.report-clients-period:disabled{opacity:.45;cursor:not-allowed}
 .report-week-back{z-index:30}
 .report-week-modal{width:min(480px,100%);padding:17px;max-height:min(78vh,650px);border-radius:19px}
 .report-week-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:13px}
@@ -487,7 +497,7 @@ img,svg,video{max-width:100%}
     </button>
    </div>
    <div id="report-unassigned" class="notice report-unassigned">Vendas sem vendedor identificado: 0 · R$ 0,00</div>
-   <div class="panel report-clients-panel"><div class="panel-head"><div><strong>Vendas por cliente</strong><small>Ranking do período selecionado</small></div></div><div class="table-wrap report-clients-table-wrap"><table class="report-clients-table"><colgroup><col class="report-col-client"><col class="report-col-sacks"><col class="report-col-total"></colgroup><thead><tr><th>Cliente</th><th>Sacos</th><th>Total</th></tr></thead><tbody id="report-clients"></tbody></table></div></div>
+   <div class="panel report-clients-panel"><div class="panel-head"><button type="button" class="report-clients-toggle" id="report-clients-toggle" aria-expanded="false" aria-controls="report-clients-periods"><span><strong>Vendas por cliente</strong><small id="report-clients-subtitle">Mês até o momento · toque para escolher a semana</small></span><span class="report-clients-chevron" aria-hidden="true">⌄</span></button></div><div class="report-clients-periods hidden" id="report-clients-periods"></div><div class="table-wrap report-clients-table-wrap"><table class="report-clients-table"><colgroup><col class="report-col-client"><col class="report-col-sacks"><col class="report-col-total"></colgroup><thead><tr><th>Cliente</th><th>Sacos</th><th>Total</th></tr></thead><tbody id="report-clients"></tbody></table></div></div>
   </section>
  </main>
 </div>
@@ -1038,6 +1048,48 @@ function renderMonthlyGross(){
  const splitUnknown=sum(rows.filter(s=>s.seller!=='Dinho'&&s.seller!=='Junior'),'total_value');
  $('report-monthly-split').innerHTML='<span>Claudio (Dinho): <b>'+money(splitDinho)+'</b></span><span>Júnior: <b>'+money(splitJunior)+'</b></span>'+(splitUnknown>0?'<span>Sem identificação: <b>'+money(splitUnknown)+'</b></span>':'')+'<span>'+sum(rows,'qty')+' sacos: '+sizeBreakdownText(rows)+'</span>';
 }
+// Ranking "Vendas por cliente": mês inteiro (padrão) ou semana fixa por dias do mês.
+let reportClientsPeriod='month';
+function reportClientsMonthKey(){
+ const from=$('report-from').value;
+ return (from&&/^\d{4}-\d{2}/.test(from)?from:today()).slice(0,7);
+}
+function reportClientsRanges(monthKey){
+ const [year,month]=monthKey.split('-').map(Number);
+ const lastDay=new Date(year,month,0).getDate();
+ const pad=n=>String(n).padStart(2,'0');
+ const ranges=[{id:'month',label:'Mês até o momento',start:monthKey+'-01',end:monthKey+'-'+pad(lastDay),dates:'1 a '+lastDay+' de '+historyMonthText(monthKey).split(' de ')[0]}];
+ for(let week=1;week<=5;week++){
+  const startDay=(week-1)*7+1;
+  if(startDay>lastDay)break;
+  const endDay=Math.min(week*7,lastDay);
+  ranges.push({id:'week-'+week,label:'Semana '+week,start:monthKey+'-'+pad(startDay),end:monthKey+'-'+pad(endDay),dates:startDay+' a '+endDay});
+ }
+ return ranges;
+}
+function renderReportClients(){
+ const monthKey=reportClientsMonthKey();
+ const ranges=reportClientsRanges(monthKey);
+ const isCurrentMonth=monthKey===today().slice(0,7);
+ let chosen=ranges.find(r=>r.id===reportClientsPeriod)||ranges[0];
+ if(isCurrentMonth&&chosen.id!=='month'&&chosen.start>today())chosen=ranges[0];
+ reportClientsPeriod=chosen.id;
+ $('report-clients-subtitle').textContent=(chosen.id==='month'?'Mês até o momento':chosen.label+' · '+chosen.dates)+' · toque para escolher a semana';
+ $('report-clients-periods').innerHTML=ranges.map(r=>{
+  const notStarted=isCurrentMonth&&r.id!=='month'&&r.start>today();
+  const active=r.id===chosen.id;
+  return '<button type="button" class="report-clients-period'+(active?' active':'')+'" data-report-clients-period="'+r.id+'"'+(notStarted?' disabled':'')+'><span><strong>'+r.label+'</strong><small>'+(notStarted?'Ainda não começou · ':'')+r.dates+'</small></span><span>'+(active?'✓':'')+'</span></button>';
+ }).join('');
+ $('report-clients-periods').querySelectorAll('[data-report-clients-period]').forEach(button=>button.addEventListener('click',()=>{
+  reportClientsPeriod=button.dataset.reportClientsPeriod;
+  $('report-clients-periods').classList.add('hidden');
+  $('report-clients-toggle').setAttribute('aria-expanded','false');
+  renderReportClients();
+ }));
+ const rows=filteredRows().filter(s=>{const d=localDate(s.sold_at);return d>=chosen.start&&d<=chosen.end});
+ const byClient=new Map();rows.forEach(s=>{const x=byClient.get(s.client)||{qty:0,total:0};x.qty+=Number(s.qty);x.total+=Number(s.total_value);byClient.set(s.client,x)});
+ $('report-clients').innerHTML=[...byClient.entries()].sort((a,b)=>b[1].total-a[1].total).map(([n,x])=>'<tr><td>'+safe(n)+'</td><td>'+x.qty+'</td><td>'+money(x.total)+'</td></tr>').join('')||'<tr><td colspan="3">Sem vendas neste período.</td></tr>';
+}
 function renderReport(){
  const from=$('report-from').value,to=$('report-to').value;
  const rows=reportRows();
@@ -1045,8 +1097,7 @@ function renderReport(){
  $('report-total').textContent=money(sum(rows,'total_value'));$('report-qty').textContent=sum(rows,'qty')+' sacos';$('report-qty-sub').textContent=sizeBreakdownText(rows);
  $('report-paid').textContent=money(sum(rows.filter(s=>s.payment==='Dinheiro'||s.payment==='PIX'),'total_value')+sum(receipts,'amount'));
  $('report-credit').textContent=money(sumOutstanding(rows.filter(isPendingDebt)));
- const byClient=new Map();rows.forEach(s=>{const x=byClient.get(s.client)||{qty:0,total:0};x.qty+=Number(s.qty);x.total+=Number(s.total_value);byClient.set(s.client,x)});
- $('report-clients').innerHTML=[...byClient.entries()].sort((a,b)=>b[1].total-a[1].total).map(([n,x])=>'<tr><td>'+safe(n)+'</td><td>'+x.qty+'</td><td>'+money(x.total)+'</td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';
+ renderReportClients();
  const dinho=rows.filter(s=>s.seller==='Dinho'),junior=rows.filter(s=>s.seller==='Junior'),unknown=rows.filter(s=>!s.seller);
  $('report-dinho').textContent=money(sum(dinho,'total_value'));
  $('report-junior').textContent=money(sum(junior,'total_value'));
@@ -1096,6 +1147,11 @@ document.querySelectorAll('[data-seller-report]').forEach(card=>{
 });
 $('close-seller-report').addEventListener('click',closeSellerReport);
 $('seller-report-modal').addEventListener('click',e=>{if(e.target===$('seller-report-modal'))closeSellerReport()});
+$('report-clients-toggle').addEventListener('click',()=>{
+ const periods=$('report-clients-periods');
+ const open=periods.classList.toggle('hidden')===false;
+ $('report-clients-toggle').setAttribute('aria-expanded',String(open));
+});
 $('report-from').addEventListener('change',()=>{populateReportWeeks();renderReport()});
 $('report-to').addEventListener('change',renderReport);
 $('report-week-trigger').addEventListener('click',openReportWeekPicker);
