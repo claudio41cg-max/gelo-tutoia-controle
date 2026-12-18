@@ -231,7 +231,7 @@ img,svg,video{max-width:100%}
     <div class="actions"><button type="button" class="cancel" onclick="closeModal('detail-modal')">Fechar</button></div>
   </div>
 </div>
-<div class="modal-back" id="sale-modal"><div class="modal"><h3>Registrar venda</h3><div class="modal-grid">
+<div class="modal-back" id="sale-modal"><div class="modal"><h3>Registrar venda</h3><div class="field full" style="margin-bottom:12px"><label>Filtrado rápido — clientes do dia (só quantidade)</label><div id="quick-filtered-list" style="display:flex;gap:8px;flex-wrap:wrap"></div></div><div class="modal-grid">
   <div class="field full"><label>Cliente</label><input id="s-client" placeholder="Nome do cliente"></div>
   <div class="field"><label>Tipo de gelo</label><select id="s-type"><option value="esc">Escamas</option><option value="filt">Filtrado (só quantidade)</option></select></div>
   <div class="field hidden" id="s-package-field"><label>Tamanho do saco (filtrado)</label><select id="s-package"><option value="10">Filtrado 10 kg</option><option value="5">Filtrado 5 kg</option><option value="15">Filtrado 15 kg</option></select></div>
@@ -264,7 +264,33 @@ let state={sales:[],expenses:[],period:'day',filteredClients:[]};
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
 function closeModal(id){$(id).classList.remove('show')}
 function syncSaleType(){const f=$('s-type').value==='filt';$('s-package-field').classList.toggle('hidden',!f);$('s-price-field').classList.toggle('hidden',f);$('s-filt-note').classList.toggle('hidden',!f)}
-function openSale(payment){$('s-client').value='';$('s-qty').value=1;$('s-type').value='esc';$('s-package').value='10';$('s-payment').value=payment||'Dinheiro';$('s-seller').value='Dinho';$('s-price').value=7;$('s-date').value=$('date-vendas').value||today();$('s-time').value=nowTime();syncSaleType();$('sale-modal').classList.add('show')}
+
+const FILTERED_PRESETS=[
+ {names:['Marcelo'],kg:15,price:13,qty:2,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Caldo da Praça','Caldo de Cana da Praça'],kg:15,price:13,qty:1,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Caldo The Best','The Best','Debest'],kg:15,price:13,qty:1,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Marcelo Cosmos'],kg:15,price:13,qty:1,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Tia'],kg:15,price:13,qty:1,payment:'Dinheiro',seller:'Dinho'},
+ {names:['Sr. Gilson','Sr Gilson','Seu Gilson'],kg:15,price:13,qty:2,payment:'Fiado',seller:'Dinho'},
+ {names:['Católica','Católico','Catolica','Catolico'],kg:15,price:13,qty:1,payment:'Fiado',seller:'Junior'},
+ {names:['Sou Joy','Soi Joy'],kg:10,price:10,qty:2,payment:'Fiado',seller:'Junior'}
+];
+const normalizePresetName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function renderQuickFiltered(){
+ const list=$('quick-filtered-list');if(!list)return;
+ const available=FILTERED_PRESETS.map(p=>({preset:p,client:(state.filteredClients||[]).find(c=>p.names.some(n=>normalizePresetName(n)===normalizePresetName(c.name)))})).filter(x=>x.client);
+ list.innerHTML=available.map(x=>'<button type="button" class="ghost" data-quick-filtered="'+x.client.name.replace(/"/g,'&quot;')+'">'+x.client.name+' · '+x.preset.qty+'×'+x.preset.kg+'kg</button>').join('');
+ list.querySelectorAll('[data-quick-filtered]').forEach(b=>b.onclick=()=>applyFilteredPreset(b.dataset.quickFiltered));
+}
+function applyFilteredPreset(clientName){
+ const preset=FILTERED_PRESETS.find(p=>p.names.some(n=>normalizePresetName(n)===normalizePresetName(clientName)));
+ if(!preset)return;
+ $('s-client').value=clientName;$('s-type').value='filt';$('s-package').value=String(preset.kg);
+ $('s-qty').value=preset.qty;$('s-payment').value=preset.payment;$('s-seller').value=preset.seller;
+ $('s-client').dataset.presetPrice=String(preset.price);
+ syncSaleType();toast('Padrão de '+clientName+' preenchido. Confira a quantidade e salve.');
+}
+function openSale(payment){renderQuickFiltered();delete $('s-client').dataset.presetPrice;$('s-client').value='';$('s-qty').value=1;$('s-type').value='esc';$('s-package').value='10';$('s-payment').value=payment||'Dinheiro';$('s-seller').value='Dinho';$('s-price').value=7;$('s-date').value=$('date-vendas').value||today();$('s-time').value=nowTime();syncSaleType();$('sale-modal').classList.add('show')}
 function openExpense(){$('e-category').value='pessoal';$('e-helper-field').classList.add('hidden');$('e-helper').value='';$('helper-split').classList.add('hidden');$('e-tafarel').value='';$('e-maira').value='';$('e-desc').value='';$('e-amount').value='';$('e-date').value=$('date-saidas').value||today();$('e-time').value=nowTime();$('expense-modal').classList.add('show')}
 
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -614,9 +640,8 @@ async function saveSale(){
     const known=state.filteredClients.find(c=>normalizeName(c.name)===normalizeName(client));
     let unit=null;
     const defaults={5:5,10:10,15:13};
-    if(kg===5)unit=Number((known&&known.price_5kg)||5);
-    else if(kg===10&&known&&Number(known.price_10kg)>0)unit=Number(known.price_10kg);
-    else unit=defaults[kg]||10;
+    const presetPrice=Number($('s-client').dataset.presetPrice);
+    unit=Number.isFinite(presetPrice)&&presetPrice>0?presetPrice:(defaults[kg]||10);
     // Um registro só na tabela compartilhada: aparece no Filtrado com valor.
     // Aqui no Controle o valor nunca é mostrado nem somado.
     body={id:crypto.randomUUID(),client:known?known.name:client,product_type:'filt',package_kg:kg,seller:$('s-seller').value,qty,payment:$('s-payment').value,unit_price:unit,total_value:Number((qty*unit).toFixed(2)),sold_at:when.toISOString(),sold_ms:when.getTime(),source:'manual',status:'active',created_ms:now,updated_ms:now};
@@ -727,7 +752,9 @@ $('e-desc').addEventListener('input',()=>{
  toggleHelperSplit();
 });
 document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{state.period=b.dataset.period;document.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('active',x===b));renderBook()});
-$('s-type').addEventListener('change',syncSaleType);
+$('s-type').addEventListener('change',()=>{delete $('s-client').dataset.presetPrice;syncSaleType()});
+$('s-package').addEventListener('change',()=>delete $('s-client').dataset.presetPrice);
+$('s-client').addEventListener('input',()=>delete $('s-client').dataset.presetPrice);
 document.querySelectorAll('#view-caderno [data-book]').forEach(card=>{const run=()=>openBookDetail(card.dataset.book);card.addEventListener('click',run);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}})});
 const t=today();$('date-vendas').value=t;$('date-caderno').value=t;$('date-saidas').value=t;$('helpers-month').value=t.slice(0,7);
 
