@@ -346,4 +346,8 @@ Kim e Alex Baiano não têm padrão fixo de quantidade. Para clientes sem padrã
 
 ## Correção saco de 15 kg no banco (18/12/2026)
 
-Erro ao salvar filtrado de 15 kg: a regra `gelo_control_sales_package_kg_check` do banco ainda só aceitava os tamanhos antigos. Migration preparada em `migration/supabase/003_filtrado_15kg.sql`: amplia a regra para `package_kg` nulo ou 5, 10, 15, sem alterar vendas existentes. Aplicar no SQL Editor do Supabase e depois testar lançar 15 kg nos dois telefones. Mensagem de erro ao salvar simplificada nos dois apps, sem texto técnico de banco.
+Erro ao salvar filtrado de 15 kg: a regra `gelo_control_sales_package_kg_check` do banco ainda só aceitava os tamanhos antigos. Migration em `migration/supabase/003_filtrado_15kg.sql`: amplia a regra para `package_kg` nulo ou 5, 10, 15, sem alterar vendas existentes. Aplicar no SQL Editor do Supabase e testar lançar 15 kg nos dois telefones. Mensagem de erro ao salvar simplificada nos dois apps.
+
+## Clientes do dia dentro de Registrar venda (18/12/2026)
+
+A pedido do Claudio, o painel "Clientes do dia — lançar em dois toques" saiu da tela inicial do Filtrado (ficava feio na frente) e foi para dentro da janela "Registrar venda de filtrado", mantendo o funcionamento: tocar no cliente preenche tamanho, preço, quantidade provável, pagamento e vendedor, e nada é lançado sem salvar. A tela inicial voltou a ser limpa. No Meu Controle, o "Filtrado rápido — clientes do dia" já ficava dentro do registro de venda, só quantidade/tamanho sem valor, e foi mantido. Cache renovado: Filtrado v27, Meu Controle v11. Fechar e abrir os apps nos dois telefones para receber.
