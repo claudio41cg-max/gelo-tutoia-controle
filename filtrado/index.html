@@ -301,6 +301,23 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .monthly-gross-top{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0}
 .monthly-gross-split{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;border-top:1px solid rgba(255,255,255,.28);font-size:12.5px;color:#eafff8}
 .monthly-gross-split b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.report-seller-cards .monthly-sacks{grid-column:1/-1;min-height:68px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;background:#dd7a1f;border-color:#c96812;box-shadow:0 5px 14px rgba(221,122,31,.22)}
+.monthly-sacks:active{background:#bd6312;box-shadow:0 3px 10px rgba(221,122,31,.25)}
+.monthly-sacks-top{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0}
+.monthly-sacks .month-label{display:block;margin-top:3px;font-size:12px;line-height:1.25}
+.monthly-sacks strong{flex-shrink:0;margin:0 0 0 auto;font-size:clamp(17px,5vw,21px);font-variant-numeric:tabular-nums;text-align:right}
+.monthly-sacks-split{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;border-top:1px solid rgba(255,255,255,.35);font-size:12.5px;color:#fff7ed}
+.monthly-sacks-hint{font-size:11px;color:#fff;opacity:.9}
+.sacks-breakdown{background:#fff3e4;border:1px solid #f2cf9f;border-radius:12px;padding:12px 13px;margin-bottom:8px}
+.sacks-breakdown .sacks-total{display:flex;justify-content:space-between;gap:10px;padding-bottom:9px;margin-bottom:6px;border-bottom:1px solid #f2cf9f}
+.sacks-breakdown .sacks-total strong{font-size:18px;white-space:nowrap}
+.sacks-size-row{padding:9px 0;border-bottom:1px solid #f6dfc2}
+.sacks-size-row:last-child{border-bottom:0}
+.sacks-size-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sacks-size-head strong{font-size:16px;white-space:nowrap}
+.sacks-size-row small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.45}
+.sacks-bar{height:8px;border-radius:99px;background:#f3ddc0;overflow:hidden;margin-top:7px}
+.sacks-bar i{display:block;height:100%;border-radius:99px;background:#dd7a1f}
 .report-unassigned{margin:0 0 14px;padding:12px 14px;line-height:1.5}
 .report-clients-panel{margin-top:0}
 .report-clients-table-wrap{width:100%;overflow-x:hidden}
@@ -495,6 +512,12 @@ img,svg,video{max-width:100%}
       <strong id="report-monthly-gross">R$ 0,00</strong></span>
       <span class="monthly-gross-split" id="report-monthly-split"></span>
     </button>
+    <button type="button" class="card seller-report-card monthly-sacks" id="monthly-sacks" aria-haspopup="dialog" aria-controls="seller-report-modal" aria-label="Ver contabilidade detalhada dos sacos do mês">
+      <span class="monthly-sacks-top"><span><small>SACOS DO MÊS</small><span class="month-label" id="sacks-month-label"></span></span>
+      <strong id="report-monthly-sacks">0 sacos</strong></span>
+      <span class="monthly-sacks-split" id="report-monthly-sacks-split"></span>
+      <span class="monthly-sacks-hint">Toque para ver bem explicadinho por tamanho ›</span>
+    </button>
    </div>
    <div id="report-unassigned" class="notice report-unassigned">Vendas sem vendedor identificado: 0 · R$ 0,00</div>
    <div class="panel report-clients-panel"><div class="panel-head"><button type="button" class="report-clients-toggle" id="report-clients-toggle" aria-expanded="false" aria-controls="report-clients-periods"><span><strong>Vendas por cliente</strong><small id="report-clients-subtitle">Mês até o momento · toque para escolher a semana</small></span><span class="report-clients-chevron" aria-hidden="true">⌄</span></button></div><div class="report-clients-periods hidden" id="report-clients-periods"></div><div class="table-wrap report-clients-table-wrap"><table class="report-clients-table"><colgroup><col class="report-col-client"><col class="report-col-sacks"><col class="report-col-total"></colgroup><thead><tr><th>Cliente</th><th>Sacos</th><th>Total</th></tr></thead><tbody id="report-clients"></tbody></table></div></div>
@@ -570,6 +593,7 @@ const localDate = iso => saleDateFormat.format(new Date(iso));
 const localTime = iso => new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso));
 const parseLocal = (date,time) => new Date(date+'T'+time+':00-03:00');
 const sum = (rows,key) => rows.reduce((a,x)=>a+Number(x[key]||0),0);
+const fmtQty = v => Number(v||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
 const safe = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentUser=null, sales=[], clients=[], settlements=new Map(), debtReceipts=[], receiptTotals=new Map(), editingId=null, editingClientId=null, toastTimer=null, realtime=null, selectedDebtDays=new Set();
 function notify(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}
@@ -829,7 +853,7 @@ function normalizeClientKey(name){return String(name||'').normalize('NFD').repla
 function packageLabel(s){return s.package_kg?Number(s.package_kg)+' kg':(Number(s.unit_price)===5?'5 kg':'Peso não definido')}
 const DEFAULT_PRICES={5:5,10:10,15:13};
 function sizeBreakdown(rows){const b={5:0,10:0,15:0,other:0};rows.forEach(x=>{const kg=Number(x.package_kg)||(Number(x.unit_price)===5?5:0);if(b[kg]!==undefined)b[kg]+=Number(x.qty||0);else b.other+=Number(x.qty||0)});return b}
-function sizeBreakdownText(rows){const b=sizeBreakdown(rows);let t=b[5]+' de 5 kg · '+b[10]+' de 10 kg · '+b[15]+' de 15 kg';if(b.other>0)t+=' · '+b.other+' sem tamanho';return t}
+function sizeBreakdownText(rows){const b=sizeBreakdown(rows);let t=fmtQty(b[5])+' de 5 kg · '+fmtQty(b[10])+' de 10 kg · '+fmtQty(b[15])+' de 15 kg';if(b.other>0)t+=' · '+fmtQty(b.other)+' sem tamanho';return t}
 function saleRow(s,withDate){
  const date=withDate?'<td>'+fmtDate(localDate(s.sold_at))+'</td>':'';
  const balance=outstandingAmount(s),paid=receivedAmount(s),deferred=isDeferredPayment(s.payment);
@@ -946,7 +970,7 @@ function renderHistory(){
  const splitDinho=sum(grossRows.filter(s=>s.seller==='Dinho'),'total_value');
  const splitJunior=sum(grossRows.filter(s=>s.seller==='Junior'),'total_value');
  const splitUnknown=sum(grossRows.filter(s=>s.seller!=='Dinho'&&s.seller!=='Junior'),'total_value');
- $('history-month-split').innerHTML='<span>Claudio (Dinho): <b>'+money(splitDinho)+'</b></span><span>Júnior: <b>'+money(splitJunior)+'</b></span>'+(splitUnknown>0?'<span>Sem identificação: <b>'+money(splitUnknown)+'</b></span>':'');
+ $('history-month-split').innerHTML='<span>Dinho: <b>'+money(splitDinho)+'</b></span><span>Júnior: <b>'+money(splitJunior)+'</b></span>'+(splitUnknown>0?'<span>Sem identificação: <b>'+money(splitUnknown)+'</b></span>':'');
  $('history-days-list').querySelectorAll('[data-history-day]').forEach(button=>button.addEventListener('click',()=>{
   selectedHistoryDay=button.dataset.historyDay;
   renderHistory();
@@ -1046,7 +1070,10 @@ function renderMonthlyGross(){
  const splitDinho=sum(rows.filter(s=>s.seller==='Dinho'),'total_value');
  const splitJunior=sum(rows.filter(s=>s.seller==='Junior'),'total_value');
  const splitUnknown=sum(rows.filter(s=>s.seller!=='Dinho'&&s.seller!=='Junior'),'total_value');
- $('report-monthly-split').innerHTML='<span>Claudio (Dinho): <b>'+money(splitDinho)+'</b></span><span>Júnior: <b>'+money(splitJunior)+'</b></span>'+(splitUnknown>0?'<span>Sem identificação: <b>'+money(splitUnknown)+'</b></span>':'')+'<span>'+sum(rows,'qty')+' sacos: '+sizeBreakdownText(rows)+'</span>';
+ $('report-monthly-split').innerHTML='<span>Dinho: <b>'+money(splitDinho)+'</b></span><span>Júnior: <b>'+money(splitJunior)+'</b></span>'+(splitUnknown>0?'<span>Sem identificação: <b>'+money(splitUnknown)+'</b></span>':'');
+ $('sacks-month-label').textContent=label;
+ $('report-monthly-sacks').textContent=fmtQty(sum(rows,'qty'))+' sacos';
+ $('report-monthly-sacks-split').textContent=sizeBreakdownText(rows);
 }
 // Ranking "Vendas por cliente": mês inteiro (padrão) ou semana fixa por dias do mês.
 let reportClientsPeriod='month';
@@ -1120,6 +1147,29 @@ function openMonthlyGross(){
   '<div><span>'+safe(name)+'</span><strong>'+money(value)+'</strong></div>').join('')+'</div>';
  showSalesDetail(rows,'Total bruto do mês',label,'Nenhuma venda neste mês.',breakdown);
 }
+function openMonthlySacks(){
+ const {label,rows}=monthlySales();
+ const b=sizeBreakdown(rows),total=sum(rows,'qty');
+ const totalKg=b[5]*5+b[10]*10+b[15]*15;
+ const pct=v=>total>0?(v/total*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'0%';
+ const sellerQty=(kg,seller)=>rows.filter(x=>{const k=Number(x.package_kg)||(Number(x.unit_price)===5?5:0);return k===kg&&(seller?x.seller===seller:x.seller!=='Dinho'&&x.seller!=='Junior')}).reduce((a,x)=>a+Number(x.qty||0),0);
+ const sizeRow=kg=>{
+  const qty=b[kg],kgTotal=qty*kg;
+  const bySeller='Dinho: '+fmtQty(sellerQty(kg,'Dinho'))+' saco(s) · Júnior: '+fmtQty(sellerQty(kg,'Junior'))+' saco(s)'+(sellerQty(kg,null)>0?' · Sem identificação: '+fmtQty(sellerQty(kg,null))+' saco(s)':'');
+  return '<div class="sacks-size-row"><div class="sacks-size-head"><span><b>Saco de '+kg+' kg</b></span><strong>'+fmtQty(qty)+' saco(s)</strong></div><small>'+fmtQty(qty)+' × '+kg+' kg = <b>'+fmtQty(kgTotal)+' kg de gelo</b> · '+pct(qty)+' de todos os sacos do mês</small><small>'+bySeller+'</small><div class="sacks-bar" aria-hidden="true"><i style="width:'+(total>0?Math.min(100,qty/total*100):0)+'%"></i></div></div>';
+ };
+ let detail='<div class="sacks-breakdown"><div class="sacks-total"><span><b>Total de sacos vendidos</b><small style="display:block;color:var(--muted);margin-top:3px">Somando 5 kg, 10 kg e 15 kg</small></span><strong>'+fmtQty(total)+' sacos</strong></div>'
+  +sizeRow(5)+sizeRow(10)+sizeRow(15)
+  +(b.other>0?'<div class="sacks-size-row"><div class="sacks-size-head"><span><b>Sem tamanho definido</b></span><strong>'+fmtQty(b.other)+' saco(s)</strong></div><small>Venda antiga sem o tamanho registrado; não entra na conta de kg.</small></div>':'')
+  +'<div class="sacks-size-row"><div class="sacks-size-head"><span><b>Total em kg (tamanhos definidos)</b></span><strong>'+fmtQty(totalKg)+' kg</strong></div><small>É a soma do gelo vendido nos sacos de 5, 10 e 15 kg neste mês.</small></div></div>';
+ $('seller-report-title').textContent='Contabilidade dos sacos';
+ $('seller-report-subtitle').textContent=label+' · quantidade bem explicadinha por tamanho';
+ $('seller-report-list').innerHTML=detail+(rows.length?'':'<div class="empty">Nenhuma venda neste mês.</div>');
+ $('seller-report-total').innerHTML='<span>'+rows.length+' venda(s) no mês</span><strong>'+fmtQty(total)+' saco(s) · '+fmtQty(totalKg)+' kg</strong>';
+ $('seller-report-modal').classList.add('show');
+ $('seller-report-modal').querySelector('.modal').scrollTop=0;
+ $('close-seller-report').focus({preventScroll:true});
+}
 function showSalesDetail(rows,title,subtitle,emptyMessage,breakdown=''){
  rows.sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at));
  $('seller-report-title').textContent=title;
@@ -1138,9 +1188,11 @@ function closeSellerReport(){
  const dialog=$('seller-report-modal');
  if(!dialog.classList.contains('show'))return;
  dialog.classList.remove('show');
- if(dialog.querySelector('.monthly-breakdown'))$('monthly-gross').focus({preventScroll:true});
+ if(dialog.querySelector('.sacks-breakdown'))$('monthly-sacks').focus({preventScroll:true});
+ else if(dialog.querySelector('.monthly-breakdown'))$('monthly-gross').focus({preventScroll:true});
 }
 $('monthly-gross').addEventListener('click',openMonthlyGross);
+$('monthly-sacks').addEventListener('click',openMonthlySacks);
 document.querySelectorAll('[data-seller-report]').forEach(card=>{
  card.addEventListener('click',()=>openSellerReport(card.dataset.sellerReport));
  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSellerReport(card.dataset.sellerReport)}});
