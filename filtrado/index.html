@@ -297,27 +297,29 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .report-seller-cards .seller-report-card small{font-size:10px}
 .report-seller-cards .seller-report-card strong{font-size:22px;margin-top:7px}
 .report-card-hint{font-size:11px;color:#fff;opacity:.85;margin-top:4px}
-.report-seller-cards .monthly-gross{grid-column:1/-1;min-height:68px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px}
+.report-seller-cards .monthly-gross,.report-seller-cards .monthly-sacks{grid-column:1/-1;min-height:104px;padding:13px 16px;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;text-align:left}
+.report-seller-cards .monthly-gross small,.report-seller-cards .monthly-sacks small{font-size:13px;font-weight:900;letter-spacing:.55px;color:#fff}
+.report-seller-cards .monthly-gross .month-label,.report-seller-cards .monthly-sacks .month-label{font-size:13.5px;font-weight:750;color:#fff;margin-top:2px}
 .monthly-gross-top{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0}
-.monthly-gross-split{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;border-top:1px solid rgba(255,255,255,.28);font-size:12.5px;color:#eafff8}
+.monthly-gross-split{display:flex;flex-wrap:wrap;gap:4px 18px;padding-top:8px;border-top:1px solid rgba(255,255,255,.45);font-size:14.5px;font-weight:750;color:#fff;line-height:1.35}
 .monthly-gross-split b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.report-seller-cards .monthly-sacks{grid-column:1/-1;min-height:68px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;background:#dd7a1f;border-color:#c96812;box-shadow:0 5px 14px rgba(221,122,31,.22)}
+.report-seller-cards .monthly-sacks{background:#d96f0e;border-color:#b85a08;box-shadow:0 5px 14px rgba(217,111,14,.25)}
 .monthly-sacks:active{background:#bd6312;box-shadow:0 3px 10px rgba(221,122,31,.25)}
 .monthly-sacks-top{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0}
-.monthly-sacks .month-label{display:block;margin-top:3px;font-size:12px;line-height:1.25}
-.monthly-sacks strong{flex-shrink:0;margin:0 0 0 auto;font-size:clamp(17px,5vw,21px);font-variant-numeric:tabular-nums;text-align:right}
-.monthly-sacks-split{display:flex;flex-wrap:wrap;gap:4px 16px;padding-top:8px;border-top:1px solid rgba(255,255,255,.35);font-size:12.5px;color:#fff7ed}
-.monthly-sacks-hint{font-size:11px;color:#fff;opacity:.9}
-.sacks-breakdown{background:#fff3e4;border:1px solid #f2cf9f;border-radius:12px;padding:12px 13px;margin-bottom:8px}
+.monthly-sacks .month-label{display:block;margin-top:2px;line-height:1.25}
+.monthly-gross strong,.monthly-sacks strong{flex-shrink:0;margin:0 0 0 auto;font-size:clamp(21px,5.6vw,25px);font-weight:900;font-variant-numeric:tabular-nums;text-align:right;color:#fff}
+.monthly-sacks-split{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding-top:8px;border-top:1px solid rgba(255,255,255,.5);font-size:14.5px;font-weight:800;color:#fff;line-height:1.35}
+.monthly-sacks-hint{margin-left:auto;flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;font-size:20px;font-weight:900;line-height:1;color:#fff;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.6);border-radius:50%}
+.sacks-breakdown{background:#fff6ea;border:1.5px solid #e8b877;border-radius:14px;padding:14px 15px;margin-bottom:8px;color:#173b37}
 .sacks-breakdown .sacks-total{display:flex;justify-content:space-between;gap:10px;padding-bottom:9px;margin-bottom:6px;border-bottom:1px solid #f2cf9f}
-.sacks-breakdown .sacks-total strong{font-size:18px;white-space:nowrap}
+.sacks-breakdown .sacks-total{font-size:15px}.sacks-breakdown .sacks-total strong{font-size:21px;font-weight:900;white-space:nowrap;color:#9a4d00}
 .sacks-size-row{padding:9px 0;border-bottom:1px solid #f6dfc2}
 .sacks-size-row:last-child{border-bottom:0}
 .sacks-size-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.sacks-size-head strong{font-size:16px;white-space:nowrap}
-.sacks-size-row small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.45}
-.sacks-bar{height:8px;border-radius:99px;background:#f3ddc0;overflow:hidden;margin-top:7px}
-.sacks-bar i{display:block;height:100%;border-radius:99px;background:#dd7a1f}
+.sacks-size-head{font-size:15.5px}.sacks-size-head b{font-weight:900}.sacks-size-head strong{font-size:18px;font-weight:900;white-space:nowrap;color:#9a4d00}
+.sacks-size-row small{display:block;margin-top:5px;color:#435f59;font-size:13.5px;font-weight:650;line-height:1.5}.sacks-size-row small b{color:#173b37;font-weight:900}
+.sacks-bar{height:10px;border-radius:99px;background:#f0d7b5;overflow:hidden;margin-top:8px}
+.sacks-bar i{display:block;height:100%;border-radius:99px;background:#d96f0e}
 .report-unassigned{margin:0 0 14px;padding:12px 14px;line-height:1.5}
 .report-clients-panel{margin-top:0}
 .report-clients-table-wrap{width:100%;overflow-x:hidden}
@@ -327,25 +329,28 @@ input,select{border:1px solid #cadbd5;background:#fff;color:var(--ink);padding:1
 .report-clients-table .report-col-client{width:48%}
 .report-clients-table .report-col-sacks{width:17%}
 .report-clients-table .report-col-total{width:35%}
-.report-clients-table th,.report-clients-table td{
- padding:12px 9px;font-size:13px;
-}
+.report-clients-table th{padding:13px 10px;font-size:12px;font-weight:900;letter-spacing:.5px;color:#285b52;background:#eef6f3;border-bottom:2px solid #cfe2da}
+.report-clients-table td{padding:14px 10px;font-size:15px;color:#102f2b;border-bottom:1px solid #e3ede9}
+.report-clients-table tbody tr:nth-child(even) td{background:#f7fbf9}
+.report-clients-table td:first-child{font-weight:850;line-height:1.35}
+.report-clients-table td:nth-child(2){font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:#075d55}
 .report-clients-table th:nth-child(2),.report-clients-table td:nth-child(2){text-align:center}
 .report-clients-table th:last-child,.report-clients-table td:last-child{text-align:right}
 .report-clients-table td:first-child{
  white-space:normal;overflow-wrap:anywhere;word-break:normal;
 }
 .report-clients-table td:last-child{
- white-space:nowrap;font-variant-numeric:tabular-nums;
+ white-space:nowrap;font-variant-numeric:tabular-nums;font-size:16px;font-weight:900;color:#102f2b;
 }
 @media(max-width:430px){
  .report-clients-panel .panel-head{padding:13px 14px}
- .report-clients-table th,.report-clients-table td{padding:12px 7px;font-size:12px}
- .report-clients-table th{font-size:10px;letter-spacing:.25px}
+ .report-clients-table td{padding:13px 8px;font-size:14.5px}
+ .report-clients-table th{padding:12px 8px;font-size:11px;letter-spacing:.4px}
  .report-clients-table .report-col-client{width:46%}
  .report-clients-table .report-col-sacks{width:17%}
  .report-clients-table .report-col-total{width:37%}
- .report-clients-table td:last-child{font-size:11px}
+ .report-clients-table td:nth-child(2){font-size:15.5px}
+ .report-clients-table td:last-child{font-size:15.5px}
 }
 
 .report-clients-panel .panel-head{align-items:center}
@@ -409,6 +414,7 @@ img,svg,video{max-width:100%}
  .top-actions button#logout{padding:9px 12px;font-size:13px;font-weight:750}
  .wrap{padding-left:12px;padding-right:12px}
 }
+@media(max-width:430px){.report-seller-cards .monthly-gross,.report-seller-cards .monthly-sacks{min-height:104px;padding:13px 15px}.report-seller-cards .monthly-gross strong,.report-seller-cards .monthly-sacks strong{font-size:23px}}
 </style>
 </head>
 <body>
@@ -515,8 +521,7 @@ img,svg,video{max-width:100%}
     <button type="button" class="card seller-report-card monthly-sacks" id="monthly-sacks" aria-haspopup="dialog" aria-controls="seller-report-modal" aria-label="Ver contabilidade detalhada dos sacos do mês">
       <span class="monthly-sacks-top"><span><small>SACOS DO MÊS</small><span class="month-label" id="sacks-month-label"></span></span>
       <strong id="report-monthly-sacks">0 sacos</strong></span>
-      <span class="monthly-sacks-split" id="report-monthly-sacks-split"></span>
-      <span class="monthly-sacks-hint">Toque para ver bem explicadinho por tamanho ›</span>
+      <span class="monthly-sacks-split"><span id="report-monthly-sacks-split"></span><span class="monthly-sacks-hint" aria-hidden="true">›</span></span>
     </button>
    </div>
    <div id="report-unassigned" class="notice report-unassigned">Vendas sem vendedor identificado: 0 · R$ 0,00</div>
