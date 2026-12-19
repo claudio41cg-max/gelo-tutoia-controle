@@ -355,3 +355,7 @@ A pedido do Claudio, o painel "Clientes do dia — lançar em dois toques" saiu 
 ## Vendas por cliente por semana ou mês (18/12/2026)
 
 A pedido do Claudio, "Vendas por cliente" nos Relatórios do Filtrado virou um botão: tocar abre as opções "Mês até o momento" (mês inteiro do mês selecionado nos Relatórios, padrão ao abrir, ranking como antes) e Semana 1 (dias 1–7), Semana 2 (8–14), Semana 3 (15–21), Semana 4 (22–28) e Semana 5 (29 até o fim do mês), com as datas ao lado de cada opção. Escolhendo uma semana, o ranking (cliente, sacos, total) mostra somente as vendas daquela semana. Semana que ainda não começou no mês atual aparece desabilitada com aviso "Ainda não começou". O restante dos Relatórios não mudou. Cache renovado: Filtrado v28. Fechar e abrir os apps nos dois telefones para receber.
+
+## Tela limpa no Registrar venda do Meu Controle (19/12/2026)
+
+A pedido do Claudio, os nomes dos "clientes do dia" saíram também do topo da janela "Registrar venda" do Meu Controle (ele não achou bonito ali). A janela voltou a abrir limpa, direto no campo Cliente. Nada foi apagado do banco: vendas, clientes, preços padrão 5/10/13 e os padrões dos clientes diários continuam guardados, e o lançamento em dois toques segue no app Filtrado. No Controle, filtrado continua entrando só em quantidade/tamanho, sem valor, caindo automaticamente no Filtrado. Cache renovado: Meu Controle v12, Filtrado v29. Fechar e abrir os apps nos dois telefones (Claudio e Júnior) para receber e testar.
