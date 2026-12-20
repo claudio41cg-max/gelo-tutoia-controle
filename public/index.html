@@ -163,7 +163,7 @@ img,svg,video{max-width:100%}
 
   <main class="main"><div id="load-error" class="load-error hidden"></div>
     <section id="view-vendas">
-      <div class="hero"><div><div class="eyebrow">BOM TRABALHO, CLÁUDIO</div><h2>Cada venda,<br>na conta.</h2><p>Confira suas entregas e feche o dia com tudo em ordem.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary" onclick="openSale()">＋ &nbsp;Registrar venda</button><button class="primary" style="background:#b77925" onclick="openSale('Fiado')">Pagar depois</button></div></div>
+      <div class="hero"><div><div class="eyebrow">BOM TRABALHO, CLÁUDIO</div><h2>Cada venda,<br>na conta.</h2><p>Confira suas entregas e feche o dia com tudo em ordem.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary" onclick="openSale()">＋ &nbsp;Registrar venda</button><button class="primary" style="background:#b77925" onclick="openFiado()">Pagar depois</button></div></div>
       <div class="filters">
         <div class="field"><label>Dia de trabalho</label><input id="date-vendas" type="date"></div>
       </div>
@@ -279,14 +279,15 @@ function showView(v){
 function localDateOf(iso){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso))}catch{return ''}}
 function localTimeOf(iso){try{return new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(iso))}catch{return ''}}
 function sum(rows,key){return rows.reduce((a,x)=>a+Number(x[key]||0),0)}
+const isFiado=x=>x.payment==='Fiado'||x.payment==='Pagar depois';
 function saleTotals(rows){
   const esc=rows.filter(x=>x.product_type==='esc'),filt=rows.filter(x=>x.product_type==='filt');
   // Dinheiro no Controle é SÓ escamas. Filtrado aqui é só quantidade de sacos.
-  const bruto=sum(esc,'total_value'),din=sum(esc.filter(x=>x.payment==='Dinheiro'),'total_value'),pix=sum(esc.filter(x=>x.payment==='PIX'),'total_value'),fiado=sum(esc.filter(x=>x.payment==='Fiado'),'total_value');
+  const bruto=sum(esc,'total_value'),din=sum(esc.filter(x=>x.payment==='Dinheiro'),'total_value'),pix=sum(esc.filter(x=>x.payment==='PIX'),'total_value'),fiado=sum(esc.filter(isFiado),'total_value');
   return {bruto,din,pix,fiado,esc:sum(esc,'qty'),filt:sum(filt,'qty'),escv:bruto,filtv:0,sacos:sum(esc,'qty')}
 }
 const isFilt=x=>x.product_type==='filt';
-const payLabel=x=>x.payment==='Fiado'?'Pagar depois':x.payment;
+const payLabel=x=>isFiado(x)?'Pagar depois':x.payment;
 const saleValueLabel=x=>isFilt(x)?'—':money(x.total_value);
 const saleKindLabel=x=>isFilt(x)?('Filtrado '+(x.package_kg?Number(x.package_kg)+' kg':'')):'Escamas';
 function filtSizeText(rows){const b={5:0,10:0,15:0,other:0};rows.filter(isFilt).forEach(x=>{const kg=Number(x.package_kg)||(Number(x.unit_price)===5?5:0);if(b[kg]!==undefined)b[kg]+=Number(x.qty||0);else b.other+=Number(x.qty||0)});let s=b[5]+' de 5 kg · '+b[10]+' de 10 kg · '+b[15]+' de 15 kg';if(b.other>0)s+=' · '+b.other+' sem tamanho';return s}
@@ -306,7 +307,7 @@ function renderSales(){
   const body=$('sales-body');body.innerHTML='';
   rows.sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).forEach(x=>{
     const tr=document.createElement('tr');
-    const baixar=(!isFilt(x)&&x.payment==='Fiado')?`<button class="ghost" onclick="settleSale('${x.id}')">Recebi</button> `:'';
+    const baixar=(!isFilt(x)&&isFiado(x))?`<button class="ghost" onclick="settleSale('${x.id}')">Recebi</button> `:'';
     tr.innerHTML=`<td>${localTimeOf(x.sold_at)}</td><td><strong>${escapeHtml(x.client)}</strong></td><td>${saleKindLabel(x)}</td><td>${x.qty}</td><td><span class="pill ${x.payment==='PIX'?'pix':'money'}">${escapeHtml(payLabel(x))}</span></td><td><strong>${saleValueLabel(x)}</strong></td><td>${baixar}<button class="ghost danger" onclick="deleteSale('${x.id}')">Excluir</button></td>`;
     body.appendChild(tr);
   });
@@ -454,7 +455,7 @@ function openBookDetail(kind){
   if(breakdown.indefinida)html+=line('Não classificadas',breakdown.indefinida);
   html+=line('Resultado da loja (antes das despesas não classificadas)',totals.bruto-breakdown.loja)+line('Resultado geral',totals.bruto-spent)+line('Dinheiro',totals.din)+line('PIX',totals.pix)+line('Fiado',totals.fiado);
  }else if(kind==='pagamentos'){
-  html=['Dinheiro','PIX','Fiado'].map(method=>'<h4>'+(method==='Fiado'?'Pagar depois (fiado) — escamas em R$; filtrado só sacos':method+' — só escamas em R$')+'</h4>'+salesList(sales.filter(x=>x.payment===method))).join('');
+  html=['Dinheiro','PIX','Fiado'].map(method=>'<h4>'+(method==='Fiado'?'Pagar depois (fiado) — escamas em R$; filtrado só sacos':method+' — só escamas em R$')+'</h4>'+salesList(sales.filter(x=>method==='Fiado'?isFiado(x):x.payment===method))).join('');
  }else{
   const rows=kind==='escamas'?sales.filter(x=>x.product_type==='esc'):kind==='filtrado'?sales.filter(x=>x.product_type==='filt'):sales;
   const rt=saleTotals(rows);html=salesList(rows)+'<div class="detail-total"><span>'+rt.esc+' saco(s) escamas'+(rt.filt?' · '+rt.filt+' saco(s) filtrado (sem valor aqui)':'')+'</span><span>'+money(rt.bruto)+'</span></div>';
@@ -633,19 +634,41 @@ async function saveSale(){
     await loadAll();
   }catch(e){console.error(e);toast('Não foi possível salvar a venda. Confira a internet e tente de novo. Se continuar, avise o Claudio.')}
 }
+
+function openFiado(){
+  const open=state.sales.filter(x=>!isFilt(x)&&isFiado(x)&&x.status!=='deleted');
+  const total=sum(open,'total_value');
+  const groups={};
+  open.forEach(x=>{const key=String(x.client||'').trim().toLowerCase();(groups[key]=groups[key]||{name:x.client,rows:[],total:0}).rows.push(x);groups[key].total+=Number(x.total_value||0)});
+  const list=Object.values(groups).sort((a,b)=>b.total-a.total);
+  const dayMs=86400000, todayMs=new Date(today()+'T12:00:00').getTime();
+  let html='<div class="detail-total"><span>Total em aberto (escamas)</span><span>'+money(total)+'</span></div>';
+  if(!list.length)html+='<div class="empty">Ninguém devendo escama. Tudo pago.</div>';
+  list.forEach(g=>{
+    const oldest=g.rows.slice().sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at))[0];
+    const days=Math.max(0,Math.round((todayMs-new Date(localDateOf(oldest.sold_at)+'T12:00:00').getTime())/dayMs));
+    html+='<h4>'+escapeHtml(g.name)+' — '+money(g.total)+'</h4><div class="sub">'+g.rows.length+' venda(s) pendente(s) · a mais antiga há '+days+' dia(s)</div>';
+    g.rows.sort((a,b)=>new Date(a.sold_at)-new Date(b.sold_at)).forEach(x=>{
+      html+='<div class="detail-line"><div><strong>'+Number(x.qty||0)+' saco(s) de escama</strong><small>'+localDateOf(x.sold_at).split('-').reverse().join('/')+' · '+localTimeOf(x.sold_at)+(x.seller?' · '+escapeHtml(x.seller):'')+'</small></div><span><strong>'+money(x.total_value)+'</strong> <button class="ghost" onclick="settleSale(\''+x.id+'\')">Recebi</button></span></div>';
+    });
+  });
+  $('detail-title').textContent='Pagar depois — quem está devendo';
+  $('detail-body').innerHTML=html;
+  $('detail-modal').classList.add('show');
+}
 async function settleSale(id){
   const sale=state.sales.find(x=>String(x.id)===String(id));
-  if(!sale||isFilt(sale)||sale.payment!=='Fiado')return;
+  if(!sale||isFilt(sale)||!isFiado(sale))return;
   const pick=prompt('Recebeu de '+sale.client+' ('+money(sale.total_value)+')? Digite 1 para Dinheiro ou 2 para PIX.');
   if(pick===null)return;
   const method=pick.trim()==='1'?'Dinheiro':pick.trim()==='2'?'PIX':'';
   if(!method)return toast('Digite 1 para Dinheiro ou 2 para PIX.');
   try{
     const db=await sb();
-    const {data,error}=await db.from('gelo_control_sales').update({payment:method,updated_ms:Date.now()}).eq('id',id).eq('product_type','esc').eq('payment','Fiado').select('id').maybeSingle();
+    const {data,error}=await db.from('gelo_control_sales').update({payment:method,updated_ms:Date.now()}).eq('id',id).eq('product_type','esc').in('payment',['Fiado','Pagar depois']).select('id').maybeSingle();
     if(error)throw error;
     if(!data)throw new Error('Venda não encontrada ou já baixada.');
-    await loadAll();toast('Fiado baixado como '+method+'.');
+    await loadAll();if($('detail-modal').classList.contains('show'))openFiado();toast('Fiado baixado como '+method+'.');
   }catch(e){toast('Erro ao baixar: '+e.message)}
 }
 let savingExpense=false;
